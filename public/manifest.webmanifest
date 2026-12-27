@@ -1,0 +1,25 @@
+{
+  "name": "K LEAGUE GUIDE · 2026 시즌",
+  "short_name": "K LEAGUE GUIDE",
+  "description": "2026 K리그 순위, 팀 성적과 선수별 기록으로 찾는 나의 응원팀.",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1d21",
+  "theme_color": "#1b1d21",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./media/brand/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./media/brand/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
