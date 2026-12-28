@@ -63,7 +63,7 @@ export default function LiveScores({teams}:{teams:Record<string,Team>}){
  const counts={LIVE:day?.matches.filter(m=>m.status==='LIVE').length||0};
  const updated=day?new Date(day.updatedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
  return <section className="live-scores">
-  <Heading eyebrow="K LEAGUE 1·2 / LIVE CENTER" title="지금, 모든 경기장의 점수." description="K리그1·2 전 경기의 실시간 점수와 슈팅·점유율, 기대득점과 실시간 승리 확률을 한 화면에서 보세요."/>
+  <Heading eyebrow="K LEAGUE 1·2 / LIVE CENTER" title="라이브 스코어" description="K리그1·2 경기 실시간 점수와 슈팅·점유율, 기대득점, 승리 확률입니다."/>
   <div className="ls-toolbar">
    <div className="tabs" aria-label="리그">{([0,1,2] as (0|League)[]).map(l=><button key={l} aria-pressed={league===l} className={league===l?'selected':''} onClick={()=>setLeague(l)}>{l?'K리그 '+l:'전체'}</button>)}</div>
    <div className="ls-status">{day&&<><span className={'ls-dot'+(counts.LIVE?' on':'')}/>{counts.LIVE?`진행 중 ${counts.LIVE}경기`:'진행 중인 경기 없음'} · {Number(day.date.slice(5,7))}월 {Number(day.date.slice(8))}일</>}<button className="text-button" onClick={()=>setTick(t=>t+1)} aria-label="새로고침"><RefreshCw size={13}/>{updated} 업데이트</button><a className="button small" href="#/schedule"><CalendarDays size={13}/>일정·예매<ArrowRight size={13}/></a></div>

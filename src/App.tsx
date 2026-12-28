@@ -1,4 +1,4 @@
-﻿import {useEffect,useState,type CSSProperties} from 'react';
+﻿import {useEffect,useState} from 'react';
 import BrandMark from './BrandMark';
 import {Goal,Info,Sparkles,LoaderCircle,RefreshCw,Ticket,Users,Newspaper} from 'lucide-react';
 import BottomTabs from './BottomTabs';
@@ -22,13 +22,11 @@ import MeetPage from './Meet';
 import {Empty} from './components';
 import {useLive} from './Live';
 import {AccountProvider,AuthButton,FavoriteButton,CommentBox,MyPage,setClubOptions,useAccount} from './Account';
-import {clubOf} from './accountApi';
-import {KITS,kitBackground,kitInk} from './kits';
 import {SchedulePage,GamePage,useGameName} from './Schedule';
 // 모바일 하단 탭의 '경기' 등 현재 화면 제목을 컴팩트 헤더에 표시한다.
 const PAGE_TITLES:Record<string,string>={
- landing:'홈',live:'라이브 센터',schedule:'일정·예매',game:'경기',matches:'순위',team:'팀 기록',players:'선수 기록',player:'선수 기록',
- center:'승강 레이스',big:'빅매치',final:'파이널 시뮬레이터',finder:'나의 팀 찾기',lounge:'직관 라운지',first:'직관 라운지',
+ landing:'홈',live:'라이브 스코어',schedule:'일정·결과',game:'경기',matches:'순위',team:'팀 기록',players:'선수 기록',player:'선수 기록',
+ center:'승강 레이스',big:'빅매치',final:'파이널 시뮬레이터',finder:'나의 팀 찾기',lounge:'직관 가이드',first:'직관 가이드',
  meet:'직관 동행·양도',me:'MY',news:'뉴스·하이라이트',archive:'2025 아카이브',match:'경기',terms:'이용약관',privacy:'개인정보 처리방침',
 };
 // MY 허브: MY 탭에서 나의 팀 찾기·직관 가이드·직관 동행/양도·뉴스로 한 번에 이동한다.
@@ -59,16 +57,16 @@ function AppBody(){
  if(error||!sample||!current)return <div className="load-screen"><span className="brand-mark"><Goal/></span><h1>K LEAGUE GUIDE</h1>{error?<><p role="alert">{error}</p><button className="button primary" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={16}/>다시 불러오기</button></>:<><LoaderCircle className="spin"/><p>이번 시즌 기록을 준비하고 있어요.</p></>}</div>;
  setClubOptions(current.teams);
  const data:Dataset={...sample,teams:current.teams,matches:[],forecasts:{},seasonStats:current.standings,meta:{...sample.meta,mode:'verified',season:current.season,source:'K리그 공식 순위·선수 기록',sourceUrl:'https://www.kleague.com/record/player.do',model:'',simulationRuns:0,generatedAt:current.retrievedAt}};
- const active=page==='first'?'lounge':['player','players'].includes(page)?'players':['team','match','archive'].includes(page)?'matches':page==='game'?'schedule':page;
+ const active=page==='first'?'lounge':['player','players'].includes(page)?'players':['team','match','archive'].includes(page)?'matches':page==='game'?'schedule':['finder','lounge','first','meet'].includes(page)?'lounge':['center','big','final'].includes(page)?'center':page;
  const teamMap=Object.fromEntries(current.teams.map(t=>[t.id,t]));
  const contextTeam=current.teams.find(t=>t.id===param);
  const dates=[...new Set(Object.values(current.sources).map(s=>s.asOf))].sort();
  const samplePage=page==='archive'||page==='match';
- const myKit=KITS[clubOf(user)??''],myInk=myKit?kitInk(myKit):null;
- return <div className={'app-shell '+(page==='landing'?'is-landing':'')+(myInk?' club-bg '+(myInk.dark?'club-dark':'club-light'):'')} style={myKit&&myInk?({'--club-main':myKit.base,'--kit-bg':kitBackground(myKit),'--on-club':myInk.ink} as CSSProperties):undefined}><a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>본문으로 이동</a><header className="header"><div className="header-inner"><a className="brand" href="#/" aria-label="K LEAGUE GUIDE 홈"><BrandMark className="brand-emblem"/><span className="brand-word">K LEAGUE<b>GUIDE</b></span></a><span className="mobile-page-title">{PAGE_TITLES[page]||'K LEAGUE GUIDE'}</span><MainNav active={active} teamId={contextTeam?.id}/><span className="season-tag"><i/>{samplePage?'2025 예시':current.season+' SEASON'}</span><AuthButton/></div></header>
+ // 클린 네이비 통일: 선호 구단 유니폼 배경(club-bg)은 더 이상 쓰지 않고 모든 화면을 같은 라이트 네이비 바탕 위에 둔다.
+ return <div className={'app-shell '+(page==='landing'?'is-landing':'')}><a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>본문으로 이동</a><header className="header"><div className="header-inner"><a className="brand" href="#/" aria-label="K LEAGUE GUIDE 홈"><BrandMark className="brand-emblem"/><span className="brand-word">K LEAGUE<b>GUIDE</b></span></a><span className="mobile-page-title">{PAGE_TITLES[page]||'K LEAGUE GUIDE'}</span><MainNav active={active} teamId={contextTeam?.id}/><span className="season-tag"><i/>{samplePage?'2025 예시':current.season+' SEASON'}</span><AuthButton/></div></header>
  {samplePage&&<div className="demo-banner"><Info size={14}/><span>{samplePage?<><strong>SAMPLE EDITION · 2025</strong> · 기능 체험용 예시 데이터입니다.</>:<><strong>LIVE CENTER · PREVIEW</strong> · 실제 경기 연동 전 미리보기 화면입니다.</>}</span></div>}
  <div className="shell-body"><Sidebar teams={current.teams} standings={current.standings} activeTeam={page==='team'?param:undefined}/><main id="main" tabIndex={-1} className="container" data-core={page}>
- {page==='landing'&&<Landing data={data}/>}
+ {page==='landing'&&<Landing data={data} current={current}/>}
  {['matches','team','players','player'].includes(page)&&<div className="season-nav"><a href="#/matches">시즌 순위</a><span>/</span><a href="#/team">팀 기록</a><span>/</span><a href="#/players">선수 기록</a></div>}
  {page==='matches'&&<><SeasonRecords data={current}/><p className="fine">경기별 일정·결과와 경기 리포트는 <a href="#/schedule">일정·예매</a>에서 볼 수 있습니다. · <a href="#/archive">2025 예시 경기 아카이브</a></p></>}
  {page==='finder'&&<Finder key={param||'own'} data={data} share={param}/>}
@@ -90,6 +88,6 @@ function AppBody(){
  {page==='archive'&&<Home data={sample}/>}
  {page==='match'&&<MatchPage data={sample} id={param}/>}
  {!['landing','live','schedule','game','me','matches','finder','team','big','final','center','match','players','player','archive','lounge','first','terms','privacy','meet','news'].includes(page)&&<Empty>찾을 수 없는 화면입니다. <a href="#/matches">시즌 순위로 돌아가기</a></Empty>}
- </main></div><footer><div className="container footer-inner"><div><strong>K LEAGUE GUIDE</strong><p>숫자를 이해하면, 응원이 더 재미있어집니다.</p></div><div><strong>데이터 출처</strong><p>K리그 공식 기록 · {current.season}시즌 경기 결과·순위는 매일 두 번 자동 갱신</p><p>팀별 TOP 5: FootyStats · 수집일 {current.retrievedAt}</p><small>각 기록의 원문 링크와 기준일은 상세 화면에서 확인할 수 있습니다.</small><p className="footer-links"><a href="#/live">라이브 센터</a><a href="#/news">뉴스·하이라이트</a><a href="#/players">선수 기록 보기</a><a href="#/schedule">경기 일정·리포트</a></p></div></div></footer><BottomTabs page={page}/></div>;
+ </main></div><footer><div className="container footer-inner"><div><strong>K LEAGUE GUIDE</strong><p>{current.season} K리그1·K리그2 순위 · 일정 · 기록</p></div><div><strong>데이터 출처</strong><p>K리그 공식 기록 · {current.season}시즌 경기 결과·순위는 매일 두 번 자동 갱신</p><p>팀별 TOP 5: FootyStats · 수집일 {current.retrievedAt}</p><small>각 기록의 원문 링크와 기준일은 상세 화면에서 확인할 수 있습니다.</small><p className="footer-links"><a href="#/live">라이브 센터</a><a href="#/news">뉴스·하이라이트</a><a href="#/players">선수 기록 보기</a><a href="#/schedule">경기 일정·리포트</a></p></div></div></footer><BottomTabs page={page}/></div>;
 }
 

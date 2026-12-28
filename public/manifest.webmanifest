@@ -1,12 +1,12 @@
 {
   "name": "K LEAGUE GUIDE · 2026 시즌",
   "short_name": "K LEAGUE GUIDE",
-  "description": "2026 K리그 순위, 팀 성적과 선수별 기록으로 찾는 나의 응원팀.",
+  "description": "2026 K리그1·K리그2 순위, 일정, 기록. K리그 공식 기록과 기준일을 함께 제공합니다.",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0c0c0c",
-  "theme_color": "#0c0c0c",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "ko",
   "icons": [
     {
