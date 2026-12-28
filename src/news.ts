@@ -35,6 +35,13 @@ export function useHighlights(team?:string){
  useEffect(()=>{if(!team)return;let alive=true;hlCache??=fetch(withBase('/data/highlights.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{hlCache=null;throw e});hlCache.then(d=>alive&&setList(d.teams[team]??[])).catch(()=>alive&&setList([]));return()=>{alive=false}},[team]);
  return list;
 }
+// 모든 구단 하이라이트를 한 번에 (뉴스·하이라이트 화면용). 최신순 정렬.
+export type TeamHighlight=Highlight&{team:string};
+export function useAllHighlights(){
+ const [list,setList]=useState<TeamHighlight[]|null>(null);
+ useEffect(()=>{let alive=true;hlCache??=fetch(withBase('/data/highlights.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{hlCache=null;throw e});hlCache.then(d=>{if(!alive)return;const all=Object.entries(d.teams as Record<string,Highlight[]>).flatMap(([team,items])=>items.map(it=>({...it,team}))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.seq-a.seq);setList(all)}).catch(()=>alive&&setList([]));return()=>{alive=false}},[]);
+ return list;
+}
 // "[30분 하이라이트] 하나은행 K리그1 2026 35R 대전 vs 인천 (2026-11-08)" → "35R 대전 vs 인천"
 export const shortTitle=(t:string)=>(/(\d+R\s+.+?)\s*\(\d{4}-\d{2}-\d{2}\)/.exec(t)?.[1]??t.replace(/^\[[^\]]+\]\s*/,'')).trim();
 export const kindOf=(t:string)=>/^\[([^\]]+)\]/.exec(t)?.[1]??'하이라이트';

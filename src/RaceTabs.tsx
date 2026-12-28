@@ -10,6 +10,11 @@ type Teams=Record<string,Team>;
 const pct=(p:number)=>p>=1?'100%':p>=.995?'>99%':p<=0?'0%':p<.005?'<1%':Math.round(p*100)+'%';
 const RULES='https://www.kleague.com/about/competition.do';
 
+// 모바일 하단 '승강' 탭에서 매직넘버·빅매치·파이널 시뮬레이터를 오갈 수 있는 보조 메뉴.
+function RaceSubNav({active}:{active:'center'|'big'|'final'}){
+ const items:[typeof active,string,string][]=[['center','승강 레이스','#/center'],['big','빅매치','#/big'],['final','파이널 시뮬레이터','#/final']];
+ return <nav className="race-subnav" aria-label="승강 레이스 메뉴">{items.map(([id,label,href])=><a key={id} href={href} className={active===id?'active':''} aria-current={active===id?'page':undefined}>{label}</a>)}</nav>;
+}
 function useLeague(){return useState<League>(1)}
 function LeagueTabs({league,set}:{league:League;set:(l:League)=>void}){return <div className="tabs" aria-label="리그">{([1,2] as League[]).map(l=><button key={l} aria-pressed={league===l} className={l===league?'selected':''} onClick={()=>set(l)}>K리그 {l}</button>)}</div>}
 function Loading({data,error,reload,children}:{data:SeasonMatches|null;error:string;reload:()=>void;children:(d:SeasonMatches)=>React.ReactNode}){
@@ -43,6 +48,7 @@ export function RaceCenter({teams,teamId}:{teams:Teams;teamId?:string}){
  const list=Object.values(teams);
  return <section className="race">
   <Heading eyebrow="2026 / PROMOTION & RELEGATION RACE" title="끝까지 가는 승강 레이스." description="실제 2026 경기 결과로 계산한 매직넘버와, 남은 경기를 수천 번 시뮬레이션한 확률을 함께 보세요."/>
+  <RaceSubNav active="center"/>
   <div className="race-toolbar"><LeagueTabs league={league} set={setLeague}/>
    <label className="race-pick">우리 팀 매직넘버<select value={focus||''} onChange={e=>go(e.target.value?'center/'+e.target.value:'center')}><option value="">팀 선택</option>{([1,2] as League[]).map(l=><optgroup key={l} label={'K리그'+l}>{list.filter(t=>t.league===l).sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>)}</select></label>
   </div>
@@ -84,6 +90,7 @@ export function RaceBigMatches({teams}:{teams:Teams}){
  const {data,error,reload}=useMatches();const [league,setLeague]=useLeague();
  return <section className="race">
   <Heading eyebrow="2026 / BIG MATCHES" title="이 경기에 시즌이 걸려 있다." description="남은 경기 중 결과에 따라 우승·강등·승격 확률이 가장 크게 흔들리는 경기부터 보여 드려요."/>
+  <RaceSubNav active="big"/>
   <LeagueTabs league={league} set={setLeague}/>
   <Loading data={data} error={error} reload={reload}>{d=><BigBody data={d} league={league} teams={teams}/>}</Loading>
  </section>;
@@ -111,6 +118,7 @@ export function RaceSimulator({teams}:{teams:Teams}){
  const {data,error,reload}=useMatches();const [league,setLeague]=useLeague();
  return <section className="race">
   <Heading eyebrow="2026 / WHAT-IF SIMULATOR" title="남은 경기, 내가 정해 본다." description="남은 경기 결과를 골라 보세요. 고른 경기는 그 결과로 고정하고, 나머지는 시뮬레이션해서 순위 확률을 다시 계산해요."/>
+  <RaceSubNav active="final"/>
   <LeagueTabs league={league} set={setLeague}/>
   <Loading data={data} error={error} reload={reload}>{d=><SimBody key={league} data={d} league={league} teams={teams}/>}</Loading>
  </section>;

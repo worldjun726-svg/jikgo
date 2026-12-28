@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState,type CSSProperties} from 'react';
-import {LoaderCircle,Radio,Tv,MapPin,RefreshCw,Info} from 'lucide-react';
+import {LoaderCircle,Radio,Tv,MapPin,RefreshCw,Info,CalendarDays,ArrowRight} from 'lucide-react';
 import type {League,Team} from './types';
 import {Heading,Tile,Empty} from './components';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './supabaseConfig';
@@ -66,7 +66,7 @@ export default function LiveScores({teams}:{teams:Record<string,Team>}){
   <Heading eyebrow="K LEAGUE 1·2 / LIVE CENTER" title="지금, 모든 경기장의 점수." description="K리그1·2 전 경기의 실시간 점수와 슈팅·점유율, 기대득점과 실시간 승리 확률을 한 화면에서 보세요."/>
   <div className="ls-toolbar">
    <div className="tabs" aria-label="리그">{([0,1,2] as (0|League)[]).map(l=><button key={l} aria-pressed={league===l} className={league===l?'selected':''} onClick={()=>setLeague(l)}>{l?'K리그 '+l:'전체'}</button>)}</div>
-   <div className="ls-status">{day&&<><span className={'ls-dot'+(counts.LIVE?' on':'')}/>{counts.LIVE?`진행 중 ${counts.LIVE}경기`:'진행 중인 경기 없음'} · {Number(day.date.slice(5,7))}월 {Number(day.date.slice(8))}일</>}<button className="text-button" onClick={()=>setTick(t=>t+1)} aria-label="새로고침"><RefreshCw size={13}/>{updated} 업데이트</button></div>
+   <div className="ls-status">{day&&<><span className={'ls-dot'+(counts.LIVE?' on':'')}/>{counts.LIVE?`진행 중 ${counts.LIVE}경기`:'진행 중인 경기 없음'} · {Number(day.date.slice(5,7))}월 {Number(day.date.slice(8))}일</>}<button className="text-button" onClick={()=>setTick(t=>t+1)} aria-label="새로고침"><RefreshCw size={13}/>{updated} 업데이트</button><a className="button small" href="#/schedule"><CalendarDays size={13}/>일정·예매<ArrowRight size={13}/></a></div>
   </div>
   {offline&&<p className="ls-offline"><Info size={14}/>실시간 연결이 아직 준비되지 않아 저장된 일정만 보여 드려요. 점수와 기록은 경기가 끝난 다음 날 아침에 반영돼요.</p>}
   {!day?<div className="ls-loading"><LoaderCircle className="spin"/>경기 정보를 불러오는 중</div>:!games.length?<Empty>{day.next?`이날은 경기가 없어요. 다음 경기는 ${day.next}이에요.`:'경기가 없어요.'}</Empty>:
