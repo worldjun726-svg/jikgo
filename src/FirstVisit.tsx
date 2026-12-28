@@ -54,13 +54,13 @@ function Lounge({teams,teamId}:{teams:Team[];teamId?:string}){
  return <div className="first-visit">
   <section className="first-hero">
    <p className="eyebrow">K LEAGUE MATCHDAY LOUNGE · 직관 라운지</p>
-   <h1>K리그, 처음이어도<br/>괜찮아요.</h1>
-   <p>경기 고르기부터 좌석, 준비물, 응원 매너까지. 그리고 먼저 다녀온 팬들이 남긴 진짜 꿀팁까지 한곳에서 확인하세요.</p>
+   <h1>첫 직관 가이드</h1>
+   <p>경기 고르기부터 좌석, 준비물, 응원 매너까지. 먼저 다녀온 팬들의 꿀팁도 확인하세요.</p>
    <div className="first-hero-actions"><a className="button primary" href="#/finder"><Sparkles size={16}/>아직 팀이 없다면, 나의 팀 찾기</a><button className="button" onClick={()=>document.getElementById('first-tips')?.scrollIntoView({behavior:'smooth',block:'start'})}><MessageCircleQuestion size={16}/>선배 팬 꿀팁 보기</button></div>
   </section>
 
   <section aria-labelledby="first-steps-title">
-   <h2 id="first-steps-title" className="first-section-title">첫 직관, 다섯 단계면 충분해요</h2>
+   <h2 id="first-steps-title" className="first-section-title">첫 직관 다섯 단계</h2>
    <ol className="first-steps">{STEPS.map(({icon:Icon,title,body,link},i)=><li key={title}>
     <span className="first-step-no">{String(i+1).padStart(2,'0')}</span><Icon size={24}/>
     <h3>{title}</h3><p>{body}</p>

@@ -89,7 +89,7 @@ export function SchedulePage({teams, teamParam}: {teams: Teams; teamParam?: stri
   const goRound = (r: number) => { setRound(r); setMode('round'); };
   const showTeamAll = focusTeam && !picked;
   return <>
-    <Heading eyebrow="2026 / FIXTURES & TICKETS" title="이번 주말, 어디로 갈까?" description="경기 일정과 중계, 예매처를 확인하고 경기 전 프리뷰로 관전 포인트를 챙기세요."
+    <Heading eyebrow="2026 / FIXTURES & TICKETS" title="경기 일정 · 예매" description="K리그1·2 경기 일정과 중계, 예매처를 확인하세요."
       aside={upcoming && <a className="button primary" href={'#/game/' + upcoming.id}>가장 가까운 경기<ArrowRight size={16}/></a>}/>
     <div className="toolbar">
       <div className="tabs" aria-label="리그">{([1, 2] as League[]).map(l => <button key={l} aria-pressed={!focusTeam && league === l} className={!focusTeam && league === l ? 'selected' : ''} onClick={() => { setTeam(''); setLeague(l); setRound(null); }}>K리그 {l}</button>)}</div>

@@ -17,7 +17,7 @@ export default function NewsPage({teams}:{teams:Team[]}){
  const hl=highlights?(teamId?highlights.filter(h=>h.team===teamId):highlights).slice(0,12):null;
  const teamName=(id:string)=>teams.find(t=>t.id===id)?.short??id;
  return <section className="news-page">
-  <Heading eyebrow="K LEAGUE / NEWS & HIGHLIGHTS" title="K리그 소식, 한곳에서." description="구단·리그 공식 소식과 경기 하이라이트를 모았습니다."/>
+  <Heading eyebrow="K LEAGUE / NEWS & HIGHLIGHTS" title="뉴스 · 하이라이트" description="구단·리그 공식 소식과 경기 하이라이트입니다."/>
   <div className="toolbar news-toolbar">
    <div className="tabs" aria-label="뉴스 분류">{([['all','전체'],['club','구단 소식'],['league','리그 소식']] as const).map(([v,n])=><button key={v} aria-pressed={tab===v} className={tab===v?'selected':''} onClick={()=>setTab(v)}>{n}</button>)}</div>
    <label className="select-label">구단<select aria-label="뉴스 구단 필터" value={teamId} onChange={e=>setTeamId(e.target.value)}><option value="">전체 구단</option>{[...teams].sort((a,b)=>a.league-b.league||a.name.localeCompare(b.name,'ko')).map(t=><option key={t.id} value={t.id}>{t.name} · K{t.league}</option>)}</select></label>

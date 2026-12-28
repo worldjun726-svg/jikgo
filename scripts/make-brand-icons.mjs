@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'media', 'brand');
 const F = "font-family=\"'Barlow Condensed',sans-serif\"";
-const INK = '#1b1d21', Y = '#ffd21f';
+const INK = '#ffffff', Y = '#0b2447';
 
 // 앱 아이콘용: 세로로 조금 키운 티켓(GUIDE 를 크게), 살짝 기울임
 const app = `<svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
@@ -32,8 +32,8 @@ const page = (svg, size, bg, w, rot) => `<!doctype html><html><head>
 </head><body><div>${svg}</div></body></html>`;
 
 const jobs = [
-  {file: 'app-icon-512.png', size: 512, svg: app, bg: INK, w: 440, rot: -8},
-  {file: 'app-icon-192.png', size: 192, svg: app, bg: INK, w: 166, rot: -8},
+  {file: 'app-icon-512.png', size: 512, svg: app, bg: '#ffffff', w: 440, rot: -8},
+  {file: 'app-icon-192.png', size: 192, svg: app, bg: '#ffffff', w: 166, rot: -8},
   {file: 'favicon-64.png', size: 64, svg: compact, bg: 'transparent', w: 64, rot: 0},
 ];
 

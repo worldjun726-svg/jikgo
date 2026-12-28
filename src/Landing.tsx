@@ -1,221 +1,167 @@
-import {useEffect,useState} from 'react';
-import {ArrowRight,CalendarDays,Shield,Ticket,BarChart3,Radio,Sparkles,Newspaper} from 'lucide-react';
-import {useMatches,dayLabel,kickoff,type SeasonMatches,type SeasonMatch} from './matchData';
-import {table,magicFor} from './race';
-import type {Dataset} from './types';
-import {Tile} from './components';
-import {withBase} from './base.ts';
+import {useMemo,useState} from 'react';
+import {ArrowRight,Sparkles,Newspaper,ExternalLink,Shield} from 'lucide-react';
+import type {Dataset,League,Team} from './types';
+import type {CurrentSeason,SeasonRow} from './currentData';
+import {Tile,Form} from './components';
+import {useMatches,dayLabel} from './matchData';
+import {useNews} from './news';
 import MyClub from './MyClub';
 import {useAccount} from './Account';
 import {clubOf} from './accountApi';
-import {teamLogo} from './logos';
-import type {CSSProperties} from 'react';
-import type {Team,League} from './types';
 
-// 로그인하고 MY 팀을 고른 사람에게는 영상 대신 MY 팀 엠블럼을 멈춘 화면으로 보여 준다.
-function ClubHero({team}:{team:Team}){
- return <div className="club-stage" aria-hidden="true" style={{'--club-color':team.color} as CSSProperties}><div className="club-ring">{teamLogo(team.id)&&<img src={teamLogo(team.id)} alt=""/>}</div><span className="club-caption">2026 / {team.name}</span></div>;
+// 홈 화면: 클린 네이비 공식 포털형 대시보드.
+//   좌측 팀 바로가기 + 나의 팀 찾기 / 중앙 2026 K리그1·2 순위(공식 기록) / 우측 최근 경기 + 승강 기준 안내.
+// 모든 수치는 public/data 의 실제 2026 시즌 자료(current-season.json, matches-2026.json, news.json)만 사용한다.
+
+// 순위표 좌측 상태 바: Records.tsx 의 순위표와 같은 기준.
+// K리그1: 1~3위 파랑(상위), 4~6위·11위 연한 파랑(파이널 A·승강 PO), 12위 빨강(강등). K리그2: 1~2위 자동 승급, 3~6위 PO.
+function zoneOf(r:{league:League;rank:number}){
+ if(r.league===2)return r.rank<=2?'zone-up':r.rank<=6?'zone-po':'';
+ return r.rank<=3?'zone-up':r.rank<=6||r.rank===11?'zone-po':r.rank===12?'zone-down':'';
 }
 
-// 첫 화면 배경(데스크톱): K리그1·2 로고를 크게 두고, 아래에 구단 엠블럼이 천천히 흐르는 띠.
-// 예전 배경 영상(public/media/hero.mp4)은 2026-11-22에 이 화면으로 바꾸면서 쓰지 않는다.
-function LeagueStage(){
- return <div className="landing-stage league-stage" aria-hidden="true">
-  <div className="league-stage-logos">
-   <img src={withBase('/media/league/kleague1.png')} alt=""/>
-   <img src={withBase('/media/league/kleague2.png')} alt=""/>
+// 좌측: 팀 바로가기 + 나의 팀 찾기
+function TeamLinks({teams,mine}:{teams:Team[];mine?:string}){
+ return <aside className="cn-panel cn-teams" aria-labelledby="cn-teams-title">
+  <div className="cn-panel-head"><h2 id="cn-teams-title">팀 바로가기</h2></div>
+  <a className="cn-finder-link" href="#/finder">
+   <span className="cn-finder-icon"><Sparkles size={16}/></span>
+   <span><b>나의 팀 찾기</b><small>다섯 질문으로 응원팀 추천</small></span>
+   <ArrowRight size={15}/>
+  </a>
+  {([1,2] as League[]).map(l=><div className="cn-team-group" key={l}>
+   <h3>K리그{l}<span>{teams.filter(t=>t.league===l).length}개 구단</span></h3>
+   <ul>{teams.filter(t=>t.league===l).map(t=><li key={t.id}>
+    <a href={'#/team/'+t.id} className={mine===t.id?'mine':''} title={t.name}>
+     <Tile team={t} small/><span>{t.short}</span>{mine===t.id&&<em>MY</em>}
+    </a>
+   </li>)}</ul>
+  </div>)}
+ </aside>;
+}
+
+// 중앙: 2026 K리그1·2 순위 (실제 공식 기록, tabular-nums)
+function StandingsPanel({current,league,setLeague}:{current:CurrentSeason;league:League;setLeague:(l:League)=>void}){
+ const rows=[...current.standings].filter(r=>r.league===league).sort((a,b)=>a.rank-b.rank);
+ const team=(id:string)=>current.teams.find(t=>t.id===id);
+ return <section className="cn-panel cn-standings" aria-labelledby="cn-standings-title">
+  <div className="cn-panel-head">
+   <h2 id="cn-standings-title">{current.season} K리그{league} 순위</h2>
+   <div className="tabs cn-league-tabs" aria-label="리그 선택">
+    {([1,2] as League[]).map(l=><button key={l} type="button" aria-pressed={league===l} className={league===l?'selected':''} onClick={()=>setLeague(l)}>K리그{l}</button>)}
+   </div>
   </div>
- </div>;
-}
-
-// 휴대폰 첫 화면 배경: K리그1·2 로고를 흐리게 새겨 넣는다(영상 대신, CSS로 휴대폰에서만 보임).
-function LeagueMarks(){
- return <div className="league-marks" aria-hidden="true">
-  <img src={withBase('/media/league/kleague1.png')} alt=""/>
-  <img src={withBase('/media/league/kleague2.png')} alt=""/>
- </div>;
-}
-
-// 휴대폰 첫 화면 바로 아래: 바로가기 3개 + 오늘(없으면 가장 가까운 날) 경기
-const todayKST=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-// 오늘 경기가 있으면 오늘 전체(끝난 경기 포함), 없으면 가장 가까운 날의 경기 — MobileQuick·HeroFixtures 가 함께 쓴다.
-function useNextMatchday(){
- const {data:season}=useMatches();
- const today=todayKST();
- const all=[...(season?.matches||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- const todays=all.filter(m=>m.date===today);
- const day=todays.length?today:all.find(m=>m.status==='NS'&&m.date>today)?.date;
- return {day,isToday:day===today,games:all.filter(m=>m.date===day),fetchedAt:season?.fetchedAt};
-}
-
-// 경기 상태: 자료(하루 두 번 갱신)의 결과가 있으면 종료+점수, 없으면 시간으로 예정/경기 중/결과 집계 중을 가린다.
-type Phase='pre'|'live'|'pending'|'done';
-function phaseOf(m:SeasonMatch,now:number):Phase{
- if(m.status==='FT'&&m.score)return 'done';
- const t=kickoff(m).getTime();
- return now<t?'pre':now<t+130*60e3?'live':'pending';
-}
-function useNow(){
- const [now,setNow]=useState(()=>Date.now());
- useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),60e3);return()=>clearInterval(id)},[]);
- return now;
-}
-const stampKST=(iso?:string)=>{if(!iso)return '';const d=new Date(new Date(iso).getTime()+9*3600e3);return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`;};
-// 한 경기 줄의 가운데(점수 또는 vs)와 상태 표시
-function MatchState({m,now}:{m:SeasonMatch;now:number}){
- const p=phaseOf(m,now);
- if(p==='done')return <span className="ms ms-done">종료</span>;
- if(p==='live')return <span className="ms ms-live"><i aria-hidden="true"/>경기 중</span>;
- if(p==='pending')return <span className="ms ms-pending">결과 집계 중</span>;
- return <time className="ms ms-pre">{m.time}</time>;
-}
-const scoreOrVs=(m:SeasonMatch)=>m.status==='FT'&&m.score?<strong className="ms-score">{m.score[0]}:{m.score[1]}</strong>:<em>vs</em>;
-const hrefOf=(m:SeasonMatch,now:number)=>phaseOf(m,now)==='live'?'#/live':'#/game/'+m.id;
-
-// 데스크톱 히어로 아래 띠: 그날 경기를 가로로 늘어놓는다(휴대폰에서는 CSS로 숨김). 경기 중이면 라이브로 간다.
-function HeroFixtures({teams}:{teams:Team[]}){
- const {isToday,games,fetchedAt}=useNextMatchday();
- const now=useNow();
- if(!games.length)return null;
- const team=(id:string)=>teams.find(t=>t.id===id);
- const label=isToday?'오늘 경기':'다음 경기';
- return <div className="hero-fixtures" role="region" aria-label={label}>
-  <div className="hf-head"><b>{label}</b><span>{dayLabel(games[0])}</span>{fetchedAt&&<small>기준 {stampKST(fetchedAt)}</small>}<a href="#/schedule">전체 일정·예매<ArrowRight size={14}/></a></div>
-  <ul className="hf-list">{games.map(m=>{const h=team(m.home),a=team(m.away);return <li key={m.id}><a href={hrefOf(m,now)}>
-   <MatchState m={m} now={now}/>
-   <span className="hf-teams"><span>{h&&<Tile team={h} small/>}<b>{h?.short??m.home}</b></span>{scoreOrVs(m)}<span>{a&&<Tile team={a} small/>}<b>{a?.short??m.away}</b></span></span>
-   <small>K리그{m.league} {m.round}R</small>
-  </a></li>})}</ul>
- </div>;
-}
-
-// 시즌 막바지에 걸린 것: 승강 레이스 탭과 같은 매직넘버 계산(race.ts)으로 확정·경쟁 중인 팀을 센다.
-function stakesOf(season:SeasonMatches,teams:Team[]){
- const short=(id:string)=>teams.find(t=>t.id===id)?.short??id;
- const out:string[]=[];
- const k1=table(season,1 as League),m1=k1.map(r=>({r,m:magicFor(r,k1,1 as League)[0]}));
- const champ=m1.find(x=>x.m.label==='우승 확정'),title=m1.filter(x=>x.m.label.startsWith('우승')&&x.m.tone==='live');
- if(champ)out.push(`${short(champ.r.team)} 우승 확정`);else if(title.length)out.push(`K리그1 우승 경쟁 ${title.length}팀`);
- const last=m1.find(x=>x.m.label==='12위 확정'),survive=m1.filter(x=>x.m.label.startsWith('12위 탈출')&&x.m.tone==='live');
- if(last)out.push(`${short(last.r.team)} 12위 확정`);else if(survive.length)out.push(`12위 피하기 경쟁 ${survive.length}팀`);
- const k2=table(season,2 as League),m2=k2.map(r=>({r,m:magicFor(r,k2,2 as League)[0]}));
- const up=m2.filter(x=>x.m.label==='자동 승격 확정'),upLive=m2.filter(x=>x.m.label.startsWith('자동 승격')&&x.m.tone==='live');
- if(up.length)out.push(`${up.map(x=>short(x.r.team)).join('·')} 자동 승격 확정`);
- if(upLive.length&&up.length<2)out.push(`K리그2 자동 승격 경쟁 ${upLive.length}팀`);
- return out;
-}
-
-// 히어로 제목: 경기가 있는 날은 그날 경기 수와 남은 라운드, 아니면 다음 경기일. 시즌이 끝나면 기본 문구.
-function HeroCopy({teams}:{teams:Team[]}){
- const {data:season}=useMatches();
- const {isToday,games}=useNextMatchday();
- const actions=(race:boolean)=><div className="landing-actions"><a className="landing-cta" href="#/finder">나의 팀 찾기<ArrowRight size={19}/></a><a className="landing-secondary" href="#/lounge">K리그 처음이세요? 직관 라운지<ArrowRight size={17}/></a>{race?<a className="landing-secondary" href="#/center">승강 레이스 보기<ArrowRight size={17}/></a>:<a className="landing-secondary" href="#/matches">팀 순위 보기<ArrowRight size={17}/></a>}</div>;
- if(!season||!games.length)return <div className="landing-copy">
-  <h1 id="landing-title">축구를 보는 순간,<br/>응원이 시작된다.</h1>
-  <p className="landing-description">어느 팀을 응원할지, 어떤 경기를 볼지.<br/>당신의 취향과 데이터로 만나는 K리그.</p>
-  {actions(false)}
- </div>;
- const g=games[0];
- const when=isToday?'오늘':`${Number(g.date.slice(5,7))}월 ${Number(g.date.slice(8))}일`;
- const k1Left=new Set(season.matches.filter(m=>m.league===1&&m.status==='NS').map(m=>m.round)).size;
- const line2=k1Left===1?'마지막 라운드.':k1Left<=3?`남은 건 ${k1Left}라운드.`:`첫 경기 ${g.time} 킥오프.`;
- const rounds=[1,2].map(l=>{const r=games.find(m=>m.league===l)?.round;return r?`K리그${l} ${r}R`:null}).filter(Boolean).join(' · ');
- const stakes=k1Left<=3?stakesOf(season,teams):[];
- return <div className="landing-copy">
-  <h1 id="landing-title">{when} {games.length}경기,<br/>{line2}</h1>
-  <p className="landing-description"><span className="hero-rounds">{rounds}</span>{stakes.length>0&&<span className="hero-stakes">{stakes.join(' · ')}</span>}</p>
-  {actions(stakes.length>0)}
- </div>;
-}
-
-// 휴대폰 첫 화면 요약: 오늘/다음/없으면 가장 최근 경기일의 실제 경기 결과를 보여 준다(가짜 점수 없음).
-function useMobileMatchday(){
- const {data:season}=useMatches();
- const today=todayKST();
- const all=[...(season?.matches||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- const todays=all.filter(m=>m.date===today);
- if(todays.length)return {label:'오늘 경기',games:todays,fetchedAt:season?.fetchedAt};
- const nextDay=all.find(m=>m.status==='NS'&&m.date>today)?.date;
- if(nextDay)return {label:'다음 경기',games:all.filter(m=>m.date===nextDay),fetchedAt:season?.fetchedAt};
- const lastDate=[...all].reverse().find(m=>m.status==='FT'&&m.score)?.date;
- return {label:'최근 경기',games:lastDate?all.filter(m=>m.date===lastDate):[],fetchedAt:season?.fetchedAt};
-}
-// 모바일 첫 화면: 빠른 경기 + 순위 요약 + 라이브/일정 바로가기.
-function MobileQuick({data}:{data:Dataset}){
- const {label,games:all,fetchedAt}=useMobileMatchday();
- const now=useNow();
- const rank:Record<Phase,number>={live:0,pre:1,pending:2,done:3};
- const games=[...all].sort((a,b)=>rank[phaseOf(a,now)]-rank[phaseOf(b,now)]).slice(0,3);
- const team=(id:string)=>data.teams.find(t=>t.id===id);
- const standings=data.seasonStats||[];
- const top=(league:League)=>[...standings].filter(r=>r.league===league).sort((a,b)=>a.rank-b.rank).slice(0,3).map(r=>({r,t:team(r.teamId)})).filter(x=>x.t);
- return <section className="mobile-quick" aria-label="K리그 빠른 요약">
-  {games.length>0&&<div className="mq-games">
-   <h2>{label}<span>{dayLabel(games[0])}{fetchedAt&&<small> · 기준 {stampKST(fetchedAt)}</small>}</span></h2>
-   <ul>{games.map(m=>{const h=team(m.home),a=team(m.away);return <li key={m.id}><a href={hrefOf(m,now)}>
-    <MatchState m={m} now={now}/>
-    <span className="mq-team mq-home">{h&&<Tile team={h} small/>}<b>{h?.short??m.home}</b></span>
-    {scoreOrVs(m)}
-    <span className="mq-team mq-away">{a&&<Tile team={a} small/>}<b>{a?.short??m.away}</b></span>
-    <small>K리그{m.league} {m.round}R</small>
-   </a></li>})}</ul>
-   <a className="mq-more" href="#/schedule">{all.length>3?`${label} ${all.length}경기 모두 보기`:'전체 일정·예매'}<ArrowRight size={15}/></a>
-  </div>}
-  <div className="mq-quicklinks">
-   <a href="#/live"><Radio size={15}/>라이브 센터</a>
-   <a href="#/schedule"><CalendarDays size={15}/>일정·예매</a>
-   <a href="#/finder"><Sparkles size={15}/>나의 팀 찾기</a>
-   <a href="#/lounge"><Ticket size={15}/>첫 직관 가이드</a>
+  <div className="table-scroll">
+   <table className="cn-standings-table">
+    <thead><tr>
+     <th className="cn-col-rank">순위</th><th className="cn-col-team">팀</th><th className="cn-col-played">경기</th><th className="cn-col-pts">승점</th>
+     <th className="cn-col-opt">득점</th><th className="cn-col-opt">득실</th><th className="cn-col-opt cn-col-form">최근 5</th>
+    </tr></thead>
+    <tbody>{rows.map(r=>{const t=team(r.teamId);if(!t)return null;return <tr key={r.teamId} className={zoneOf(r)}>
+     <td className="cn-col-rank"><b>{r.rank}</b></td>
+     <td className="cn-col-team"><a className="team-link" href={'#/team/'+t.id}><Tile team={t} small/>{t.short}</a></td>
+     <td className="cn-col-played">{r.played}</td>
+     <td className="cn-col-pts points">{r.points}</td>
+     <td className="cn-col-opt">{r.gf}</td>
+     <td className="cn-col-opt">{r.gd>0?'+':''}{r.gd}</td>
+     <td className="cn-col-opt cn-col-form"><Form values={r.form}/></td>
+    </tr>})}</tbody>
+   </table>
   </div>
-  {top(1).length>0&&<div className="mq-standings">
-   <h2>K리그 순위<span><a href="#/matches">전체 순위<ArrowRight size={13}/></a></span></h2>
-   <div className="mq-stand-cols">{([1,2] as League[]).map(l=><ol key={l} className="mq-stand-col" aria-label={`K리그${l} 상위 3팀`}>
-    {top(l).map(({r,t})=><li key={r.teamId}><a href={'#/team/'+t!.id}><span className="mq-rank">{r.rank}</span><Tile team={t!} small/><b>{t!.short}</b><span className="mq-pts">{r.points}<small>점</small></span></a></li>)}
-    <li className="mq-stand-more"><a href="#/matches">K리그{l} 전체 순위<ArrowRight size={12}/></a></li>
-   </ol>)}</div>
-  </div>}
+  <div className="cn-panel-foot">
+   <span>승점 → 다득점 → 득실차 · {current.sources['team'+league]?.asOf?.replace(/-/g,'.')} 기준</span>
+   <a href="#/matches">전체 순위 · 팀 기록<ArrowRight size={14}/></a>
+  </div>
  </section>;
 }
 
-export default function Landing({data}:{data:Dataset}){
- const {user}=useAccount(),myTeam=data.teams.find(t=>t.id===clubOf(user));
- return <div className="landing-page">
-  <MyClub data={data}/>
-  <section className={"landing-hero"+(myTeam?"":" is-league")} aria-labelledby="landing-title">
-   {myTeam?<ClubHero team={myTeam}/>:<LeagueStage/>}
-   <LeagueMarks/>
-   <div className="landing-shade" aria-hidden="true"/>
-   <HeroCopy teams={data.teams}/>
-   <HeroFixtures teams={data.teams}/>
-  </section>
-  <MobileQuick data={data}/>
-  <section className="landing-intro" aria-labelledby="landing-intro-title">
-   <h2 id="landing-intro-title" className="home-paths-title">나의 팀부터, 놓칠 수 없는 한 경기까지</h2>
-   <div className="home-paths">
-    <div className="home-path">
-     <h3>K리그가 처음이라면</h3>
-     <ul>
-      <li><a href="#/lounge"><Ticket size={20}/><span><b>첫 직관 가이드</b><small>준비물 체크리스트와 구단별 꿀팁</small></span><ArrowRight size={16}/></a></li>
-      <li><a href="#/schedule"><CalendarDays size={20}/><span><b>이번 주말 경기·예매</b><small>경기 시간, 중계, 예매처를 한곳에서</small></span><ArrowRight size={16}/></a></li>
-     </ul>
-    </div>
-    <div className="home-path">
-     <h3>응원팀이 있다면</h3>
-     <ul>
-      <li><a href="#/center"><Shield size={20}/><span><b>승강 레이스</b><small>잔류·승격까지 남은 승점, 매직넘버</small></span><ArrowRight size={16}/></a></li>
-      <li><a href="#/matches"><BarChart3 size={20}/><span><b>팀 순위·선수 기록</b><small>2026 시즌 공식 기록</small></span><ArrowRight size={16}/></a></li>
-      <li><a href="#/news"><Newspaper size={20}/><span><b>뉴스·하이라이트</b><small>구단·리그 공식 소식과 경기 영상</small></span><ArrowRight size={16}/></a></li>
-     </ul>
-    </div>
+// 우측: 최근 경기 (실제 종료 경기 결과만)
+function RecentMatches({teams}:{teams:Team[]}){
+ const {data:season}=useMatches();
+ const done=useMemo(()=>[...(season?.matches||[])].filter(m=>m.status==='FT'&&m.score).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,6),[season]);
+ const team=(id:string)=>teams.find(t=>t.id===id);
+ return <section className="cn-panel cn-recent" aria-labelledby="cn-recent-title">
+  <div className="cn-panel-head"><h2 id="cn-recent-title">최근 경기</h2>{done[0]&&<span className="cn-panel-sub">{dayLabel(done[0])} 기준</span>}</div>
+  {!season&&<p className="cn-empty">경기 결과를 불러오는 중…</p>}
+  {season&&done.length===0&&<p className="cn-empty">종료된 경기가 없습니다.</p>}
+  {done.length>0&&<ul className="cn-match-list">{done.map(m=>{
+   const h=team(m.home),a=team(m.away);
+   return <li key={m.id}><a href={'#/game/'+m.id}>
+    <span className="cn-match-meta"><b>{m.date.slice(5).replace('-','.')}</b><small>K리그{m.league} {m.round}R</small></span>
+    <span className="cn-match-line">
+     <span className="cn-match-team home"><b>{h?.short??m.home}</b>{h&&<Tile team={h} small/>}</span>
+     <strong>{m.score![0]} : {m.score![1]}</strong>
+     <span className="cn-match-team away">{a&&<Tile team={a} small/>}<b>{a?.short??m.away}</b></span>
+    </span>
+   </a></li>;
+  })}</ul>}
+  <div className="cn-panel-foot"><span>2026 시즌 종료 경기</span><a href="#/schedule">전체 일정·결과<ArrowRight size={14}/></a></div>
+ </section>;
+}
+
+// 우측: 승강 기준 안내 (race.ts·대회요강 주석과 같은 내용)
+function RulesCard(){
+ return <section className="cn-panel cn-rules" aria-labelledby="cn-rules-title">
+  <div className="cn-panel-head"><h2 id="cn-rules-title">승강 기준 안내</h2><Shield size={17} aria-hidden="true"/></div>
+  <dl className="cn-rules-list">
+   <div><dt>K리그1</dt><dd>33라운드 후 1~6위 그룹A · 7~12위 그룹B로 나눠 최종 순위를 정합니다. 12위는 K리그2로 강등됩니다.</dd></div>
+   <div><dt>김천 상무</dt><dd>순위와 관계없이 자동 강등입니다. 김천이 12위가 아니면 12위가 승강 플레이오프를 치릅니다.</dd></div>
+   <div><dt>K리그2</dt><dd>1·2위는 자동 승격하고, 3~6위는 준플레이오프·플레이오프를 거쳐 승격을 다툽니다.</dd></div>
+  </dl>
+  <div className="cn-panel-foot"><span>2026 대회요강 기준</span><a href="#/center">승강 레이스<ArrowRight size={14}/></a></div>
+ </section>;
+}
+
+// 주요 소식: K리그 공식 홈페이지 구단·리그 소식
+function NewsSection(){
+ const {data:news,error}=useNews();
+ const items=news?news.items.slice(0,5):[];
+ return <section className="cn-panel cn-news" aria-labelledby="cn-news-title">
+  <div className="cn-panel-head">
+   <h2 id="cn-news-title"><Newspaper size={17} aria-hidden="true"/>주요 소식</h2>
+   <a href="#/news">뉴스·하이라이트 전체 보기<ArrowRight size={14}/></a>
+  </div>
+  {!news&&!error&&<p className="cn-empty">소식을 불러오는 중…</p>}
+  {error&&<p className="cn-empty">소식을 불러오지 못했습니다.</p>}
+  {items.length>0&&<ul className="cn-news-list">{items.map(a=><li key={a.seq}>
+   <a href={a.url} target="_blank" rel="noreferrer">
+    <span className="cn-news-cat">{a.category==='club'?'구단':'리그'}</span>
+    <strong>{a.title.replace(/^\[[^\]]+\]\s*_?/,'')}</strong>
+    <time>{a.date?a.date.slice(5).replace('-','.'):''}</time>
+    <ExternalLink size={13} aria-hidden="true"/>
+   </a>
+  </li>)}</ul>}
+  {news&&<p className="cn-news-source">출처 K리그 공식 홈페이지 · {new Date(news.retrievedAt).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})} 기준</p>}
+ </section>;
+}
+
+export default function Landing({data,current}:{data:Dataset;current:CurrentSeason}){
+ const {user}=useAccount();
+ const mine=clubOf(user)??undefined;
+ const [league,setLeague]=useState<League>(1);
+ // 기록 기준일: 공식 기록의 가장 이른 기준일(보수적 표기)을 사용한다. (2026.11.13)
+ const asOf=useMemo(()=>{
+  const dates=Object.values(current.sources).map(s=>s.asOf).filter(Boolean).sort();
+  return (dates[0]??current.retrievedAt.slice(0,10)).replace(/-/g,'.');
+ },[current]);
+ return <div className="landing-page cn-home">
+  <header className="cn-home-head">
+   <div>
+    <h1>{current.season} K리그1 · K리그2</h1>
+    <p>순위 · 일정 · 기록</p>
    </div>
-  </section>
-  <section className="landing-club-section" aria-labelledby="club-wall-title">
-   <div className="club-wall-head"><h2 id="club-wall-title">{data.teams.length}개 구단, 당신의 팀은 어디인가요?</h2><a href="#/finder">나와 맞는 팀 만나기<ArrowRight size={17}/></a></div>
-   {([1,2] as League[]).map(l=>{const list=data.teams.filter(t=>t.league===l);return <div className="club-wall" key={l}>
-    <h3>K리그{l} <span>{list.length}개 구단</span></h3>
-    <ul>{list.map(team=><li key={team.id}><a href={'#/team/'+team.id} aria-label={team.name+' 팀 기록'}><Tile team={team}/><span>{team.short}</span></a></li>)}</ul>
-   </div>})}
-  </section>
-  <p className="landing-sample-note">{data.meta.season} 시즌 공식 순위·선수 기록을 살펴보세요. 기록별 기준일은 상세 화면에 표시됩니다.</p>
+   <p className="cn-home-asof"><i aria-hidden="true"/>{asOf} 기준 · 공식 기록</p>
+  </header>
+  <MyClub data={data}/>
+  <div className="cn-home-grid">
+   <TeamLinks teams={current.teams} mine={mine}/>
+   <StandingsPanel current={current} league={league} setLeague={setLeague}/>
+   <div className="cn-home-side">
+    <RecentMatches teams={current.teams}/>
+    <RulesCard/>
+   </div>
+  </div>
+  <NewsSection/>
+  <p className="landing-sample-note">{current.season} 시즌 공식 순위·선수 기록 기준입니다. 기록별 기준일과 출처는 상세 화면에서 확인할 수 있습니다.</p>
  </div>;
 }
