@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {ArrowRight,CalendarDays,Shield,Ticket,BarChart3} from 'lucide-react';
+import {ArrowRight,CalendarDays,Shield,Ticket,BarChart3,Radio,Sparkles,Newspaper} from 'lucide-react';
 import {useMatches,dayLabel,kickoff,type SeasonMatches,type SeasonMatch} from './matchData';
 import {table,magicFor} from './race';
 import type {Dataset} from './types';
@@ -128,15 +128,30 @@ function HeroCopy({teams}:{teams:Team[]}){
  </div>;
 }
 
+// 휴대폰 첫 화면 요약: 오늘/다음/없으면 가장 최근 경기일의 실제 경기 결과를 보여 준다(가짜 점수 없음).
+function useMobileMatchday(){
+ const {data:season}=useMatches();
+ const today=todayKST();
+ const all=[...(season?.matches||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const todays=all.filter(m=>m.date===today);
+ if(todays.length)return {label:'오늘 경기',games:todays,fetchedAt:season?.fetchedAt};
+ const nextDay=all.find(m=>m.status==='NS'&&m.date>today)?.date;
+ if(nextDay)return {label:'다음 경기',games:all.filter(m=>m.date===nextDay),fetchedAt:season?.fetchedAt};
+ const lastDate=[...all].reverse().find(m=>m.status==='FT'&&m.score)?.date;
+ return {label:'최근 경기',games:lastDate?all.filter(m=>m.date===lastDate):[],fetchedAt:season?.fetchedAt};
+}
+// 모바일 첫 화면: 빠른 경기 + 순위 요약 + 라이브/일정 바로가기.
 function MobileQuick({data}:{data:Dataset}){
- const {isToday,games:all,fetchedAt}=useNextMatchday();
+ const {label,games:all,fetchedAt}=useMobileMatchday();
  const now=useNow();
  const rank:Record<Phase,number>={live:0,pre:1,pending:2,done:3};
  const games=[...all].sort((a,b)=>rank[phaseOf(a,now)]-rank[phaseOf(b,now)]).slice(0,3);
  const team=(id:string)=>data.teams.find(t=>t.id===id);
- return <section className="mobile-quick" aria-label="오늘 경기">
+ const standings=data.seasonStats||[];
+ const top=(league:League)=>[...standings].filter(r=>r.league===league).sort((a,b)=>a.rank-b.rank).slice(0,3).map(r=>({r,t:team(r.teamId)})).filter(x=>x.t);
+ return <section className="mobile-quick" aria-label="K리그 빠른 요약">
   {games.length>0&&<div className="mq-games">
-   <h2>{isToday?'오늘 경기':'다음 경기'}<span>{dayLabel(games[0])}{fetchedAt&&<small> · 기준 {stampKST(fetchedAt)}</small>}</span></h2>
+   <h2>{label}<span>{dayLabel(games[0])}{fetchedAt&&<small> · 기준 {stampKST(fetchedAt)}</small>}</span></h2>
    <ul>{games.map(m=>{const h=team(m.home),a=team(m.away);return <li key={m.id}><a href={hrefOf(m,now)}>
     <MatchState m={m} now={now}/>
     <span className="mq-team mq-home">{h&&<Tile team={h} small/>}<b>{h?.short??m.home}</b></span>
@@ -144,7 +159,20 @@ function MobileQuick({data}:{data:Dataset}){
     <span className="mq-team mq-away">{a&&<Tile team={a} small/>}<b>{a?.short??m.away}</b></span>
     <small>K리그{m.league} {m.round}R</small>
    </a></li>})}</ul>
-   <a className="mq-more" href="#/schedule">{all.length>3?`${isToday?'오늘':'이날'} ${all.length}경기 모두 보기`:'전체 일정·예매'}<ArrowRight size={15}/></a>
+   <a className="mq-more" href="#/schedule">{all.length>3?`${label} ${all.length}경기 모두 보기`:'전체 일정·예매'}<ArrowRight size={15}/></a>
+  </div>}
+  <div className="mq-quicklinks">
+   <a href="#/live"><Radio size={15}/>라이브 센터</a>
+   <a href="#/schedule"><CalendarDays size={15}/>일정·예매</a>
+   <a href="#/finder"><Sparkles size={15}/>나의 팀 찾기</a>
+   <a href="#/lounge"><Ticket size={15}/>첫 직관 가이드</a>
+  </div>
+  {top(1).length>0&&<div className="mq-standings">
+   <h2>K리그 순위<span><a href="#/matches">전체 순위<ArrowRight size={13}/></a></span></h2>
+   <div className="mq-stand-cols">{([1,2] as League[]).map(l=><ol key={l} className="mq-stand-col" aria-label={`K리그${l} 상위 3팀`}>
+    {top(l).map(({r,t})=><li key={r.teamId}><a href={'#/team/'+t!.id}><span className="mq-rank">{r.rank}</span><Tile team={t!} small/><b>{t!.short}</b><span className="mq-pts">{r.points}<small>점</small></span></a></li>)}
+    <li className="mq-stand-more"><a href="#/matches">K리그{l} 전체 순위<ArrowRight size={12}/></a></li>
+   </ol>)}</div>
   </div>}
  </section>;
 }
@@ -176,6 +204,7 @@ export default function Landing({data}:{data:Dataset}){
      <ul>
       <li><a href="#/center"><Shield size={20}/><span><b>승강 레이스</b><small>잔류·승격까지 남은 승점, 매직넘버</small></span><ArrowRight size={16}/></a></li>
       <li><a href="#/matches"><BarChart3 size={20}/><span><b>팀 순위·선수 기록</b><small>2026 시즌 공식 기록</small></span><ArrowRight size={16}/></a></li>
+      <li><a href="#/news"><Newspaper size={20}/><span><b>뉴스·하이라이트</b><small>구단·리그 공식 소식과 경기 영상</small></span><ArrowRight size={16}/></a></li>
      </ul>
     </div>
    </div>
