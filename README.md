@@ -1,6 +1,6 @@
 # JIKGO! (직고)
 
-국내 스포츠 직관 커뮤니티 — "직관 ㄱ? 직고!". 지금은 K리그1·K리그2 데이터를 다룹니다. 사이트: https://worldjun726-svg.github.io/matchday/
+국내 스포츠 직관 커뮤니티 — "직관 ㄱ? 직고!". 지금은 K리그1·K리그2 데이터를 다룹니다. 사이트: https://worldjun726-svg.github.io/jikgo/
 
 ## 이전 메모 (K리그 관전 가이드 시절)
 

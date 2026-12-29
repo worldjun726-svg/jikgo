@@ -17,9 +17,9 @@ const DATA_CACHE = `${CACHE_PREFIX}data-${VERSION}`;
 const STATIC_CACHE = `${CACHE_PREFIX}static-${VERSION}`;
 const CURRENT_CACHES = new Set([SHELL_CACHE, DATA_CACHE, STATIC_CACHE]);
 
-// 서비스 워커 위치(예: https://.../matchday/sw.js)에서 scope(예: .../matchday/)를 구한다.
+// 서비스 워커 위치(예: https://.../jikgo/sw.js)에서 scope(예: .../jikgo/)를 구한다.
 const SCOPE = self.registration.scope;
-const SCOPE_PATH = new URL(SCOPE).pathname; // 로컬 '/' 또는 GitHub Pages '/matchday/'
+const SCOPE_PATH = new URL(SCOPE).pathname; // 로컬 '/' 또는 GitHub Pages '/jikgo/'
 const INDEX_URL = SCOPE;
 const INDEX_HTML_URL = new URL('./index.html', SCOPE).href;
 const INDEX_HTML_PATH = new URL('./index.html', SCOPE).pathname;
@@ -95,7 +95,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 function isDataRequest(url) {
-  // 로컬 '/' → '/data/...', GitHub Pages '/matchday/' → '/matchday/data/...'
+  // 로컬 '/' → '/data/...', GitHub Pages '/jikgo/' → '/jikgo/data/...'
   return url.pathname.startsWith(`${SCOPE_PATH}data/`) && url.pathname.endsWith('.json');
 }
 
