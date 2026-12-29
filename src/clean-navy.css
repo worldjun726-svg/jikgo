@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   Clean Navy — 매치데이(MATCHDAY) 통합 디자인 시스템 (데스크톱 + 모바일)
+   Clean Navy — JIKGO! 통합 디자인 시스템 (데스크톱 + 모바일)
    main.tsx 에서 가장 마지막에 불러와 기존 모든 CSS 위에 덮어쓴다.
    팔레트
      배경 #f4f6fa · 표면/카드 #ffffff · 헤어라인 #e2e8f0 (2026.12 홈 시안 A안 네이비 포털 기준)
@@ -54,9 +54,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
   border-bottom:0;gap:26px;flex-wrap:nowrap;
 }
 .app-shell .brand,.app-shell.is-landing .brand{color:var(--cn-navy);margin:0;margin-bottom:0;gap:9px;display:flex;align-items:center;font-size:16px}
-.brand-emblem{height:30px;width:auto;aspect-ratio:128/96;display:block;flex:0 0 auto}
+.brand-emblem{height:30px;width:auto;aspect-ratio:1;display:block;flex:0 0 auto}
 .brand-word,.app-shell.is-landing .brand-word{font-size:22px;font-style:normal;font-weight:900;line-height:1;letter-spacing:-.2px;text-transform:uppercase;color:var(--cn-navy);white-space:nowrap}
-.brand-word b{color:var(--cn-blue);margin-left:5px;font-weight:900}
+.brand-word b{color:#f04f23;margin-left:0;font-weight:900} /* JIKGO! 의 ! 만 코랄 */
 .app-shell .header nav,.app-shell.is-landing .header nav{gap:22px;flex:1;align-items:stretch;overflow:visible!important}
 .app-shell .header nav .nav-group,.app-shell .header nav .nav-group-wrap a.nav-group,.app-shell.is-landing .header nav .nav-group,.app-shell.is-landing .header nav .nav-group-wrap a.nav-group{color:#475569;font-weight:700;font-size:13.5px;padding-bottom:0;white-space:nowrap}
 .app-shell .header nav .nav-group:hover,.app-shell .header nav .nav-group.active,.app-shell .header nav .nav-group-wrap a.nav-group:hover,.app-shell .header nav .nav-group-wrap a.nav-group.active,.app-shell .header nav .nav-group-wrap.open .nav-group,.app-shell.is-landing .header nav .nav-group:hover,.app-shell.is-landing .header nav .nav-group-wrap a.nav-group:hover,.app-shell.is-landing .header nav .nav-group-wrap a.nav-group.active{color:var(--cn-navy)}
@@ -913,7 +913,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
   .app-shell .brand,.app-shell.is-landing .brand{gap:7px}
   .app-shell .brand-emblem{height:24px}
   .app-shell .brand-word,.app-shell.is-landing .brand-word{font-size:18px;letter-spacing:.2px}
-  .app-shell .brand-word b{margin-left:4px}
+  .app-shell .brand-word b{margin-left:0}
   .app-shell .mobile-page-title{display:block;flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--cn-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:9px;border-left:1px solid var(--cn-border)}
   .app-shell .header-inner>:is(.auth-button,.auth-user){margin-left:0;flex:0 0 auto}
   .app-shell .header-inner>.auth-button,.app-shell .header-inner .auth-user .auth-button{min-height:32px;height:32px;padding:0 11px;font-size:12.5px;border-radius:8px;gap:4px}

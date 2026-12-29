@@ -1,7 +1,7 @@
 {
-  "name": "매치데이 · 국내 스포츠 직관 가이드",
-  "short_name": "매치데이",
-  "description": "국내 스포츠 직관 가이드. 2026 K리그1·K리그2 순위, 일정, 기록. K리그 공식 기록과 기준일을 함께 제공합니다.",
+  "name": "JIKGO! · 직관 ㄱ? 직고!",
+  "short_name": "JIKGO!",
+  "description": "국내 스포츠 직관 커뮤니티. 2026 K리그1·K리그2 순위, 일정, 기록. K리그 공식 기록과 기준일을 함께 제공합니다.",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",
@@ -10,13 +10,13 @@
   "lang": "ko",
   "icons": [
     {
-      "src": "./media/brand/app-icon-md-192.png",
+      "src": "./media/brand/app-icon-jg-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./media/brand/app-icon-md-512.png",
+      "src": "./media/brand/app-icon-jg-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

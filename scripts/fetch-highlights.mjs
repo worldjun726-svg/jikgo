@@ -11,7 +11,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clean = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
 async function list(code) {
-  const r = await fetch(`${BASE}/video_list.do?category=highlight&club=${code}&page=1`, {headers: {'Accept-Language': 'ko-KR,ko;q=0.9', 'User-Agent': 'matchday (GitHub Pages fan site)'}, signal: AbortSignal.timeout(20000)});
+  const r = await fetch(`${BASE}/video_list.do?category=highlight&club=${code}&page=1`, {headers: {'Accept-Language': 'ko-KR,ko;q=0.9', 'User-Agent': 'jikgo (GitHub Pages fan site)'}, signal: AbortSignal.timeout(20000)});
   if (!r.ok) throw Error(`${code}: HTTP ${r.status}`);
   const html = await r.text(), items = [];
   for (const m of html.matchAll(/<a href="\/video_view\.do\?seq=(\d+)[^"]*">([\s\S]*?)<\/a>/g)) {

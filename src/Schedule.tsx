@@ -32,7 +32,7 @@ function downloadIcs(m: SeasonMatch, teams: Teams) {
   const start = kickoff(m), end = new Date(start.getTime() + 2 * 3600e3);
   const z = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const title = `${teams[m.home].short} vs ${teams[m.away].short} · K리그${m.league} ${m.round}R`;
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//matchday//KO', 'BEGIN:VEVENT', `UID:${m.id}-2026@matchday`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//jikgo//KO', 'BEGIN:VEVENT', `UID:${m.id}-2026@jikgo`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
     `SUMMARY:${title}`, `LOCATION:${m.venue}`, `DESCRIPTION:중계 ${m.broadcast.join(', ') || '미정'}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
   const a = document.createElement('a'); a.href = url; a.download = `kleague-${m.id}.ics`; a.click();
