@@ -111,7 +111,7 @@ export async function getMyProfile(userId: string): Promise<Profile | null | 'no
   if (error) return null;
   return data ? data as Profile : 'none';
 }
-// ── 프로필 사진 ── profiles.avatar 칸(supabase/profile-photo.sql). 칸이 없으면 오류를 던진다.
+// ── 프로필 사진 ── profiles.avatar 칸(supabase/photo-and-report.sql). 칸이 없으면 오류를 던진다.
 export async function getMyAvatar(userId: string): Promise<string | null> {
   const {data, error} = await need().from('profiles').select('avatar').eq('id', userId).maybeSingle();
   if (error) throw error;
@@ -179,6 +179,19 @@ export async function addComment(user: User, target: string, body: string) {
   if (!supabase) return;
   const {error} = await supabase.from('comments').insert({user_id: user.id, nickname: nicknameOf(user), target, body});
   if (error) throw new Error(error.message.includes('가입 마무리') ? '가입 마무리(닉네임·약관 동의)를 먼저 해 주세요.' : error.message.includes('잠시 후') ? '잠시 후 다시 써 주세요.' : '글을 올리지 못했습니다. 300자 이내로 써 주세요.');
+}
+// 글쓴이들의 프로필 사진(회원 id → 사진). 서버에 기능이 없으면(SQL 실행 전) null 이고, 이때는 신고도 숨긴다.
+export async function listPhotos(ids: string[]): Promise<Record<string, string> | null> {
+  if (!supabase) return null;
+  const {data, error} = await supabase.rpc('fan_photos', {p_ids: [...new Set(ids)]});
+  return error ? null : Object.fromEntries((data as {id: string; avatar: string}[]).map(r => [r.id, r.avatar]));
+}
+export const REPORT_REASONS = ['욕설·비방', '음란·불쾌함', '광고·도배', '개인정보 노출', '기타'];
+export type ReportKind = '글' | '사진';
+export async function reportContent(commentId: number, kind: ReportKind, reason: string, detail: string) {
+  const {error} = await need().rpc('report_content', {p_comment: commentId, p_kind: kind, p_reason: reason, p_detail: detail});
+  // P0001: 서버가 한국어로 적어 보낸 안내
+  if (error) throw new Error(error.code === 'P0001' ? error.message : '신고하지 못했어요. 잠시 후 다시 시도해 주세요.');
 }
 export async function deleteComment(id: number) {
   if (!supabase) return;
