@@ -1,10 +1,9 @@
 // 눌렀을 때 열리는 창: 글, 글쓰기, 라인업, 가게·주차장 지도, 좌석 후기
 import {useState,type FormEvent} from 'react';
 import {nicknameOf} from '../accountApi';
-import {go} from '../components';
 import {MEET,SPORTS,type Ground,type Match,type Place,type Post,type Sport,type Zone} from './data';
 import {update,useSaved} from './store';
-import {c,LocalNote,LoginRow,Sheet,useMember,useSheet} from './ui';
+import {c,go,LocalNote,LoginRow,Sheet,useMember,useSheet} from './ui';
 
 export const since=(m:number)=>m<1?'방금 전':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';
 export const Tag=({p}:{p:{tag:string;hot:boolean}})=><span className={c('p-tag'+(p.hot?' hot':''))}>{p.tag}</span>;

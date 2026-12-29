@@ -118,7 +118,7 @@
 ### 지금 (바이브코딩 MVP)
 - React 19 + Vite + TypeScript PWA, GitHub Pages 배포
 - 데이터: 정적 JSON (K리그 공식 자료를 GitHub Actions가 하루 2번 받아 옴)
-- 로그인·글·동행 게시판: Supabase (Auth, Postgres, Edge Function)
+- 로그인·MY팀·팬 톡: Supabase (Auth, Postgres). 예전 동행·양도 화면은 없앰 (2026-12-30)
 
 ### 목표 (Java/Spring, 멋사 부트캠프 2026.12.22~2027.06.10에서 배운 걸로 준이 직접 구현)
 1. **MVP 다듬기 (Spring 전)**: 핵심 기능 확정, 정적 JSON 구조의 한계 메모, Before 수치(로딩 속도·갱신 주기·수작업) 기록

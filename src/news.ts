@@ -1,5 +1,4 @@
 import {useEffect,useState} from 'react';
-import type {Team} from './types';
 import {withBase} from './base';
 
 // K리그 공식 홈페이지 구단·리그 소식 (scripts/fetch-news.mjs 가 매일 받아 public/data/news.json 에 저장).
@@ -7,9 +6,9 @@ export interface NewsItem {seq:number;category:'club'|'league';title:string;date
 export interface NewsData {retrievedAt:string;source:string;items:NewsItem[]}
 
 let cache:Promise<NewsData>|null=null;
-export function useNews(){
+export function useNews(on=true){
  const [data,setData]=useState<NewsData|null>(null),[error,setError]=useState(false);
- useEffect(()=>{let alive=true;cache??=fetch(withBase('/data/news.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{cache=null;throw e});cache.then(d=>alive&&setData(d)).catch(()=>alive&&setError(true));return()=>{alive=false}},[]);
+ useEffect(()=>{if(!on)return;let alive=true;cache??=fetch(withBase('/data/news.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{cache=null;throw e});cache.then(d=>alive&&setData(d)).catch(()=>alive&&setError(true));return()=>{alive=false}},[on]);
  return {data,error};
 }
 
@@ -22,7 +21,7 @@ const ALIASES:Record<string,string[]>={
  hwaseong:['화성FC'],paju:['파주프런티어','파주프론티어'],gimhae:['김해FC'],yongin:['용인FC'],
 };
 const squash=(s:string)=>s.replace(/\s+/g,'');
-export function newsFor(team:Team,items:NewsItem[],limit=6){
+export function newsFor(team:{id:string;name:string;short:string},items:NewsItem[],limit=6){
  const keys=[`[${team.short}]`,squash(team.name),...(ALIASES[team.id]??[])].map(squash);
  return items.filter(it=>{const t=squash(it.title);return keys.some(k=>t.includes(k))}).slice(0,limit);
 }
@@ -35,13 +34,5 @@ export function useHighlights(team?:string){
  useEffect(()=>{if(!team)return;let alive=true;hlCache??=fetch(withBase('/data/highlights.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{hlCache=null;throw e});hlCache.then(d=>alive&&setList(d.teams[team]??[])).catch(()=>alive&&setList([]));return()=>{alive=false}},[team]);
  return list;
 }
-// 모든 구단 하이라이트를 한 번에 (뉴스·하이라이트 화면용). 최신순 정렬.
-export type TeamHighlight=Highlight&{team:string};
-export function useAllHighlights(){
- const [list,setList]=useState<TeamHighlight[]|null>(null);
- useEffect(()=>{let alive=true;hlCache??=fetch(withBase('/data/highlights.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{hlCache=null;throw e});hlCache.then(d=>{if(!alive)return;const all=Object.entries(d.teams as Record<string,Highlight[]>).flatMap(([team,items])=>items.map(it=>({...it,team}))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.seq-a.seq);setList(all)}).catch(()=>alive&&setList([]));return()=>{alive=false}},[]);
- return list;
-}
 // "[30분 하이라이트] 하나은행 K리그1 2026 35R 대전 vs 인천 (2026-11-08)" → "35R 대전 vs 인천"
 export const shortTitle=(t:string)=>(/(\d+R\s+.+?)\s*\(\d{4}-\d{2}-\d{2}\)/.exec(t)?.[1]??t.replace(/^\[[^\]]+\]\s*/,'')).trim();
-export const kindOf=(t:string)=>/^\[([^\]]+)\]/.exec(t)?.[1]??'하이라이트';

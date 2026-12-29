@@ -496,21 +496,6 @@
 
 .jg-hero-sub { font-size: 14.5px; font-weight: 500; color: var(--muted); margin-top: 8px; letter-spacing: -0.2px; }
 
-/* ── 기존 화면에 쓰는 것: 비회원 글쓰기 안내, K리그 구장 목록 ── */
-.comment-members{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:12px 14px;border-radius:10px;background:var(--cn-surface-2)}
-.app-shell .comment-members p{margin:0;font-size:14px;color:var(--cn-text)}
-.jk-stadiums{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.jk-stadiums li{border:1px solid var(--cn-border);border-radius:12px;padding:16px}
-.jk-stadiums li.on{border:2px solid var(--cn-text);padding:15px}
-.jk-stadium-head{display:flex;align-items:center;gap:12px}
-.jk-stadium-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.4px}
-.jk-stadium-head p,.jk-stadium-num{margin:2px 0 0;font-size:13px;color:var(--cn-muted)}
-.jk-stadium-num{margin:12px 0}.jk-stadium-num b{color:var(--cn-text)}
-.jk-stadium-links{display:flex;gap:6px}
-.jk-stadium-links a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border-radius:8px;background:var(--cn-surface-2);font-size:13px;font-weight:700;white-space:nowrap}
-.jk-stadium-links a:hover{color:var(--cn-blue)}
-.jk-stadiums{list-style:none;margin:0;padding:0}
-.jk-stadiums a{color:inherit;text-decoration:none}
 
 /* ── 시안에 없어서 더한 것 ── */
 .jg-desk-nav a{display:inline-flex;align-items:center}
@@ -522,14 +507,9 @@
 .jg-login-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);font-size:13px}
 .jg-login-row button{flex:none;height:38px;padding:0 15px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700}
 .jg-local{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--sub)}
-.jg-mr-teams .team-tile{width:20px;height:20px;flex:none}
 .jg-zone:focus-visible{outline:none}.jg-zone:focus-visible rect{stroke:#111318;stroke-width:3}
 .jg-topics-body{min-height:93px}
 @media(prefers-reduced-motion:reduce){.jg-topic-item{animation:none}}
-/* 기존 K리그 화면은 옛 헤더 대신 새 헤더를 쓴다 */
-.app-shell>.jg{display:contents}
-@media(max-width:900px){.app-shell .jg-btab{display:grid}.app-shell .jg-desk-nav{display:none}}
-.my-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.my-top>:is(.auth-button,.auth-user){margin-left:auto}
 .jg-meet-card {
   display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   padding: 14px 16px; margin: 0 0 14px; border-radius: 14px; background: var(--surface);
@@ -538,3 +518,65 @@
 .jg-meet-card b { font-size: 14.5px; }
 .jg-meet-card p { font-size: 13px; line-height: 1.5; color: var(--sub); margin-top: 3px; word-break: keep-all; }
 .jg-meet-card button { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700; }
+
+/* 나 (MY팀) */
+.jg-me-dot.jg-on { background: var(--ink); color: #fff; }
+.jg-acct { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 24px; padding: 12px 14px; border-radius: 14px; background: var(--surface); font-size: 13px; color: var(--sub); }
+.jg-acct > :first-child { flex: 1 1 150px; color: var(--ink); overflow-wrap: anywhere; }
+.jg-acct button { min-height: 36px; padding: 0 13px; border-radius: 999px; background: var(--bg); font-size: 12.5px; font-weight: 700; }
+.jg-acct .jg-dark, .jg-my-empty button { background: var(--ink); color: var(--bg); }
+.jg-my-empty { padding: 34px 18px; border-radius: 16px; background: var(--surface); text-align: center; }
+.jg-my-empty b { font-size: 17px; }
+.jg-my-empty p { font-size: 13.5px; line-height: 1.5; color: var(--sub); margin: 6px 0 16px; word-break: keep-all; }
+.jg-my-empty button { min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.jg-my-teams { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 26px; padding: 2px 16px; }
+.jg-my-teams::-webkit-scrollbar { display: none; }
+.jg-my-team { flex: none; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 16px 8px 11px; border-radius: 14px; border: 1.5px solid var(--line); text-align: left; background: var(--bg); }
+.jg-my-team.jg-on { border-color: var(--ink); }
+.jg-my-team small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+.jg-my-team b { font-size: 14.5px; white-space: nowrap; }
+.jg-tlogo { width: 24px; height: 24px; object-fit: contain; flex: none; }
+.jg-tlogo.jg-big, .jg-tbadge.jg-big { width: 36px; height: 36px; }
+.jg-stack { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.jg-stat-row { display: flex; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0; }
+.jg-stat { flex: 1; text-align: center; min-width: 0; }
+.jg-stat b { display: block; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.jg-stat:first-child b { color: var(--point); }
+.jg-stat span { font-size: 11.5px; color: var(--muted); }
+.jg-src { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin-top: 8px; }
+.jg-src a { text-decoration: underline; }
+.jg-sub-h { font-size: 13px; font-weight: 700; color: var(--sub); margin: 20px 0 8px; }
+.jg-rows { list-style: none; border-top: 1px solid var(--line); }
+.jg-rows li { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.jg-rows small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.jg-rows strong, .jg-nums { font-variant-numeric: tabular-nums; font-weight: 700; }
+.jg-grow { flex: 1; min-width: 0; }
+.jg-res { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 800; background: var(--surface2); color: var(--sub); }
+.jg-res.jg-win { background: var(--ink); color: #fff; }
+.jg-res.jg-loss { background: var(--point-soft); color: #B9330F; }
+.jg-rank { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; border-top: 1.5px solid var(--ink); }
+.jg-rank th { font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 8px 4px; }
+.jg-rank td { padding: 7px 4px; text-align: center; border-top: 1px solid var(--line); }
+.jg-rank :is(th, td):nth-child(2) { text-align: left; }
+.jg-rank td > span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.jg-rank .jg-tbadge { width: 22px; height: 22px; border-radius: 6px; font-size: 9px; }
+.jg-rank .jg-tlogo { width: 22px; height: 22px; }
+.jg-rank .jg-me td { background: var(--point-soft); font-weight: 800; }
+.jg-cmt .jg-who time { font-weight: 500; color: var(--muted); }
+.jg-del { float: right; padding: 2px 6px; font-size: 12px; color: var(--muted); }
+.jg-err { font-size: 13px; color: #B9330F; margin: 8px 0; }
+.jg-with-badge { display: flex; align-items: center; gap: 8px; }
+.jg-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jg-pick { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 1.5px solid var(--line); text-align: left; font-size: 13px; font-weight: 700; word-break: keep-all; }
+.jg-pick.jg-on { border-color: var(--ink); background: var(--surface); }
+.jg-pick.jg-on::after { content: '✓'; margin-left: auto; color: var(--point); font-weight: 900; }
+
+/* 약관 */
+.jg-legal section { margin-top: 24px; }
+.jg-legal section h2 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.jg-legal :is(section p, li, td, th) { font-size: 13.5px; line-height: 1.65; color: var(--sub); }
+.jg-legal ul { padding-left: 18px; }
+.jg-legal table { width: 100%; border-collapse: collapse; }
+.jg-legal :is(td, th) { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); word-break: keep-all; }
+.jg-legal-draft { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--surface); font-size: 12.5px; color: var(--sub); }
+.jg-src.jg-example { color: var(--point); font-weight: 700; }

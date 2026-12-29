@@ -1,26 +1,22 @@
 // JIKGO! 새 화면 다섯 개. 준이 준 Pickle 시안(2026-12-30)과 같은 구조·문구·모양이다. 예시 자료는 data.ts.
 import {useEffect,useMemo,useState,type ReactNode} from 'react';
-import {go,Tile} from '../components';
-import type {CurrentSeason} from '../currentData';
-import type {Team} from '../types';
-import {useMatches} from '../matchData';
-import {useLounge,stadiums,type LoungePost} from '../lounge';
+import {useLounge,type LoungePost} from '../lounge';
 import {FILTERS,GROUNDS,HOME_FILTERS,MATCHES,MEET,POSTS,SPORTS,type Filter,type Match,type Post,type Sport} from './data';
 import {fieldSvg,povSvg} from './draw';
 import {MatchSheet,PlaceSheet,PostSheet,ReviewSheet,since,Tag,WriteSheet} from './sheets';
 import {toPost,useSaved} from './store';
+import {TalkSheet} from './MyScreen';
+import type {MyTeam} from './teams';
 import {c,useMember,useSheet} from './ui';
 
 const inFilter=(f:Filter,p:{sport:string;tag:string})=>f==='전체'||(f===MEET?p.tag===MEET:p.sport===f);
 
-// 진짜 회원 글(K리그 팀·경기·동행 글) + 이 기기에 쓴 글 + 예시 글
-interface Row extends Post {href?:string}
-const fromReal=(p:LoungePost):Row=>({id:p.key,sport:'축구',stadium:p.venue||'K리그',tag:p.tag,hot:p.tag===MEET,title:p.title,body:'',author:p.author,minutesAgo:Math.max(0,Math.floor((Date.now()-new Date(p.at).getTime())/60000)),likes:0,comments:[],href:p.href});
-function useRows(current:CurrentSeason){
- const {data:season}=useMatches(),saved=useSaved();
- const venues=useMemo(()=>Object.fromEntries(stadiums(current.teams,season?.matches??[]).map(s=>[s.team.id,s.venue])),[current.teams,season]);
- const {posts:real}=useLounge(season?.matches,venues);
- return {season,saved,rows:useMemo<Row[]>(()=>[...[...saved.posts.map(p=>toPost(p)),...(real??[]).map(fromReal)].sort((a,b)=>a.minutesAgo-b.minutesAgo),...POSTS],[real,saved.posts])};
+// 진짜 회원 글(팬 톡) + 이 기기에 쓴 글 + 예시 글. 팬 톡 글을 누르면 그 팀 팬 톡이 열린다.
+interface Row extends Post {team?:MyTeam}
+const fromReal=(p:LoungePost):Row=>({id:p.key,sport:p.team.sport,stadium:p.team.short,tag:'팬 톡',hot:false,title:p.title,body:'',author:p.author,minutesAgo:Math.max(0,Math.floor((Date.now()-new Date(p.at).getTime())/60000)),likes:0,comments:[],team:p.team});
+function useRows(){
+ const saved=useSaved(),real=useLounge();
+ return {saved,rows:useMemo<Row[]>(()=>[...[...saved.posts.map(p=>toPost(p)),...real.map(fromReal)].sort((a,b)=>a.minutesAgo-b.minutesAgo),...POSTS],[real,saved.posts])};
 }
 
 function Tabs({items,value,onPick}:{items:Filter[];value:Filter;onPick:(f:Filter)=>void}){
@@ -28,10 +24,10 @@ function Tabs({items,value,onPick}:{items:Filter[];value:Filter;onPick:(f:Filter
 }
 function Feed({rows,likes}:{rows:Row[];likes?:boolean}){
  const {open}=useSheet(),saved=useSaved();
- return <div className={c('feed')}>{rows.length?rows.map(p=><button key={p.id} type="button" className={c('post')} onClick={()=>p.href?location.assign(p.href):open(<PostSheet key={p.id} post={p}/>)}>
+ return <div className={c('feed')}>{rows.length?rows.map(p=><button key={p.id} type="button" className={c('post')} onClick={()=>open(p.team?<TalkSheet key={p.id} team={p.team}/>:<PostSheet key={p.id} post={p}/>)}>
   <div className={c('post-main')}><div className={c('p-title')}><Tag p={p}/>{p.title}</div>
-   <div className={c('p-meta')}><span>{p.sport} · {p.stadium}</span><span>{p.author}</span>{likes&&!p.href&&<span>추천 {p.likes+(saved.likes[p.id]?1:0)}</span>}<span>{since(p.minutesAgo)}</span></div></div>
-  {!p.href&&<div className={c('p-side')}><b>{p.comments.length+(saved.comments[p.id]?.length??0)}</b><small>댓글</small></div>}
+   <div className={c('p-meta')}><span>{p.sport} · {p.stadium}</span><span>{p.author}</span>{likes&&!p.team&&<span>추천 {p.likes+(saved.likes[p.id]?1:0)}</span>}<span>{since(p.minutesAgo)}</span></div></div>
+  {!p.team&&<div className={c('p-side')}><b>{p.comments.length+(saved.comments[p.id]?.length??0)}</b><small>댓글</small></div>}
  </button>):<div className={c('empty')}>조건에 맞는 글이 없어요.</div>}</div>;
 }
 
@@ -56,19 +52,14 @@ function MatchRow({info,today,home,away,time,sub,onClick}:{info:string;today?:bo
 const GUIDE:[string,string,string,ReactNode][]=[
  ['VIEW GO!','좌석 시야','stadium',<><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></>],
  ['PARK GO!','주차장','guide/parking',<><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 16V8h3.5a2.5 2.5 0 0 1 0 5H9.5"/></>],
- ['MAP GO!','경기장 정보','stadium/all',<><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></>],
+ ['MAP GO!','경기장 위치','guide/map',<><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></>],
  ['EAT GO!','주변 맛집','guide/food',<path d="M7 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M9 12v9M16 3v18M16 3c2.5 1 3 4 3 7h-3"/>],
 ];
 
-export function HomeScreen({current}:{current:CurrentSeason}){
- const {season,rows}=useRows(current),{open}=useSheet();
+export function HomeScreen(){
+ const {rows}=useRows(),{open}=useSheet();
  const [filter,setFilter]=useState<Filter>('전체');
- const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
- const team=(id:string)=>current.teams.find(t=>t.id===id);
- // 오늘 진짜 K리그 경기가 있으면 예시 경기보다 먼저 보여 준다.
- const real=filter==='전체'||filter==='축구'?(season?.matches??[]).filter(m=>m.date===today):[];
  const games=MATCHES.filter(m=>filter==='전체'||m.sport===filter);
- const side=(id:string)=>{const t=team(id);return t?<><Tile team={t as Team} small/><span>{t.short}</span></>:<span>{id}</span>};
  return <>
   <section className={c('hero-v2')}><div><h1>직관<em>ㄱ?</em></h1><p className={c('hero-sub')}>집관 말고, 직관</p></div></section>
   <Tabs items={HOME_FILTERS} value={filter} onPick={setFilter}/>
@@ -78,18 +69,15 @@ export function HomeScreen({current}:{current:CurrentSeason}){
     <Feed rows={rows.filter(p=>inFilter(filter,p)).slice(0,5)}/></section>
    <aside>
     <div style={{marginBottom:26}}><div className={c('sec-head')}><h2>경기 일정</h2><a href="#/games">전체 일정 ›</a></div>
-     <div className={c('matches-plain')}>{[
-      ...real.map(m=><MatchRow key={m.id} today info={`K리그${m.league} · ${m.venue}`} home={side(m.home)} away={side(m.away)} time={m.score?m.score.join(' : '):m.time} sub="경기 정보" onClick={()=>go('game/'+m.id)}/>),
-      ...games.map(m=><MatchRow key={m.id} today={m.today} info={m.league+' · '+m.venue} home={<><Badge small code={m.homeCode} color={m.homeColor}/><span>{m.home}</span></>} away={<><Badge small code={m.awayCode} color={m.awayColor}/><span>{m.away}</span></>} time={m.time} sub="라인업" onClick={()=>open(<MatchSheet match={m}/>)}/>),
-     ].slice(0,3)}</div></div>
+     <div className={c('matches-plain')}>{games.slice(0,3).map(m=><MatchRow key={m.id} today={m.today} info={m.league+' · '+m.venue} home={<><Badge small code={m.homeCode} color={m.homeColor}/><span>{m.home}</span></>} away={<><Badge small code={m.awayCode} color={m.awayColor}/><span>{m.away}</span></>} time={m.time} sub="라인업" onClick={()=>open(<MatchSheet match={m}/>)}/>)}</div></div>
     <div className={c('jg-card')}><h2>직관 가이드</h2><div className={c('jg-grid')}>{GUIDE.map(([t,s,to,icon])=><a key={t} className={c('jg-tile')} href={'#/'+to}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><div><b>{t}</b><span>{s}</span></div></a>)}</div></div>
    </aside>
   </div>
  </>;
 }
 
-export function BoardScreen({current}:{current:CurrentSeason}){
- const {rows,saved}=useRows(current),{open}=useSheet(),{guard}=useMember();
+export function BoardScreen(){
+ const {rows,saved}=useRows(),{open}=useSheet(),{guard}=useMember();
  const [filter,setFilter]=useState<Filter>('전체'),[sort,setSort]=useState<'hot'|'new'>('new'),[q,setQ]=useState('');
  const word=q.trim().toLowerCase(),likes=(p:Row)=>p.likes+(saved.likes[p.id]?1:0);
  const list=rows.filter(p=>inFilter(filter,p)&&(!word||(p.title+p.body+p.stadium+p.sport+p.author).toLowerCase().includes(word)));
@@ -155,6 +143,7 @@ export function GuideScreen({focus}:{focus?:string}){
   <div className={c('sec-head')}><h2>주변 맛집 · 주차장 안내</h2><span>{g.city}</span></div>
   <div className={c('chips')} style={{marginBottom:14}} role="group" aria-label="경기장">{Object.entries(GROUNDS).map(([id,x])=><button key={id} type="button" aria-pressed={id===groundId} className={c('chip'+(id===groundId?' on':''))} onClick={()=>setGround(id)}>{x.name}</button>)}</div>
   <p style={{fontSize:12.5,color:'var(--muted)',margin:'-4px 0 12px'}}>식당·주차장을 누르면 해당 위치 지도가 카드로 열려요.</p>
+  <section id="jg-map" style={{marginBottom:24}}><div className={c('sec-head')}><h2>경기장 위치</h2><span>지도 · 길찾기</span></div><div className={c('item-list')}><button type="button" className={c('item item-btn')} onClick={()=>open(<PlaceSheet ground={g} place={{name:g.name,desc:g.city,meta:'경기장'}}/>)}><div><b>{g.name}</b><p>{g.addr}</p></div><span className={c('meta')}>지도 보기 ›</span></button></div></section>
   <div className={c('grid two')}>{list('food','주변 맛집','도보·근처')}{list('parking','주차장 · 교통','당일 팁')}</div>
   <span className={c('demo-note')} style={{marginTop:12}}>식당 위치·주소는 Google 지도 기준이에요. 혼잡도와 팁은 예시예요.</span>
  </>;
@@ -164,4 +153,4 @@ export function WriteFab(){
  const {open}=useSheet(),{guard}=useMember();
  return <button type="button" className={c('fab')} aria-label="글쓰기" onClick={()=>guard(()=>open(<WriteSheet/>))}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>;
 }
-export const Foot=()=><div className={c('foot')}><p>종목별 글·경기·좌석 정보는 화면을 보여 주기 위한 예시예요. K리그 기록은 공식 기록이에요.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;
+export const Foot=()=><div className={c('foot')}><p>종목별 글·경기·좌석 정보는 화면을 보여 주기 위한 예시예요. 팬 톡 글은 회원이 직접 쓴 글이에요.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;

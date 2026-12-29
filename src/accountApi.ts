@@ -2,24 +2,20 @@ import {createClient, type SupabaseClient, type User} from '@supabase/supabase-j
 import {useEffect, useState} from 'react';
 import {SUPABASE_URL, SUPABASE_ANON_KEY} from './supabaseConfig';
 
-// 로그인·응원팀·경기 예측·응원 글을 Supabase에 저장한다.
+// 로그인·MY팀·팬 톡을 Supabase에 저장한다.
 // 화면은 이 파일의 함수만 쓰므로, 나중에 다른 백엔드로 바꿀 때 이 파일만 고치면 된다.
 export const accountEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const supabase: SupabaseClient | null = accountEnabled
   ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth: {flowType: 'pkce', detectSessionInUrl: true, persistSession: true}})
   : null;
 
-// 선호 구단: 가입할 때 고르고, 내 페이지에서 바꾼다. Supabase 계정의 user_metadata.club 에 저장한다.
+// 예전에 고른 선호 구단(user_metadata.club). 지금은 MY팀(favorites 표)에 합쳐서 쓴다.
 export const clubOf = (u: User | null) => (u?.user_metadata?.club as string | undefined) || null;
 export async function setPreferredClub(club: string) {
   if (!supabase) throw new Error('로그인 기능이 아직 설정되지 않았습니다.');
   const {error} = await supabase.auth.updateUser({data: {club}});
   if (error) throw new Error('선호 구단을 저장하지 못했습니다: ' + error.message);
 }
-// 로그인 전에 팀 찾기에서 '이 팀으로 정하기'를 누르면 이 기기에 잠시 보관했다가, 로그인·가입 후 MY 팀으로 저장한다.
-const PENDING_CLUB = 'kleague-pending-club';
-export const pendingClub = () => { try { return localStorage.getItem(PENDING_CLUB) || ''; } catch { return ''; } };
-export const setPendingClub = (club: string) => { try { if (club) localStorage.setItem(PENDING_CLUB, club); else localStorage.removeItem(PENDING_CLUB); } catch { /* 저장소 접근 불가 */ } };
 export async function setNickname(nickname: string) {
   if (!supabase) throw new Error('로그인 기능이 아직 설정되지 않았습니다.');
   const {data: s} = await supabase.auth.getSession();
@@ -72,12 +68,12 @@ function authMessage(m: string) {
 }
 const need = () => { if (!supabase) throw new Error('로그인 기능이 아직 설정되지 않았습니다.'); return supabase; };
 
-export interface SignUpInput {email: string; password: string; nickname: string; club?: string; marketing: boolean}
+export interface SignUpInput {email: string; password: string; nickname: string; marketing: boolean}
 // 이메일 가입: 인증 메일을 보내고, 메일의 링크를 누르면 가입이 끝난다.
 export async function signUpEmail(v: SignUpInput) {
   const now = new Date().toISOString();
   const {data, error} = await need().auth.signUp({email: v.email, password: v.password, options: {emailRedirectTo: redirectTo(),
-    data: {nickname: v.nickname.trim(), ...(v.club ? {club: v.club} : {}), terms_agreed_at: now, privacy_agreed_at: now, marketing: v.marketing}}});
+    data: {nickname: v.nickname.trim(), terms_agreed_at: now, privacy_agreed_at: now, marketing: v.marketing}}});
   if (error) throw new Error(authMessage(error.message));
   // 이미 가입된 이메일이면 Supabase가 오류 대신 identities 가 빈 사용자를 돌려준다.
   if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error(authMessage('already registered'));
@@ -116,11 +112,11 @@ export async function getMyProfile(userId: string): Promise<Profile | null | 'no
   return data ? data as Profile : 'none';
 }
 // 카카오·구글 첫 로그인, 또는 예전 방식으로 가입한 회원의 가입 마무리
-export async function completeProfile(userId: string, v: {nickname: string; club?: string; marketing: boolean}) {
+export async function completeProfile(userId: string, v: {nickname: string; marketing: boolean}) {
   const now = new Date().toISOString();
   const {error} = await need().from('profiles').upsert({id: userId, nickname: v.nickname.trim(), terms_agreed_at: now, privacy_agreed_at: now, marketing: v.marketing, updated_at: now});
   if (error) throw new Error(error.code === '23505' ? '이미 사용 중인 닉네임이에요.' : '가입 정보를 저장하지 못했어요: ' + error.message);
-  const {error: ue} = await need().auth.updateUser({data: {nickname: v.nickname.trim(), ...(v.club ? {club: v.club} : {})}});
+  const {error: ue} = await need().auth.updateUser({data: {nickname: v.nickname.trim()}});
   if (ue) throw new Error('가입 정보를 저장하지 못했어요: ' + ue.message);
 }
 // 로그아웃: 이 기기의 로그인 정보를 먼저 지운다(scope 'local').
@@ -136,8 +132,7 @@ export async function signOut() {
     location.reload();
     return;
   }
-  if (location.hash.startsWith('#/me')) location.hash = '#/';
-}
+  }
 // 회원 탈퇴: 계정과 프로필·응원팀·예측·응원 글을 모두 지운다(supabase/security-hardening.sql 의 delete_my_account).
 export async function deleteMyAccount() {
   const {error} = await need().rpc('delete_my_account');
@@ -145,7 +140,7 @@ export async function deleteMyAccount() {
   await need().auth.signOut({scope: 'local'});
 }
 
-// ── 응원팀·관심 선수 ──
+// ── MY팀 ── 'player'는 예전 관심 선수 기능의 자료다.
 export type FavoriteKind = 'team' | 'player';
 export async function listFavorites(userId: string) {
   if (!supabase) return [];
@@ -162,54 +157,13 @@ export async function setFavorite(userId: string, kind: FavoriteKind, itemId: st
   if (error && error.code !== '23505') throw error; // 23505: 이미 저장됨
 }
 
-// ── 경기 예측 ── pick: 0 홈 승, 1 무승부, 2 원정 승
-export async function predictionSummary(matchId: string, userId?: string) {
-  if (!supabase) return {counts: [0, 0, 0] as [number, number, number], mine: null as number | null};
-  // 다른 회원의 예측은 집계 숫자만 받는다(누가 골랐는지는 서버 밖으로 나가지 않음).
-  const {data, error} = await supabase.rpc('prediction_counts', {p_match_id: matchId});
-  if (error?.code === 'PGRST202') { // security-hardening.sql 실행 전: 예전 방식으로 집계
-    const {data: rows, error: e2} = await supabase.from('predictions').select('pick,user_id').eq('match_id', matchId);
-    if (e2) throw e2;
-    const c: [number, number, number] = [0, 0, 0]; let m: number | null = null;
-    for (const r of rows as {pick: number; user_id: string}[]) { c[r.pick]++; if (r.user_id === userId) m = r.pick; }
-    return {counts: c, mine: m};
-  }
-  if (error) throw error;
-  const counts: [number, number, number] = [0, 0, 0];
-  for (const r of (data ?? []) as {pick: number; votes: number}[]) counts[r.pick] = Number(r.votes);
-  let mine: number | null = null;
-  if (userId) {
-    const {data: own} = await supabase.from('predictions').select('pick').eq('match_id', matchId).eq('user_id', userId).maybeSingle();
-    mine = own ? (own as {pick: number}).pick : null;
-  }
-  return {counts, mine};
-}
-export async function savePrediction(userId: string, matchId: string, pick: number, kickoff: Date) {
-  if (!supabase) return;
-  const {error} = await supabase.from('predictions').upsert({user_id: userId, match_id: matchId, pick, kickoff_at: kickoff.toISOString()}, {onConflict: 'user_id,match_id'});
-  if (error) throw new Error(error.message.includes('row-level security') ? '경기가 시작되어 예측을 바꿀 수 없습니다.' : '예측을 저장하지 못했습니다.');
-}
-export async function myPredictions(userId: string) {
-  if (!supabase) return [];
-  const {data, error} = await supabase.from('predictions').select('match_id,pick').eq('user_id', userId);
-  if (error) throw error;
-  return data as {match_id: string; pick: number}[];
-}
-
-// ── 응원 글 ── target 예: 'match:k1-r36-seoul-gangwon', 'team:seoul'
+// ── 팬 톡 ── target 예: 'team:seoul', 'team:kbo-lg'
 export interface Comment { id: number; user_id: string; nickname: string; body: string; created_at: string }
 export async function listComments(target: string) {
   if (!supabase) return [];
   const {data, error} = await supabase.from('comments').select('id,user_id,nickname,body,created_at').eq('target', target).order('created_at', {ascending: false}).limit(50);
   if (error) throw error;
   return data as Comment[];
-}
-// 내가 쓴 글 (내 페이지)
-export async function listMyComments(userId: string) {
-  if (!supabase) return [];
-  const {data, error} = await supabase.from('comments').select('id,target,body,created_at').eq('user_id', userId).order('created_at', {ascending: false}).limit(6);
-  if (error) throw error;
-  return data as {id: number; target: string; body: string; created_at: string}[];
 }
 export async function addComment(user: User, target: string, body: string) {
   if (!supabase) return;
