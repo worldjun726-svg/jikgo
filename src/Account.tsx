@@ -306,9 +306,10 @@ export function MyPage({teamName, playerName, matchName}: {teamName: (id: string
   const {user, ready, openLogin} = useAccount();
   const [fav, setFav] = useState<{kind: FavoriteKind; item_id: string}[]>([]), [preds, setPreds] = useState<{match_id: string; pick: number}[]>([]);
   useEffect(() => { if (!user) return; listFavorites(user.id).then(setFav).catch(() => {}); myPredictions(user.id).then(setPreds).catch(() => {}); }, [user]);
-  if (!accountEnabled) return <section className="panel"><h1>내 페이지</h1><p className="account-off">로그인 기능이 아직 연결되지 않았습니다.</p></section>;
+  // 로그인 전 화면도 .my-page로 감싸야 .my-page .panel의 안쪽 여백(padding)이 적용된다
+  if (!accountEnabled) return <div className="my-page"><section className="panel"><h1>내 페이지</h1><p className="account-off">로그인 기능이 아직 연결되지 않았습니다.</p></section></div>;
   if (!ready) return null;
-  if (!user) return <section className="panel"><h1>내 페이지</h1><p>로그인하면 응원팀, 관심 선수, 내 경기 예측을 한곳에서 볼 수 있어요.</p><button className="button primary" onClick={() => openLogin()}><LogIn size={15}/>로그인</button></section>;
+  if (!user) return <div className="my-page"><section className="panel"><h1>내 페이지</h1><p>로그인하면 응원팀, 관심 선수, 내 경기 예측을 한곳에서 볼 수 있어요.</p><button className="button primary" onClick={() => openLogin()}><LogIn size={15}/>로그인</button></section></div>;
   const teams = fav.filter(f => f.kind === 'team'), players = fav.filter(f => f.kind === 'player');
   return <div className="my-page">
     <div className="page-heading"><div><div className="eyebrow">MY K LEAGUE</div><h1>{nicknameOf(user)}님의 관전 노트</h1><p>저장한 응원팀과 선수, 내가 남긴 경기 예측입니다.</p></div></div>
