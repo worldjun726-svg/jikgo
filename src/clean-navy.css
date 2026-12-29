@@ -2,14 +2,14 @@
    Clean Navy — K LEAGUE GUIDE 통합 디자인 시스템 (데스크톱 + 모바일)
    main.tsx 에서 가장 마지막에 불러와 기존 모든 CSS 위에 덮어쓴다.
    팔레트
-     배경 #f8fafc · 표면/카드 #ffffff · 헤어라인 #e5e7eb
+     배경 #f4f6fa · 표면/카드 #ffffff · 헤어라인 #e2e8f0 (2026.12 홈 시안 A안 네이비 포털 기준)
      딥 네이비(헤더·제목·주요 버튼) #0b2447 · 로열 블루(포인트·활성 탭·링크) #1d4ed8
      연한 배경 #eff6ff / #f1f5f9 · 강등·경고 #dc2626
      본문 #0f172a · 보조 #475569 / #64748b
    ══════════════════════════════════════════════════════════════════════════ */
 :root,body,.app-shell{
-  --cn-bg:#f8fafc;--cn-surface:#ffffff;--cn-surface-2:#f1f5f9;
-  --cn-border:#e5e7eb;--cn-hair:#eef2f6;
+  --cn-bg:#f4f6fa;--cn-surface:#ffffff;--cn-surface-2:#f1f5f9;
+  --cn-border:#e2e8f0;--cn-hair:#eef2f6;
   --cn-text:#0f172a;--cn-muted:#475569;--cn-dim:#64748b;
   --cn-navy:#0b2447;--cn-blue:#1d4ed8;--cn-blue-soft:#eff6ff;--cn-blue-line:#bfdbfe;
   --cn-red:#dc2626;--cn-red-soft:#fef2f2;
@@ -20,11 +20,12 @@
   --fm-blue:var(--cn-blue);--fm-blue-soft:var(--cn-blue-soft);--fm-red:var(--cn-red);--fm-red-soft:var(--cn-red-soft);
   --fm-tab-h:62px;
   --bg:var(--cn-bg);--ink:var(--cn-text);--line:var(--cn-border);--muted:var(--cn-muted);--soft:var(--cn-surface-2);
-  --chrome:#ffffff;--chrome-2:#f8fafc;--chrome-3:#f1f5f9;
+  --chrome:#ffffff;--chrome-2:#f4f6fa;--chrome-3:#f1f5f9;
   --accent:var(--cn-blue);--accent-ink:#ffffff;--navy:var(--cn-navy);--blue:var(--cn-blue);--orange:#b45309;--red:var(--cn-red);
   color-scheme:light;
 }
 html,body{background:var(--cn-bg)}
+::selection{background:var(--cn-blue-line);color:var(--cn-navy)}
 body{color:var(--cn-text);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 .app-shell{background:var(--cn-bg);color:var(--cn-text);min-height:100vh;min-height:100dvh}
 .app-shell.is-landing{background:var(--cn-bg)}
