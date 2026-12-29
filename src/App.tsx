@@ -17,7 +17,8 @@ import LiveScores from './LiveScores';
 import {RaceCenter,RaceBigMatches,RaceSimulator} from './RaceTabs';
 import PlayerRanks from './PlayerRanks';
 import {MainNav} from './Nav';
-import Landing from './Landing';
+import Landing,{PostsPage} from './Landing';
+import {PostPage,LineupPage} from './ExamplePages';
 import StadiumPage from './Stadium';
 import MyClub from './MyClub';
 import MeetPage from './Meet';
@@ -29,7 +30,7 @@ import {SchedulePage,GamePage,useGameName} from './Schedule';
 // 모바일 하단 탭의 '경기' 등 현재 화면 제목을 컴팩트 헤더에 표시한다.
 const PAGE_TITLES:Record<string,string>={
  landing:'홈',live:'라이브 스코어',schedule:'일정·결과',game:'경기',matches:'순위',team:'팀 기록',players:'선수 기록',player:'선수 기록',
- center:'승강 레이스',big:'빅매치',final:'파이널 시뮬레이터',finder:'나의 팀 찾기',lounge:'직관 라운지',first:'직관 라운지',stadium:'경기장',
+ center:'승강 레이스',big:'빅매치',final:'파이널 시뮬레이터',finder:'나의 팀 찾기',lounge:'직관 라운지',first:'직관 라운지',stadium:'경기장',posts:'전체 글',post:'라운지',lineup:'라인업',
  meet:'직관 동행·양도',me:'MY',news:'뉴스·하이라이트',archive:'2025 아카이브',match:'경기',terms:'이용약관',privacy:'개인정보 처리방침',
 };
 // MY 허브: MY 탭에서 나의 팀 찾기·직관 가이드·직관 동행/양도·뉴스로 한 번에 이동한다. 하단 탭에 없는 순위·승강·선수·뉴스도 여기 둔다.
@@ -58,13 +59,13 @@ function AppBody(){
  const [sample,setSample]=useState<Dataset|null>(null),[current,setCurrent]=useState<CurrentSeason|null>(null),[error,setError]=useState(''),[retry,setRetry]=useState(0),[demo,setDemo]=useState(false);
  const [page,param,roundParam]=route.split('/');
  const {user,openLogin}=useAccount();
- const write=()=>user?go('lounge'+(clubOf(user)?'/'+clubOf(user):'')):openLogin('글을 쓰려면 로그인해 주세요.');
+ const write=()=>user?go('lounge'+(clubOf(user)?'/'+clubOf(user):'')):openLogin('회원만 글을 쓸 수 있어요. 로그인하거나 가입해 주세요.');
  useEffect(()=>{const read=()=>{setRoute(location.hash.slice(2)||'landing');setDemo(false);window.scrollTo(0,0)};window.addEventListener('hashchange',read);return()=>window.removeEventListener('hashchange',read)},[]);
  useEffect(()=>{const controller=new AbortController();setError('');Promise.all([loadSampleDataset(controller.signal),loadCurrentSeason(controller.signal)]).then(([s,c])=>{setSample(s);setCurrent(c)}).catch(e=>{if(e.name!=='AbortError')setError(e.message)});return()=>controller.abort()},[retry]);
  if(error||!sample||!current)return <div className="load-screen"><BrandMark className="load-mark"/><h1><Wordmark/></h1>{error?<><p role="alert">{error}</p><button className="button primary" onClick={()=>setRetry(n=>n+1)}><RefreshCw size={16}/>다시 불러오기</button></>:<><LoaderCircle className="spin"/><p>이번 시즌 기록을 준비하고 있어요.</p></>}</div>;
  setClubOptions(current.teams);
  const data:Dataset={...sample,teams:current.teams,matches:[],forecasts:{},seasonStats:current.standings,meta:{...sample.meta,mode:'verified',season:current.season,source:'K리그 공식 순위·선수 기록',sourceUrl:'https://www.kleague.com/record/player.do',model:'',simulationRuns:0,generatedAt:current.retrievedAt}};
- const active=page==='first'?'lounge':['player','players'].includes(page)?'players':['team','match','archive'].includes(page)?'matches':page==='game'?'schedule':['finder','lounge','first','meet'].includes(page)?'lounge':['center','big','final'].includes(page)?'center':page;
+ const active=page==='first'?'lounge':['player','players'].includes(page)?'players':['team','match','archive'].includes(page)?'matches':page==='game'?'schedule':['finder','lounge','first','meet','posts','post'].includes(page)?'lounge':['center','big','final'].includes(page)?'center':page;
  const teamMap=Object.fromEntries(current.teams.map(t=>[t.id,t]));
  const contextTeam=current.teams.find(t=>t.id===param);
  const dates=[...new Set(Object.values(current.sources).map(s=>s.asOf))].sort();
@@ -85,7 +86,10 @@ function AppBody(){
  {page==='game'&&<GamePage key={param} id={param} teams={teamMap}/>}
  {page==='live'&&<LiveScores teams={teamMap}/>}
  {page==='meet'&&<MeetPage teams={teamMap} param={param}/>}
-{page==='stadium'&&<StadiumPage teams={current.teams} teamId={param}/>}
+{page==='stadium'&&<StadiumPage teams={current.teams} param={param}/>}
+ {page==='posts'&&<PostsPage current={current} sport={param}/>}
+ {page==='post'&&<PostPage id={param}/>}
+ {page==='lineup'&&<LineupPage id={param}/>}
  {page==='terms'&&<TermsPage/>}
  {page==='privacy'&&<PrivacyPage/>}
  {page==='me'&&<MyRoute data={current} dataset={data}/>}
@@ -95,7 +99,7 @@ function AppBody(){
  {page==='center'&&<RaceCenter teams={teamMap} teamId={param}/>}
  {page==='archive'&&<Home data={sample}/>}
  {page==='match'&&<MatchPage data={sample} id={param}/>}
- {!['landing','live','schedule','game','me','matches','finder','team','big','final','center','match','players','player','archive','lounge','first','terms','privacy','meet','news','stadium'].includes(page)&&<Empty>찾을 수 없는 화면입니다. <a href="#/matches">시즌 순위로 돌아가기</a></Empty>}
+ {!['landing','live','schedule','game','me','matches','finder','team','big','final','center','match','players','player','archive','lounge','first','terms','privacy','meet','news','stadium','posts','post','lineup'].includes(page)&&<Empty>찾을 수 없는 화면입니다. <a href="#/matches">시즌 순위로 돌아가기</a></Empty>}
  </main></div><footer><div className="container footer-inner"><div><strong>JIKGO!</strong><p>직관 ㄱ? 직고! · {current.season} K리그1·K리그2 순위 · 일정 · 기록</p></div><div><strong>데이터 출처</strong><p>K리그 공식 기록 · {current.season}시즌 경기 결과·순위는 매일 두 번 자동 갱신</p><p>팀별 TOP 5: FootyStats · 수집일 {current.retrievedAt}</p><small>각 기록의 원문 링크와 기준일은 상세 화면에서 확인할 수 있습니다.</small><p className="footer-links"><a href="#/live">라이브 센터</a><a href="#/news">뉴스·하이라이트</a><a href="#/players">선수 기록 보기</a><a href="#/schedule">경기 일정·리포트</a></p></div></div></footer><BottomTabs page={page}/></div>;
 }
 
