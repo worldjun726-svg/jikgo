@@ -1,5 +1,5 @@
 ---
-name: 매치데이 (MATCHDAY)
+name: JIKGO!
 description: 우리 팀 라커룸 — 어두운 틀, 옐로 한 점, 내 팀 유니폼 위에 걸린 흰 기록 카드
 colors:
   chrome: "#1b1d21"
@@ -143,7 +143,7 @@ components:
     width: "252px"
 ---
 
-# Design System: 매치데이 (MATCHDAY)
+# Design System: JIKGO!
 
 ## Overview
 

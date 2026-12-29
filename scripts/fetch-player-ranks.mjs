@@ -14,7 +14,7 @@ const codeToTeam=Object.fromEntries([...readFileSync('src/logos.ts','utf8').matc
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 async function fetchList(leagueId,recordType){
- const res=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8','Accept-Language':'ko-KR,ko;q=0.9','User-Agent':'matchday (GitHub Pages fan site)'},body:JSON.stringify({year:String(YEAR),leagueId:String(leagueId),recordType})});
+ const res=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8','Accept-Language':'ko-KR,ko;q=0.9','User-Agent':'jikgo (GitHub Pages fan site)'},body:JSON.stringify({year:String(YEAR),leagueId:String(leagueId),recordType})});
  if(!res.ok)throw Error(`${leagueId}/${recordType}: HTTP ${res.status}`);
  const json=await res.json();
  if(json.resultCode!=='200'||!Array.isArray(json.data?.list))throw Error(`${leagueId}/${recordType}: 응답 형식이 다릅니다`);
