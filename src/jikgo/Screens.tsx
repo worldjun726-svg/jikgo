@@ -101,7 +101,6 @@ export function BoardScreen({current}:{current:CurrentSeason}){
   <div className={c('lounge-head')} style={{marginBottom:8}}><span style={{fontSize:13,color:'var(--muted)',fontWeight:700}}>{list.length}개 글</span>
    <div className={c('sort-row')}>{([['hot','인기글'],['new','최신글']] as const).map(([id,l])=><button key={id} type="button" aria-pressed={sort===id} className={c('sort-btn'+(sort===id?' on':''))} onClick={()=>setSort(id)}>{l}</button>)}</div></div>
   <Feed rows={list} likes/>
-  <div style={{marginTop:22}}><div className={c('sec-head')}><h2>K리그 팀 라운지</h2></div><div className={c('more')}><a className={c('chip')} href="#/lounge">팀별 꿀팁·질문</a><a className={c('chip')} href="#/meet">직관 동행·양도</a></div></div>
  </>;
 }
 
