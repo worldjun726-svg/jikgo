@@ -1,5 +1,5 @@
 ---
-name: 매치데이 (MATCHDAY)
+name: JIKGO! (직고)
 description: 우리 팀 라커룸 — 어두운 틀, 옐로 한 점, 내 팀 유니폼 위에 걸린 흰 기록 카드
 colors:
   chrome: "#1b1d21"
@@ -143,7 +143,9 @@ components:
     width: "252px"
 ---
 
-# Design System: 매치데이 (MATCHDAY)
+# Design System: JIKGO! (직고)
+
+> **2026-12-30부터 기준은 JIKGO! 시안이다.** 흰 바탕, 글자·주요 버튼·선택된 탭 #111111, 브랜드 코랄 #F04F23(작은 글자는 #D23F15), 보조 글자 #5F6368. 본문 Noto Sans KR, 로고 Inter 900. 앱 아이콘은 "ㄱ?"(`src/brandIcon.mjs`). 승리·승격은 검정, 강등은 빨강으로 구분한다. 값은 `src/clean-navy.css` 맨 위 변수, 홈 모양은 `src/jikgoHome.css`에 있다. 아래 내용과 위의 토큰은 옛 어두운 틀·옐로 디자인의 기록이다.
 
 ## Overview
 

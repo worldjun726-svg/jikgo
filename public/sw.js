@@ -1,4 +1,4 @@
-/* 매치데이 서비스 워커 — PWA 1단계(최소 안전 구성)
+/* JIKGO! 서비스 워커 — PWA 1단계(최소 안전 구성)
  *
  * - 같은 origin의 GET 요청만 다룹니다. (외부 폰트·Supabase 등은 그대로 통과)
  * - 화면 이동(index.html)과 /data/ JSON 데이터는 network-first:
@@ -10,7 +10,8 @@
  * - install 시 skipWaiting(), activate 시 오래된 캐시를 정리하고 clients.claim().
  */
 const VERSION = 'v1';
-const CACHE_PREFIX = 'matchday-';
+const CACHE_PREFIX = 'jikgo-';
+const OLD_PREFIX = 'matchday-'; // 옛 이름으로 만든 캐시도 지운다
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
 const DATA_CACHE = `${CACHE_PREFIX}data-${VERSION}`;
 const STATIC_CACHE = `${CACHE_PREFIX}static-${VERSION}`;
@@ -45,7 +46,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && !CURRENT_CACHES.has(key))
+          .filter((key) => (key.startsWith(CACHE_PREFIX) || key.startsWith(OLD_PREFIX)) && !CURRENT_CACHES.has(key))
           .map((key) => caches.delete(key))
       );
       await self.clients.claim();

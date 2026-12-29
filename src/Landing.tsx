@@ -1,167 +1,139 @@
-import {useMemo,useState} from 'react';
-import {ArrowRight,Sparkles,Newspaper,ExternalLink,Shield} from 'lucide-react';
-import type {Dataset,League,Team} from './types';
-import type {CurrentSeason,SeasonRow} from './currentData';
-import {Tile,Form} from './components';
-import {useMatches,dayLabel} from './matchData';
-import {useNews} from './news';
-import MyClub from './MyClub';
+import {useEffect,useMemo,useState,type ReactNode} from 'react';
+import {ChevronRight,Plus} from 'lucide-react';
+import type {League,Team} from './types';
+import type {CurrentSeason} from './currentData';
+import {Tile,go} from './components';
+import {useMatches,dayLabel,type SeasonMatch} from './matchData';
 import {useAccount} from './Account';
-import {clubOf} from './accountApi';
+import {clubOf,listFavorites} from './accountApi';
+import {useLounge,stadiums,ago,type LoungePost} from './lounge';
 
-// 홈 화면: 클린 네이비 공식 포털형 대시보드.
-//   좌측 팀 바로가기 + 나의 팀 찾기 / 중앙 2026 K리그1·2 순위(공식 기록) / 우측 최근 경기 + 승강 기준 안내.
-// 모든 수치는 public/data 의 실제 2026 시즌 자료(current-season.json, matches-2026.json, news.json)만 사용한다.
+// JIKGO! 홈 — 준의 모바일 시안 그대로, 넓은 화면은 같은 조각을 3단으로 편다(docs/PRD.md 7장).
+//   모바일: 소개 → 종목 탭 → 직관 라운지 → 오늘의 경기 → 경기장 한눈에 → 토픽 → 기록 바로가기
+//   데스크톱: 왼쪽 내 팀·종목 갤러리 / 가운데 라운지·경기장 / 오른쪽 오늘의 경기·토픽
+// 자료가 있는 종목은 축구(K리그)뿐이다. 아직 없는 것은 "준비 중"으로 두고 글·숫자를 지어내지 않는다.
+type SportId='baseball'|'football'|'basketball'|'volleyball';
+const SPORTS:{id:SportId;label:string;ready:boolean}[]=[
+ {id:'baseball',label:'야구',ready:false},{id:'football',label:'축구',ready:true},{id:'basketball',label:'농구',ready:false},{id:'volleyball',label:'배구',ready:false},
+];
+type Tab='all'|'mine'|SportId;
+const Soon=()=><em className="jk-soon">준비 중</em>;
 
-// 순위표 좌측 상태 바: Records.tsx 의 순위표와 같은 기준.
-// K리그1: 1~3위 파랑(상위), 4~6위·11위 연한 파랑(파이널 A·승강 PO), 12위 빨강(강등). K리그2: 1~2위 자동 승급, 3~6위 PO.
-function zoneOf(r:{league:League;rank:number}){
- if(r.league===2)return r.rank<=2?'zone-up':r.rank<=6?'zone-po':'';
- return r.rank<=3?'zone-up':r.rank<=6||r.rank===11?'zone-po':r.rank===12?'zone-down':'';
-}
-
-// 좌측: 팀 바로가기 + 나의 팀 찾기
-function TeamLinks({teams,mine}:{teams:Team[];mine?:string}){
- return <aside className="cn-panel cn-teams" aria-labelledby="cn-teams-title">
-  <div className="cn-panel-head"><h2 id="cn-teams-title">팀 바로가기</h2></div>
-  <a className="cn-finder-link" href="#/finder">
-   <span className="cn-finder-icon"><Sparkles size={16}/></span>
-   <span><b>나의 팀 찾기</b><small>다섯 질문으로 응원팀 추천</small></span>
-   <ArrowRight size={15}/>
-  </a>
-  {([1,2] as League[]).map(l=><div className="cn-team-group" key={l}>
-   <h3>K리그{l}<span>{teams.filter(t=>t.league===l).length}개 구단</span></h3>
-   <ul>{teams.filter(t=>t.league===l).map(t=><li key={t.id}>
-    <a href={'#/team/'+t.id} className={mine===t.id?'mine':''} title={t.name}>
-     <Tile team={t} small/><span>{t.short}</span>{mine===t.id&&<em>MY</em>}
-    </a>
-   </li>)}</ul>
-  </div>)}
- </aside>;
-}
-
-// 중앙: 2026 K리그1·2 순위 (실제 공식 기록, tabular-nums)
-function StandingsPanel({current,league,setLeague}:{current:CurrentSeason;league:League;setLeague:(l:League)=>void}){
- const rows=[...current.standings].filter(r=>r.league===league).sort((a,b)=>a.rank-b.rank);
- const team=(id:string)=>current.teams.find(t=>t.id===id);
- return <section className="cn-panel cn-standings" aria-labelledby="cn-standings-title">
-  <div className="cn-panel-head">
-   <h2 id="cn-standings-title">{current.season} K리그{league} 순위</h2>
-   <div className="tabs cn-league-tabs" aria-label="리그 선택">
-    {([1,2] as League[]).map(l=><button key={l} type="button" aria-pressed={league===l} className={league===l?'selected':''} onClick={()=>setLeague(l)}>K리그{l}</button>)}
-   </div>
-  </div>
-  <div className="table-scroll">
-   <table className="cn-standings-table">
-    <thead><tr>
-     <th className="cn-col-rank">순위</th><th className="cn-col-team">팀</th><th className="cn-col-played">경기</th><th className="cn-col-pts">승점</th>
-     <th className="cn-col-opt">득점</th><th className="cn-col-opt">득실</th><th className="cn-col-opt cn-col-form">최근 5</th>
-    </tr></thead>
-    <tbody>{rows.map(r=>{const t=team(r.teamId);if(!t)return null;return <tr key={r.teamId} className={zoneOf(r)}>
-     <td className="cn-col-rank"><b>{r.rank}</b></td>
-     <td className="cn-col-team"><a className="team-link" href={'#/team/'+t.id}><Tile team={t} small/>{t.short}</a></td>
-     <td className="cn-col-played">{r.played}</td>
-     <td className="cn-col-pts points">{r.points}</td>
-     <td className="cn-col-opt">{r.gf}</td>
-     <td className="cn-col-opt">{r.gd>0?'+':''}{r.gd}</td>
-     <td className="cn-col-opt cn-col-form"><Form values={r.form}/></td>
-    </tr>})}</tbody>
-   </table>
-  </div>
-  <div className="cn-panel-foot">
-   <span>승점 → 다득점 → 득실차 · {current.sources['team'+league]?.asOf?.replace(/-/g,'.')} 기준</span>
-   <a href="#/matches">전체 순위 · 팀 기록<ArrowRight size={14}/></a>
-  </div>
- </section>;
-}
-
-// 우측: 최근 경기 (실제 종료 경기 결과만)
-function RecentMatches({teams}:{teams:Team[]}){
- const {data:season}=useMatches();
- const done=useMemo(()=>[...(season?.matches||[])].filter(m=>m.status==='FT'&&m.score).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,6),[season]);
- const team=(id:string)=>teams.find(t=>t.id===id);
- return <section className="cn-panel cn-recent" aria-labelledby="cn-recent-title">
-  <div className="cn-panel-head"><h2 id="cn-recent-title">최근 경기</h2>{done[0]&&<span className="cn-panel-sub">{dayLabel(done[0])} 기준</span>}</div>
-  {!season&&<p className="cn-empty">경기 결과를 불러오는 중…</p>}
-  {season&&done.length===0&&<p className="cn-empty">종료된 경기가 없습니다.</p>}
-  {done.length>0&&<ul className="cn-match-list">{done.map(m=>{
-   const h=team(m.home),a=team(m.away);
-   return <li key={m.id}><a href={'#/game/'+m.id}>
-    <span className="cn-match-meta"><b>{m.date.slice(5).replace('-','.')}</b><small>K리그{m.league} {m.round}R</small></span>
-    <span className="cn-match-line">
-     <span className="cn-match-team home"><b>{h?.short??m.home}</b>{h&&<Tile team={h} small/>}</span>
-     <strong>{m.score![0]} : {m.score![1]}</strong>
-     <span className="cn-match-team away">{a&&<Tile team={a} small/>}<b>{a?.short??m.away}</b></span>
-    </span>
-   </a></li>;
-  })}</ul>}
-  <div className="cn-panel-foot"><span>2026 시즌 종료 경기</span><a href="#/schedule">전체 일정·결과<ArrowRight size={14}/></a></div>
- </section>;
-}
-
-// 우측: 승강 기준 안내 (race.ts·대회요강 주석과 같은 내용)
-function RulesCard(){
- return <section className="cn-panel cn-rules" aria-labelledby="cn-rules-title">
-  <div className="cn-panel-head"><h2 id="cn-rules-title">승강 기준 안내</h2><Shield size={17} aria-hidden="true"/></div>
-  <dl className="cn-rules-list">
-   <div><dt>K리그1</dt><dd>33라운드 후 1~6위 그룹A · 7~12위 그룹B로 나눠 최종 순위를 정합니다. 12위는 K리그2로 강등됩니다.</dd></div>
-   <div><dt>김천 상무</dt><dd>순위와 관계없이 자동 강등입니다. 김천이 12위가 아니면 12위가 승강 플레이오프를 치릅니다.</dd></div>
-   <div><dt>K리그2</dt><dd>1·2위는 자동 승격하고, 3~6위는 준플레이오프·플레이오프를 거쳐 승격을 다툽니다.</dd></div>
-  </dl>
-  <div className="cn-panel-foot"><span>2026 대회요강 기준</span><a href="#/center">승강 레이스<ArrowRight size={14}/></a></div>
- </section>;
-}
-
-// 주요 소식: K리그 공식 홈페이지 구단·리그 소식
-function NewsSection(){
- const {data:news,error}=useNews();
- const items=news?news.items.slice(0,5):[];
- return <section className="cn-panel cn-news" aria-labelledby="cn-news-title">
-  <div className="cn-panel-head">
-   <h2 id="cn-news-title"><Newspaper size={17} aria-hidden="true"/>주요 소식</h2>
-   <a href="#/news">뉴스·하이라이트 전체 보기<ArrowRight size={14}/></a>
-  </div>
-  {!news&&!error&&<p className="cn-empty">소식을 불러오는 중…</p>}
-  {error&&<p className="cn-empty">소식을 불러오지 못했습니다.</p>}
-  {items.length>0&&<ul className="cn-news-list">{items.map(a=><li key={a.seq}>
-   <a href={a.url} target="_blank" rel="noreferrer">
-    <span className="cn-news-cat">{a.category==='club'?'구단':'리그'}</span>
-    <strong>{a.title.replace(/^\[[^\]]+\]\s*_?/,'')}</strong>
-    <time>{a.date?a.date.slice(5).replace('-','.'):''}</time>
-    <ExternalLink size={13} aria-hidden="true"/>
-   </a>
-  </li>)}</ul>}
-  {news&&<p className="cn-news-source">출처 K리그 공식 홈페이지 · {new Date(news.retrievedAt).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})} 기준</p>}
- </section>;
-}
-
-export default function Landing({data,current}:{data:Dataset;current:CurrentSeason}){
+// 내 팀 = MY 팀(가입할 때 고른 구단) + 응원팀으로 저장한 구단
+function useMyTeams(teams:Team[]){
  const {user}=useAccount();
- const mine=clubOf(user)??undefined;
- const [league,setLeague]=useState<League>(1);
- // 기록 기준일: 공식 기록의 가장 이른 기준일(보수적 표기)을 사용한다. (2026.11.13)
- const asOf=useMemo(()=>{
-  const dates=Object.values(current.sources).map(s=>s.asOf).filter(Boolean).sort();
-  return (dates[0]??current.retrievedAt.slice(0,10)).replace(/-/g,'.');
- },[current]);
- return <div className="landing-page cn-home">
-  <header className="cn-home-head">
-   <div>
-    <h1>{current.season} K리그1 · K리그2</h1>
-    <p>순위 · 일정 · 기록</p>
-   </div>
-   <p className="cn-home-asof"><i aria-hidden="true"/>{asOf} 기준 · 공식 기록</p>
-  </header>
-  <MyClub data={data}/>
-  <div className="cn-home-grid">
-   <TeamLinks teams={current.teams} mine={mine}/>
-   <StandingsPanel current={current} league={league} setLeague={setLeague}/>
-   <div className="cn-home-side">
-    <RecentMatches teams={current.teams}/>
-    <RulesCard/>
-   </div>
+ const [saved,setSaved]=useState<string[]>([]);
+ useEffect(()=>{let alive=true;setSaved([]);if(user)listFavorites(user.id).then(f=>{if(alive)setSaved(f.filter(x=>x.kind==='team').map(x=>x.item_id))}).catch(()=>{});return()=>{alive=false}},[user?.id]);
+ const club=clubOf(user);
+ return useMemo(()=>[...new Set([club,...saved])].map(id=>teams.find(t=>t.id===id)).filter((t):t is Team=>!!t),[club,saved,teams]);
+}
+
+function Section({id,title,link,children,className='',rule}:{id:string;title:string;link?:[string,string];children:ReactNode;className?:string;rule?:boolean}){
+ return <section className={'jk-sec '+className} aria-labelledby={id}>
+  <div className={'jk-sec-head'+(rule?' ruled':'')}><h2 id={id}>{title}</h2>{link&&<a href={link[0]}>{link[1]}<ChevronRight size={14} aria-hidden="true"/></a>}</div>
+  {children}
+ </section>;
+}
+
+function MyGalleries({mine}:{mine:Team[]}){
+ return <Section id="jk-my" title="내 팀 갤러리">
+  <ul className="jk-my-list">
+   {mine.map(t=><li key={t.id}><a href={'#/lounge/'+t.id}><Tile team={t} small/>{t.short}</a></li>)}
+   <li><a className="jk-add" href={mine.length?'#/matches':'#/finder'}><Plus size={15} aria-hidden="true"/>{mine.length?'팀 추가':'내 팀 찾기'}</a></li>
+  </ul>
+ </Section>;
+}
+
+function SportGalleries({teams}:{teams:Team[]}){
+ return <Section id="jk-sports" title="종목 갤러리">
+  <ul className="jk-sports">{SPORTS.map(s=><li key={s.id}>
+   <div className={'jk-sport-row'+(s.ready?'':' off')}><i className={'jk-dot '+s.id} aria-hidden="true"/>{s.label}{!s.ready&&<Soon/>}</div>
+   {s.ready&&([1,2] as League[]).map(l=>{const list=teams.filter(t=>t.league===l);return <details key={l}><summary>K리그{l}<small>{list.length}팀</small></summary>
+    <ul>{list.map(t=><li key={t.id}><a href={'#/lounge/'+t.id}><Tile team={t} small/>{t.short}</a></li>)}</ul></details>})}
+  </li>)}</ul>
+ </Section>;
+}
+
+// 글 목록: 휴대폰은 두 줄 목록, 넓은 화면은 표처럼 칸을 나눈다. 댓글·추천 수는 아직 기능이 없어 보여 주지 않는다.
+function Lounge({posts,error,tab,setTab,mine,write}:{posts:LoungePost[]|null;error:boolean;tab:Tab;setTab:(t:Tab)=>void;mine:Team[];write:()=>void}){
+ const sport=SPORTS.find(s=>s.id===tab);
+ const rows=(posts??[]).filter(p=>tab!=='mine'||p.teams.some(id=>mine.some(t=>t.id===id))).slice(0,12);
+ const tabs:[Tab,string][]=[['all','전체'],...(mine.length?[['mine','내 팀'] as [Tab,string]]:[]),...SPORTS.map((s):[Tab,string]=>[s.id,s.label])];
+ const empty=sport&&!sport.ready?<><b>{sport.label} 라운지는 준비 중이에요.</b><span>지금은 축구(K리그) 글만 볼 수 있어요.</span></>
+  :error?<><b>글을 불러오지 못했어요.</b><span>잠시 후 자동으로 다시 불러와요.</span></>
+  :posts===null?<span>글을 불러오는 중…</span>
+  :!rows.length?<><b>아직 올라온 글이 없어요.</b><span>직관 꿀팁이나 궁금한 점을 첫 글로 남겨 보세요.</span><button className="button primary" onClick={write}>첫 글 쓰기</button></>:null;
+ return <div className="jk-lounge">
+  <div className="jk-tabs" role="group" aria-label="종목">{tabs.map(([id,label])=><button key={id} type="button" aria-pressed={tab===id} className={tab===id?'on':''} onClick={()=>setTab(id)}>{label}</button>)}</div>
+  <Section id="jk-lounge" title="실시간 직관 라운지" link={['#/lounge','전체 글']} rule>
+   {empty?<div className="jk-empty">{empty}</div>:<ul className="jk-posts">{rows.map(p=><li key={p.key}><a href={p.href}>
+    <span className="jk-post-title"><em className={'jk-tag'+(MEET_TAGS.includes(p.tag)?' hot':'')}>{p.tag}</em>{p.title}</span>
+    <span className="jk-post-meta"><span>축구{p.venue&&' · '+shortVenue(p.venue)}</span><span>{p.author}</span><time dateTime={p.at}>{ago(p.at)}</time></span>
+   </a></li>)}</ul>}
+  </Section>
+ </div>;
+}
+const MEET_TAGS=['같이봄','양도'];
+const shortVenue=(v:string)=>v.replace(/\s*(월드컵|종합|축구\s*전용|전용|시민)?\s*(축구\s*)?(경기장|운동장|구장)$/,'').trim()||v;
+
+const kstToday=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+function TodayGames({matches,teams,mine,failed}:{matches?:SeasonMatch[];teams:Team[];mine:Team[];failed:boolean}){
+ const today=kstToday(),isMine=(m:SeasonMatch)=>mine.some(t=>t.id===m.home||t.id===m.away);
+ const sorted=[...(matches??[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const now=sorted.filter(m=>m.date===today).sort((a,b)=>Number(isMine(b))-Number(isMine(a)));
+ const next=sorted.filter(m=>m.status==='NS'&&m.date>today).slice(0,3),last=sorted.filter(m=>m.status==='FT').slice(-3).reverse();
+ const list=now.length?now:next.length?next:last;
+ const name=(id:string)=>teams.find(t=>t.id===id)?.short??id;
+ return <Section id="jk-today" title="오늘의 경기" link={['#/schedule','전체 일정']}>
+  {failed?<p className="jk-note">경기 일정을 불러오지 못했어요.</p>:!matches?<p className="jk-note">불러오는 중…</p>:<>
+   {!now.length&&<p className="jk-note">오늘은 K리그 경기가 없어요. {next.length?'다음 경기예요.':list.length?'최근 경기 결과예요.':''}</p>}
+   <ul className="jk-games">{list.map(m=><li key={m.id}><a href={'#/game/'+m.id}>
+    <span className="jk-game-info"><small>{m.date===today&&'TODAY '}K리그{m.league} · {shortVenue(m.venue)}{isMine(m)&&<em>내 팀</em>}</small><b>{name(m.home)}<i>vs</i>{name(m.away)}</b></span>
+    <span className="jk-game-side"><b>{m.score?`${m.score[0]} : ${m.score[1]}`:m.time}</b><small>{m.date===today?(m.status==='FT'?'경기 종료':'경기 정보'):dayLabel(m)}<ChevronRight size={13} aria-hidden="true"/></small></span>
+   </a></li>)}</ul></>}
+ </Section>;
+}
+
+// 경기장 한눈에: 시야·맛집·주차는 아직 자료가 없어 "준비 중"으로 표시한다.
+const GROUND_CARDS:[title:string,sub:string,href:string,ready:boolean][]=[
+ ['경기장 구조 · 뷰','구역별 시야 사진','#/stadium',false],['주변 맛집','도보 10분 이내','#/stadium',false],
+ ['주차장 안내','만차 시간 · 우회','#/stadium',false],['일정 · 예매','K리그 일정, 공식 예매처','#/schedule',true],
+];
+function Grounds({count}:{count:number}){
+ return <Section id="jk-grounds" title="경기장 한눈에" link={['#/stadium',count?count+'개 구장':'전체 구장']}>
+  <ul className="jk-cards">{GROUND_CARDS.map(([t,s,h,ready])=><li key={t}><a href={h}><b>{t}</b><small>{s}</small>{!ready&&<Soon/>}</a></li>)}</ul>
+ </Section>;
+}
+
+// 시안의 토픽 세 개를 이미 있는 화면으로 연결한다. 추천·조회 수가 없으므로 "인기"라고 쓰지 않는다.
+const TOPICS:[string,string][]=[['첫 직관 준비물 추천','#/lounge'],['응원석 vs 일반석','#/lounge'],['직관 메이트 구해요','#/meet']];
+function Topics(){
+ return <div className="jk-topic-band"><section className="jk-topic-card" aria-labelledby="jk-topics"><h2 id="jk-topics">라운지 추천 토픽</h2>
+  <ol>{TOPICS.map(([t,h],i)=><li key={t}><a href={h}><b>{i+1}</b>{t}</a></li>)}</ol></section></div>;
+}
+
+const RECORDS:[string,string][]=[['#/matches','순위'],['#/center','승강 레이스'],['#/players','선수 기록'],['#/news','뉴스'],['#/finder','나의 팀 찾기'],['#/meet','동행·양도']];
+
+export default function Landing({current}:{current:CurrentSeason}){
+ const {data:season,error}=useMatches();
+ const [tab,setTab]=useState<Tab>('all');
+ const teams=current.teams,mine=useMyTeams(teams);
+ const grounds=useMemo(()=>stadiums(teams,season?.matches??[]),[teams,season]);
+ const venues=useMemo(()=>Object.fromEntries(grounds.map(s=>[s.team.id,s.venue])),[grounds]);
+ const {posts,error:loungeError}=useLounge(season?.matches,venues);
+ const {user,openLogin}=useAccount();
+ const write=()=>user?go('lounge'+(mine[0]?'/'+mine[0].id:'')):openLogin('글을 쓰려면 로그인해 주세요.');
+ useEffect(()=>{if(tab==='mine'&&!mine.length)setTab('all')},[tab,mine]);
+ return <div className="jk-home">
+  <header className="jk-hero"><h1>직관 ㄱ? <span>JIKGO!</span></h1><p>야구·축구·농구·배구. 자리 뷰, 라인업, 주차·맛집부터 오늘 응원 떡밥까지.</p>
+   <nav aria-label="경기장 정보 바로가기">{['좌석 뷰 검색','주변 맛집','주차장 안내'].map(t=><a key={t} href="#/stadium">{t}</a>)}</nav></header>
+  <div className="jk-grid">
+   <aside className="jk-left" aria-label="갤러리"><MyGalleries mine={mine}/><SportGalleries teams={teams}/></aside>
+   <Lounge posts={posts} error={loungeError||!!error} tab={tab} setTab={setTab} mine={mine} write={write}/>
+   <div className="jk-games-area"><TodayGames matches={season?.matches} teams={teams} mine={mine} failed={!!error}/></div>
+   <div className="jk-grounds-area"><Grounds count={new Set(grounds.map(g=>g.venue)).size}/></div>
+   <Topics/>
   </div>
-  <NewsSection/>
-  <p className="landing-sample-note">{current.season} 시즌 공식 순위·선수 기록 기준입니다. 기록별 기준일과 출처는 상세 화면에서 확인할 수 있습니다.</p>
+  <Section id="jk-records" title="K리그 기록" className="jk-records"><ul>{RECORDS.map(([h,l])=><li key={h}><a href={h}>{l}</a></li>)}</ul></Section>
  </div>;
 }

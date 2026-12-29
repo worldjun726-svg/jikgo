@@ -37,7 +37,7 @@ export default function FirstVisit({teams,teamId}:{teams:Team[];teamId?:string})
 function LoungeGate(){
  const {openLogin}=useAccount();
  return <div className="first-visit"><section className="first-hero lounge-gate">
-  <p className="eyebrow">K LEAGUE MATCHDAY LOUNGE · 직관 라운지</p>
+  <p className="eyebrow">JIKGO! LOUNGE · 직관 라운지</p>
   <h1>로그인 후<br/>이용할 수 있어요.</h1>
   <p>직관 라운지는 K리그 팬들이 직관 꿀팁을 나누고, 처음 오는 팬의 질문에 답해 주는 커뮤니티예요. 이메일만 있으면 비밀번호 없이 바로 들어올 수 있어요.</p>
   <ul className="lounge-gate-list"><li><MessageCircleQuestion size={18}/>팀별 선배 팬 꿀팁 보기 · 질문하기</li><li><Ticket size={18}/>첫 직관 다섯 단계 가이드</li><li><Check size={18}/>나만의 직관 체크리스트</li></ul>
@@ -53,7 +53,7 @@ function Lounge({teams,teamId}:{teams:Team[];teamId?:string}){
  const toggle=(k:string)=>setChecks(c=>({...c,[k]:!c[k]}));
  return <div className="first-visit">
   <section className="first-hero">
-   <p className="eyebrow">K LEAGUE MATCHDAY LOUNGE · 직관 라운지</p>
+   <p className="eyebrow">JIKGO! LOUNGE · 직관 라운지</p>
    <h1>첫 직관 가이드</h1>
    <p>경기 고르기부터 좌석, 준비물, 응원 매너까지. 먼저 다녀온 팬들의 꿀팁도 확인하세요.</p>
    <div className="first-hero-actions"><a className="button primary" href="#/finder"><Sparkles size={16}/>아직 팀이 없다면, 나의 팀 찾기</a><button className="button" onClick={()=>document.getElementById('first-tips')?.scrollIntoView({behavior:'smooth',block:'start'})}><MessageCircleQuestion size={16}/>선배 팬 꿀팁 보기</button></div>

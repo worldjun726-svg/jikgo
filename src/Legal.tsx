@@ -6,7 +6,7 @@ const DRAFT = <p className="legal-draft">초안입니다. 운영자 정보와 �
 
 export function TermsPage(){
  return <article className="legal">
-  <Heading eyebrow="MATCHDAY / TERMS" title="이용약관" description="매치데이(이하 '사이트')를 이용할 때 지켜야 할 기본 약속입니다."/>
+  <Heading eyebrow="JIKGO! / TERMS" title="이용약관" description="JIKGO!(직고, 이하 '사이트')를 이용할 때 지켜야 할 기본 약속입니다."/>
   {DRAFT}
   <section className="panel"><h2>1. 목적</h2><p>이 약관은 사이트가 제공하는 K리그 일정·기록·커뮤니티 기능을 이용하는 조건과 절차를 정합니다.</p></section>
   <section className="panel"><h2>2. 회원가입과 계정</h2><ul>
@@ -25,7 +25,7 @@ export function TermsPage(){
 
 export function PrivacyPage(){
  return <article className="legal">
-  <Heading eyebrow="MATCHDAY / PRIVACY" title="개인정보 수집·이용 안내" description="회원가입과 서비스 제공에 필요한 최소한의 정보만 받습니다."/>
+  <Heading eyebrow="JIKGO! / PRIVACY" title="개인정보 수집·이용 안내" description="회원가입과 서비스 제공에 필요한 최소한의 정보만 받습니다."/>
   {DRAFT}
   <section className="panel"><h2>수집하는 항목</h2><table className="legal-table"><thead><tr><th>구분</th><th>항목</th><th>목적</th></tr></thead><tbody>
    <tr><td>필수</td><td>이메일, 비밀번호(암호화 저장), 닉네임</td><td>회원 식별, 로그인, 응원 글 작성자 표시</td></tr>

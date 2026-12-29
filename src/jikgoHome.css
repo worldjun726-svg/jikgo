@@ -1,0 +1,126 @@
+/* JIKGO! 홈·경기장 화면. 색은 clean-navy.css 의 --cn-* / --jk-coral 을 쓴다. */
+.jk-home ul,.jk-home ol,.jk-stadiums{list-style:none;margin:0;padding:0}
+.jk-home a,.jk-stadiums a{color:inherit;text-decoration:none}
+.jk-home{color:var(--cn-text)}
+.jk-soon{font-style:normal;font-size:11px;font-weight:600;color:var(--cn-muted);background:#ececec;border-radius:5px;padding:2px 6px}
+.jk-note{margin:0;padding:4px 0 8px;font-size:13px;line-height:1.6;color:var(--cn-muted)}
+
+/* 모바일 시안이 기본, 넓은 화면은 아래에서 3단으로 */
+.jk-hero{padding:10px 0 24px}
+.app-shell .jk-hero h1{margin:0;font-size:33px;line-height:1.3;font-weight:900;letter-spacing:-1.4px;color:var(--cn-text)}
+.jk-hero h1 span{font-family:Inter,'Noto Sans KR',sans-serif;font-size:.93em;color:var(--jk-coral);white-space:nowrap}
+.jk-hero p{margin:8px 0 0;font-size:15px;line-height:1.65;color:var(--cn-muted);max-width:340px;word-break:keep-all}
+.jk-hero nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.jk-hero nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border:1px solid #ededed;border-radius:999px;background:var(--cn-surface-2);font-size:14px;font-weight:700}
+.jk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:30px}
+.jk-left{display:none}
+.jk-lounge,.jk-sec{min-width:0}
+.jk-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px}
+.jk-sec-head.ruled{border-bottom:2px solid var(--cn-text)}
+.app-shell .jk-sec-head h2,.app-shell .jk-topic-card h2{margin:0;font-size:21px;line-height:1.4;font-weight:800;letter-spacing:-.8px;color:var(--cn-text)}
+.jk-sec-head a{display:inline-flex;align-items:center;min-height:32px;font-size:13px;color:var(--cn-muted);white-space:nowrap}
+.jk-home a:hover{color:var(--cn-blue)}
+
+.jk-tabs{display:flex;gap:2px;padding:10px 0;margin-bottom:18px;border:solid var(--cn-border);border-width:1px 0;overflow-x:auto;scrollbar-width:none}
+.jk-tabs::-webkit-scrollbar{display:none}
+.jk-tabs button{flex:0 0 auto;min-height:36px;padding:0 13px;border:0;border-radius:999px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--cn-muted);cursor:pointer}
+.jk-tabs button:hover{color:var(--cn-text)}
+.jk-tabs button.on{background:var(--cn-text);color:#fff;font-weight:700}
+.jk-tabs button:focus-visible{outline-offset:-2px}
+
+.jk-posts li,.jk-games li{border-bottom:1px solid var(--cn-border)}
+.jk-posts a{display:block;padding:14px 0 13px}
+.jk-post-title{display:block;font-size:16px;line-height:1.5;font-weight:600;letter-spacing:-.4px;overflow-wrap:anywhere}
+.jk-tag{display:inline-block;margin-right:7px;padding:2px 7px;border-radius:5px;background:#f1f2f3;color:var(--cn-muted);font-size:12px;line-height:1.5;font-style:normal;font-weight:600;letter-spacing:0;vertical-align:1px}
+.jk-tag.hot{background:var(--cn-blue-soft);color:var(--cn-blue)}
+.jk-post-meta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:13px;color:var(--cn-dim)}
+.jk-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:220px;padding:24px 16px;border-bottom:1px solid var(--cn-border);text-align:center;font-size:14px;color:var(--cn-muted)}
+.jk-empty b{font-size:16px;color:var(--cn-text)}
+.jk-empty .button{margin-top:10px}
+
+.jk-games a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 14px}
+.jk-games small{display:block;font-size:13px;color:var(--cn-dim)}
+.jk-games small em{margin-left:6px;font-style:normal;font-weight:700;color:var(--cn-blue)}
+.jk-game-info{min-width:0}
+.jk-game-info>b{display:block;margin-top:2px;font-size:18px;font-weight:800;letter-spacing:-.5px}
+.jk-game-info i{margin:0 8px;font-size:14px;font-style:normal;font-weight:600;color:var(--cn-blue)}
+.jk-game-side{flex:0 0 auto;text-align:right}
+.jk-game-side b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.jk-game-side small{display:flex;align-items:center;justify-content:flex-end}
+
+.jk-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jk-cards a{position:relative;display:block;height:100%;padding:13px 14px;border-radius:12px;background:#f6f7f8}
+.jk-cards b{display:block;font-size:15px;font-weight:700;letter-spacing:-.4px}
+.jk-cards small{display:block;margin-top:2px;font-size:13px;color:var(--cn-dim)}
+.jk-cards .jk-soon{display:inline-block;margin-top:8px}
+
+.jk-topic-band{margin:0 -14px;padding:14px;background:#f3f3f1}
+.jk-topic-card{padding:18px;border:1px solid var(--cn-border);border-radius:14px;background:#fff}
+.app-shell .jk-topic-card h2{font-size:18px;margin-bottom:8px}
+.jk-topic-card a{display:flex;align-items:center;min-height:40px;font-size:16px}
+.jk-topic-card a b{width:25px;font-weight:700;color:var(--cn-blue)}
+
+.jk-records{margin-top:30px}
+.jk-records ul{display:flex;flex-wrap:wrap;gap:8px}
+.jk-records li a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--cn-border);border-radius:999px;font-size:14px;font-weight:600}
+
+/* 헤더 */
+.header-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.header-write{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--cn-text);color:#fff;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.header-write:hover{background:var(--cn-blue)}
+.app-shell .header-tools .auth-button{background:#fff;color:var(--cn-text);border:1px solid var(--cn-border);border-radius:999px;min-height:36px}
+.app-shell .header-tools .auth-button:hover{background:#fff;color:var(--cn-blue);border-color:var(--cn-blue)}
+
+@media(max-width:900px){
+ .is-landing .header-tools>:is(.auth-button,.auth-user){display:none}
+ .app-shell.is-landing .mobile-page-title{visibility:hidden}
+ .app-shell:not(.is-landing) .header-write{display:none}
+}
+@media(min-width:901px){
+ .jk-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 24px;padding:22px 0 30px}
+ .app-shell .jk-hero h1{font-size:46px;letter-spacing:-2px;grid-column:1/-1}
+ .jk-hero p{max-width:none;margin:0;font-size:16px}
+ .jk-hero nav{margin:0}
+ .jk-grid{grid-template-columns:184px minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr;gap:36px 40px;align-items:start}
+ .jk-left{display:grid;gap:30px;grid-column:1;grid-row:1/4}
+ .jk-lounge{grid-column:2;grid-row:1/3}.jk-grounds-area{grid-column:2;grid-row:3}
+ .jk-games-area{grid-column:3;grid-row:1}.jk-topic-band{grid-column:3;grid-row:2/4;margin:0;border-radius:16px}
+ .jk-records{display:none} /* 위쪽 메뉴에 같은 항목이 있다 */
+ .app-shell .jk-sec-head h2{font-size:19px}
+ .jk-left .jk-sec-head{border-bottom:2px solid var(--cn-text)}
+ .jk-games-area .jk-sec-head{border-bottom:2px solid var(--cn-text);margin-bottom:8px}
+ .jk-left a,.jk-sport-row{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600}
+ .jk-left .jk-add{color:var(--cn-blue)}
+ .jk-left .team-tile.small{width:22px;height:24px;flex:0 0 auto}
+ .jk-sport-row.off{color:var(--cn-muted);font-weight:500}
+ .jk-sport-row .jk-soon{margin-left:auto}
+ .jk-dot{width:8px;height:8px;border-radius:50%}
+ .jk-dot.baseball{background:#be123c}.jk-dot.football{background:#15803d}.jk-dot.basketball{background:#1d4ed8}.jk-dot.volleyball{background:#a16207}
+ .jk-sports summary{padding:7px 0 7px 16px;font-size:13px;cursor:pointer}
+ .jk-sports summary small{margin-left:6px;color:var(--cn-muted)}
+ .jk-sports details a{padding-left:16px;font-size:13px}
+ .jk-cards{gap:10px}
+}
+/* 넓은 화면의 글 목록: 제목 왼쪽, 종목·구장 / 글쓴이 / 작성 칸 맞춤 */
+@media(min-width:1181px){
+ .jk-posts a{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:center}
+ .jk-post-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .jk-post-meta{display:grid;grid-template-columns:minmax(0,1fr) 76px 68px;margin:0}
+ .jk-post-meta>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .jk-post-meta time{text-align:right}
+}
+@media(min-width:901px) and (max-width:1180px){
+ .jk-grid{grid-template-columns:150px minmax(0,1fr) 250px;gap:30px 24px}
+}
+
+/* 경기장 */
+.jk-stadiums{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.jk-stadiums li{border:1px solid var(--cn-border);border-radius:12px;padding:16px}
+.jk-stadiums li.on{border:2px solid var(--cn-text);padding:15px}
+.jk-stadium-head{display:flex;align-items:center;gap:12px}
+.jk-stadium-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.4px}
+.jk-stadium-head p,.jk-stadium-num{margin:2px 0 0;font-size:13px;color:var(--cn-muted)}
+.jk-stadium-num{margin:12px 0}.jk-stadium-num b{color:var(--cn-text)}
+.jk-stadium-links{display:flex;gap:6px}
+.jk-stadium-links a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border-radius:8px;background:var(--cn-surface-2);font-size:13px;font-weight:700;white-space:nowrap}
+.jk-stadium-links a:hover{color:var(--cn-blue)}

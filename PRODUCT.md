@@ -42,7 +42,7 @@ K리그1·2(2026 시즌, 29개 구단)를 한국어로 따라가는 관전 가�
 
 ## Brand Commitments
 
-- 이름: "매치데이(MATCHDAY)" (2026-12-30 K LEAGUE GUIDE에서 변경). 자체 KG 앱 아이콘·파비콘(`public/media/brand/`).
+- 이름: "JIKGO!(직고)" (2026-12-30 매치데이에서 변경). 앱 아이콘·파비콘은 "ㄱ?"(`public/media/brand/`).
 - 헤더에 공식 K리그 엠블럼, 각 구단 엠블럼은 kleague.com 이미지 주소를 직접 사용(`LOGO_SOURCES.md`, `src/logos.ts`).
 - 구단별 2026 홈 유니폼 색·무늬(`src/kits.ts`)는 글자 대비 4.5:1 이상으로 보정해 쓴다.
 
