@@ -2,8 +2,7 @@
 
 2026-11-14에 웹 도구로 확인한 공식 공개 페이지의 순위/수치 행만 보관한다. 기사나 선수 설명을 복제한 파일이 아니다.
 
-- teams.txt 첫 12행: https://www.kleague.com/club/club.do?teamId=K35 (표 기준 2026-11-13)
-- 나머지 17행: https://www.kleague.com/club/club.do?teamId=K02 (표 기준 2026-11-14)
+- teams.txt: `node scripts/fetch-standings.mjs`가 공식 기록실 팀 순위(https://www.kleague.com/record/team.do)에서 받아 만든다. 첫 12행 K리그1, 나머지 17행 K리그2. 2026-12-29에 시즌 최종 순위로 갱신
 - players1.txt: https://www.kleague.com/record/player.do (2026-11-14)
 - players2.txt: https://www.kleague.com/record/player.do?leagueId=2 (2026-11-13)
 
