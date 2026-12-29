@@ -111,6 +111,16 @@ export async function getMyProfile(userId: string): Promise<Profile | null | 'no
   if (error) return null;
   return data ? data as Profile : 'none';
 }
+// ── 프로필 사진 ── profiles.avatar 칸(supabase/profile-photo.sql). 칸이 없으면 오류를 던진다.
+export async function getMyAvatar(userId: string): Promise<string | null> {
+  const {data, error} = await need().from('profiles').select('avatar').eq('id', userId).maybeSingle();
+  if (error) throw error;
+  return (data?.avatar as string | null | undefined) ?? null;
+}
+export async function setMyAvatar(userId: string, avatar: string | null) {
+  const {data, error} = await need().from('profiles').update({avatar, updated_at: new Date().toISOString()}).eq('id', userId).select('id');
+  if (error || !data?.length) throw new Error('사진을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+}
 // 카카오·구글 첫 로그인, 또는 예전 방식으로 가입한 회원의 가입 마무리
 export async function completeProfile(userId: string, v: {nickname: string; marketing: boolean}) {
   const now = new Date().toISOString();

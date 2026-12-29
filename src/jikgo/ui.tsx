@@ -58,7 +58,7 @@ export function Header({tab}:{tab:string}){
   <div className={c('hdr-actions')}>
    <button className={c('icon-btn')} type="button" aria-label="검색" onClick={search}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    <button className={c('icon-btn')} type="button" aria-label="알림" onClick={()=>open(<Sheet label="알림" title={<h3>알림</h3>}><div className={c('empty')}>새 알림이 없어요.</div></Sheet>)}><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
-   <a className={c('me-dot'+(tab==='me'?' on':''))} href="#/me" aria-label="나 · MY팀" aria-current={tab==='me'?'page':undefined}>나</a>
+   <a className={c('me-dot'+(tab==='me'?' on':''))} href="#/me" aria-current={tab==='me'?'page':undefined}>MY홈</a>
   </div></div></header>;
 }
 export function BottomTabs({tab}:{tab:string}){
