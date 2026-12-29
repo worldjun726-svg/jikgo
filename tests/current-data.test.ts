@@ -18,5 +18,5 @@ test('bad totals, duplicates and unknown player clubs are rejected',()=>{
 });
 test('current recommendations use real aggregate stats and retain score order',()=>{
  const fixture=JSON.parse(readFileSync('public/data/sample-data.json','utf8'));const d={...fixture,teams:data.teams,matches:[],seasonStats:data.standings};const r=recommendations(d,{region:'capital',style:'open',character:'underdog'});
- assert.equal(r.length,29);assert.ok(r.every((v,i)=>!i||r[i-1].score>=v.score));const s=r.find(v=>v.team.id==='seoul');assert.equal(s?.values[3],94/35);assert.equal(s?.values[4],20/35*100);
+ assert.equal(r.length,29);assert.ok(r.every((v,i)=>!i||r[i-1].score>=v.score));const s=r.find(v=>v.team.id==='seoul');assert.equal(s?.values[3],(68+34)/38);assert.equal(s?.values[4],22/38*100);
 });
