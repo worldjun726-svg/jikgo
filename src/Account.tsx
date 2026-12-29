@@ -1,35 +1,8 @@
 import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
 import type {User} from '@supabase/supabase-js';
-import {Heart, LogIn, LogOut, Mail, Send, Trash2, X, UserRound, Check} from 'lucide-react';
-import {clubOf, setPreferredClub, pendingClub, setPendingClub, setNickname, accountEnabled, addComment, deleteComment, listComments, listFavorites, myPredictions, nicknameOf, predictionSummary, savePrediction, setFavorite, signOut, useUser, signUpEmail, signInEmail, sendPasswordReset, updatePassword, signInWithProvider, providerOf, deleteMyAccount, nicknameAvailable, getMyProfile, completeProfile, type Comment, type FavoriteKind, type SocialProvider, type Profile} from './accountApi';
-import {OUTCOMES} from './components';
-
-// 가입 창·구단 선택에 쓰는 구단 목록. App이 현재 시즌 자료를 받으면 채운다.
-export interface ClubOption {id: string; name: string; league: number}
-let CLUBS: ClubOption[] = [];
-export const setClubOptions = (list: ClubOption[]) => { CLUBS = list; };
-function ClubSelect({id, value, onChange}: {id: string; value: string; onChange: (v: string) => void}) {
-  return <select id={id} value={value} onChange={e => onChange(e.target.value)}>
-    <option value="">구단을 골라 주세요</option>
-    {[1, 2].map(l => <optgroup key={l} label={'K리그' + l}>{CLUBS.filter(c => c.league === l).sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}
-  </select>;
-}
-// 선호 구단 고르기·바꾸기 (내 페이지, 홈 화면 안내에서 사용)
-export function ClubPicker({compact = false}: {compact?: boolean}) {
-  const {user} = useAccount();
-  const [value, setValue] = useState(clubOf(user) ?? ''), [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle'), [error, setError] = useState('');
-  useEffect(() => { setValue(clubOf(user) ?? ''); }, [user]);
-  async function save() {
-    if (!value) return; setState('saving'); setError('');
-    try { await setPreferredClub(value); setState('saved'); setTimeout(() => setState('idle'), 2000); } catch (e) { setError((e as Error).message); setState('idle'); }
-  }
-  return <div className={'club-picker' + (compact ? ' compact' : '')}>
-    <label htmlFor="club-pick" className="sr-only">선호 구단</label>
-    <ClubSelect id="club-pick" value={value} onChange={v => { setValue(v); setState('idle'); }}/>
-    <button className="button primary" disabled={!value || value === clubOf(user) || state === 'saving'} onClick={save}>{state === 'saving' ? '저장 중…' : state === 'saved' ? '저장했어요' : '저장'}</button>
-    {error && <p className="form-error" role="alert">{error}</p>}
-  </div>;
-}
+import {LogIn, Mail, Send, X, Check} from 'lucide-react';
+import {accountEnabled, nicknameOf, setNickname, signOut, useUser, signUpEmail, signInEmail, sendPasswordReset, updatePassword, signInWithProvider, providerOf, deleteMyAccount, nicknameAvailable, getMyProfile, completeProfile, type SocialProvider, type Profile} from './accountApi';
+import './account.css';
 
 // ── 로그인 상태를 화면 전체에 나눠 주는 상자 ──
 interface AccountState { user: User | null; ready: boolean; openLogin: (reason?: string) => void }
@@ -44,8 +17,6 @@ export function AccountProvider({children}: {children: ReactNode}) {
   useEffect(() => { if (!user) { setProfile('loading'); return; } getMyProfile(user.id).then(setProfile); }, [user?.id]);
   useEffect(() => { const close = () => setReason(null); window.addEventListener('hashchange', close); return () => window.removeEventListener('hashchange', close); }, []);
   useEffect(() => { if (user) setReason(null); }, [user]);
-  // 팀 찾기에서 고른 팀(로그인 전 보관)을 로그인 후 MY 팀으로 저장. 이미 MY 팀이 있으면 바꾸지 않는다.
-  useEffect(() => { const p = pendingClub(); if (!user || !p) return; setPendingClub(''); if (!clubOf(user)) setPreferredClub(p).catch(() => setPendingClub(p)); }, [user?.id]);
   const needsFinish = !!user && !recovery && profile !== 'loading' && profile !== null && (profile === 'none' || !profile.nickname || !profile.terms_agreed_at);
   return <AccountContext.Provider value={{user, ready, openLogin: r => setReason(r ?? '')}}>
     {children}
@@ -59,9 +30,8 @@ export function AccountProvider({children}: {children: ReactNode}) {
 function Modal({title, onClose, children, closable = true}: {title: string; onClose?: () => void; children: ReactNode; closable?: boolean}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.close(); }, []);
-  return <dialog ref={ref} className="account-dialog" onCancel={e => { if (!closable) e.preventDefault(); }} onClose={() => onClose?.()} aria-labelledby="auth-title">
+  return <dialog ref={ref} className="account-dialog jg" onCancel={e => { if (!closable) e.preventDefault(); }} onClose={() => onClose?.()} aria-labelledby="auth-title">
     {closable && <button className="dialog-close" onClick={() => ref.current?.close()} aria-label="닫기"><X size={18}/></button>}
-    <p className="eyebrow">JIKGO! · ACCOUNT</p>
     <h2 id="auth-title">{title}</h2>
     {children}
   </dialog>;
@@ -87,10 +57,10 @@ function useNicknameCheck(initial = '') {
   return {nick, setNick: (v: string) => { setNick(v); setState('idle'); }, state, check};
 }
 function NicknameField({id, n}: {id: string; n: ReturnType<typeof useNicknameCheck>}) {
-  const msg: Record<NickState, string> = {idle: '2~20자 · 응원 글에 보이는 이름', checking: '확인하는 중…', ok: '사용할 수 있는 닉네임이에요.', taken: '이미 사용 중인 닉네임이에요.', invalid: '2~20자로 입력해 주세요.', error: '확인하지 못했어요. 잠시 후 다시 눌러 주세요.'};
+  const msg: Record<NickState, string> = {idle: '2~20자 · 글에 보이는 이름', checking: '확인하는 중…', ok: '사용할 수 있는 닉네임이에요.', taken: '이미 사용 중인 닉네임이에요.', invalid: '2~20자로 입력해 주세요.', error: '확인하지 못했어요. 잠시 후 다시 눌러 주세요.'};
   return <>
     <label htmlFor={id}>닉네임</label>
-    <div className="nick-row"><input id={id} maxLength={20} required value={n.nick} onChange={e => n.setNick(e.target.value)} onBlur={() => n.nick.trim() && n.state === 'idle' && n.check()} placeholder="예: 수원의 함성" aria-describedby={id + '-msg'}/><button type="button" className="button" onClick={() => n.check()} disabled={n.state === 'checking'}>중복 확인</button></div>
+    <div className="nick-row"><input id={id} maxLength={20} required value={n.nick} onChange={e => n.setNick(e.target.value)} onBlur={() => n.nick.trim() && n.state === 'idle' && n.check()} placeholder="예: 응원요정" aria-describedby={id + '-msg'}/><button type="button" className="button" onClick={() => n.check()} disabled={n.state === 'checking'}>중복 확인</button></div>
     <small id={id + '-msg'} className={'field-msg ' + (n.state === 'ok' ? 'good' : ['taken', 'invalid', 'error'].includes(n.state) ? 'bad' : '')} role="status">{msg[n.state]}</small>
   </>;
 }
@@ -119,7 +89,7 @@ function SocialButtons({onError}: {onError: (m: string) => void}) {
 type Mode = 'login' | 'signup' | 'reset' | 'signup-sent' | 'reset-sent';
 function AuthDialog({reason, onClose}: {reason: string; onClose: () => void}) {
   const [mode, setMode] = useState<Mode>('login');
-  const [email, setEmail] = useState(''), [pw, setPw] = useState(''), [pw2, setPw2] = useState(''), [club, setClub] = useState(pendingClub);
+  const [email, setEmail] = useState(''), [pw, setPw] = useState(''), [pw2, setPw2] = useState('');
   const [consent, setConsent] = useState({terms: false, privacy: false, marketing: false});
   const n = useNicknameCheck();
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
@@ -134,7 +104,7 @@ function AuthDialog({reason, onClose}: {reason: string; onClose: () => void}) {
     if (!consent.terms || !consent.privacy) return setError('필수 약관에 동의해 주세요.');
     run(async () => {
       if (!(await n.check())) throw new Error('닉네임을 확인해 주세요.');
-      const r = await signUpEmail({email: email.trim(), password: pw, nickname: n.nick, club: club || undefined, marketing: consent.marketing});
+      const r = await signUpEmail({email: email.trim(), password: pw, nickname: n.nick, marketing: consent.marketing});
       if (r.needsConfirm) go('signup-sent');
     });
   };
@@ -163,7 +133,6 @@ function AuthDialog({reason, onClose}: {reason: string; onClose: () => void}) {
         <label htmlFor="su-pw2">비밀번호 확인</label><input id="su-pw2" type="password" required autoComplete="new-password" value={pw2} onChange={e => setPw2(e.target.value)}/>
         {pw2 && <small className={'field-msg ' + (pw === pw2 ? 'good' : 'bad')}>{pw === pw2 ? '비밀번호가 일치해요.' : '비밀번호가 일치하지 않아요.'}</small>}
         <NicknameField id="su-nick" n={n}/>
-        <label htmlFor="su-club">MY 팀 <small>선택 · 나중에 내 정보에서 바꿀 수 있어요</small></label><ClubSelect id="su-club" value={club} onChange={setClub}/>
         <Consents v={consent} set={setConsent}/>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button primary" disabled={busy || !pwOk(pw) || pw !== pw2 || !consent.terms || !consent.privacy || n.state === 'taken' || n.state === 'invalid'}><Send size={15}/>{busy ? '가입하는 중…' : '가입하고 인증 메일 받기'}</button>
@@ -198,15 +167,15 @@ function RecoveryDialog({onDone}: {onDone: () => void}) {
   </Modal>;
 }
 
-// 카카오·구글 첫 로그인(또는 예전 가입 회원): 닉네임·MY 팀·약관 동의를 받아 가입을 마무리한다.
+// 카카오·구글 첫 로그인(또는 예전 가입 회원): 닉네임·약관 동의를 받아 가입을 마무리한다.
 function FinishSignupDialog({user, initialNickname, onDone}: {user: User; initialNickname: string; onDone: () => void}) {
   const n = useNicknameCheck(initialNickname);
-  const [club, setClub] = useState(clubOf(user) ?? pendingClub()), [consent, setConsent] = useState({terms: false, privacy: false, marketing: false});
+  const [consent, setConsent] = useState({terms: false, privacy: false, marketing: false});
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   async function submit(e: React.FormEvent) {
     e.preventDefault(); if (!consent.terms || !consent.privacy) return setError('필수 약관에 동의해 주세요.');
     setBusy(true); setError('');
-    try { if (!(await n.check())) throw new Error('닉네임을 확인해 주세요.'); await completeProfile(user.id, {nickname: n.nick, club: club || undefined, marketing: consent.marketing}); onDone(); }
+    try { if (!(await n.check())) throw new Error('닉네임을 확인해 주세요.'); await completeProfile(user.id, {nickname: n.nick, marketing: consent.marketing}); onDone(); }
     catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   const via = providerOf(user) === 'kakao' ? '카카오' : providerOf(user) === 'google' ? 'Google' : '이메일';
@@ -214,7 +183,6 @@ function FinishSignupDialog({user, initialNickname, onDone}: {user: User; initia
     <form onSubmit={submit} className="login-form">
       <p>{via} 계정으로 로그인했어요. 사이트에서 쓸 닉네임과 약관 동의만 받으면 가입이 끝나요.</p>
       <NicknameField id="fs-nick" n={n}/>
-      <label htmlFor="fs-club">MY 팀 <small>선택</small></label><ClubSelect id="fs-club" value={club} onChange={setClub}/>
       <Consents v={consent} set={setConsent}/>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="button primary" disabled={busy || !consent.terms || !consent.privacy || n.state === 'taken' || n.state === 'invalid'}>{busy ? '저장하는 중…' : '가입 완료'}</button>
@@ -223,103 +191,8 @@ function FinishSignupDialog({user, initialNickname, onDone}: {user: User; initia
   </Modal>;
 }
 
-export function AuthButton() {
-  const {user, ready, openLogin} = useAccount();
-  if (!ready) return null;
-  if (!user) return <button className="auth-button" onClick={() => openLogin()}><LogIn size={15}/>로그인</button>;
-  return <span className="auth-user"><a href="#/me" className="auth-button" title="내 정보 · MY 팀 변경"><UserRound size={15}/>{nicknameOf(user)}<span className="auth-sub">내 정보</span></a><button className="auth-icon" onClick={() => signOut()} aria-label="로그아웃" title="로그아웃"><LogOut size={15}/></button></span>;
-}
-
-// ── 응원팀·관심 선수 저장 ──
-export function FavoriteButton({kind, id, label}: {kind: FavoriteKind; id: string; label: string}) {
-  const {user, openLogin} = useAccount();
-  const [on, setOn] = useState(false), [busy, setBusy] = useState(false);
-  useEffect(() => { if (!user) { setOn(false); return; } listFavorites(user.id).then(f => setOn(f.some(x => x.kind === kind && x.item_id === id))).catch(() => {}); }, [user, kind, id]);
-  async function toggle() {
-    if (!user) return openLogin(`${label}을(를) 저장하려면 로그인해 주세요.`);
-    setBusy(true); const next = !on; setOn(next);
-    try { await setFavorite(user.id, kind, id, next); } catch { setOn(!next); } finally { setBusy(false); }
-  }
-  const what = kind === 'team' ? '응원팀' : '관심 선수';
-  return <button className={'button favorite ' + (on ? 'on' : '')} aria-pressed={on} disabled={busy} onClick={toggle}><Heart size={15} fill={on ? 'currentColor' : 'none'}/>{on ? `${what}으로 저장됨` : `${what}으로 저장`}</button>;
-}
-
-// ── 경기 예측 ──
-export function PredictionBox({matchId, kickoff, names}: {matchId: string; kickoff: Date; names: [string, string]}) {
-  const {user, openLogin} = useAccount();
-  const [sum, setSum] = useState<{counts: [number, number, number]; mine: number | null}>({counts: [0, 0, 0], mine: null});
-  const [error, setError] = useState('');
-  const closed = kickoff.getTime() <= Date.now();
-  const load = () => predictionSummary(matchId, user?.id).then(setSum).catch(() => setError('예측 현황을 불러오지 못했습니다.'));
-  useEffect(() => { if (accountEnabled) load(); }, [matchId, user?.id]);
-  async function pick(i: number) {
-    if (!user) return openLogin('경기 예측에 참여하려면 로그인해 주세요.');
-    setError('');
-    try { await savePrediction(user.id, matchId, i, kickoff); await load(); } catch (e) { setError((e as Error).message); }
-  }
-  const total = sum.counts.reduce((a, b) => a + b, 0);
-  const labels = [`${names[0]} 승`, '무승부', `${names[1]} 승`];
-  return <section className="panel predict-box" aria-labelledby={'predict-' + matchId}>
-    <h3 id={'predict-' + matchId}>팬 예측</h3>
-    {!accountEnabled ? <p className="account-off">로그인 기능이 연결되면 예측에 참여할 수 있어요.</p> : <>
-      <p className="fine">{closed ? '경기가 시작되어 예측이 마감됐어요.' : '경기 시작 전까지 고르고 바꿀 수 있어요.'} · 참여 {total}명</p>
-      <div className="predict-options">{labels.map((l, i) => {
-        const share = total ? Math.round(sum.counts[i] / total * 100) : 0;
-        return <button key={l} className={sum.mine === i ? 'mine' : ''} aria-pressed={sum.mine === i} disabled={closed} onClick={() => pick(i)}>
-          <span>{l}</span><b>{share}%</b><i style={{width: share + '%'}}/>{sum.mine === i && <small>내 예측</small>}
-        </button>;
-      })}</div>
-      {error && <p className="form-error" role="alert">{error}</p>}
-    </>}
-  </section>;
-}
-
-// ── 응원 글 ──
-export function CommentBox({target, title = '응원 글', placeholder = '응원 한마디를 남겨 주세요 (300자 이내)', empty = '아직 글이 없어요. 첫 응원을 남겨 보세요.'}: {target: string; title?: string; placeholder?: string; empty?: string}) {
-  const {user, openLogin} = useAccount();
-  const [list, setList] = useState<Comment[]>([]), [body, setBody] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false);
-  const load = () => listComments(target).then(setList).catch(() => setError('글을 불러오지 못했습니다.'));
-  useEffect(() => { if (accountEnabled) load(); }, [target]);
-  async function submit(e: React.FormEvent) {
-    e.preventDefault(); if (!user) return openLogin('응원 글을 남기려면 로그인해 주세요.');
-    if (!body.trim()) return; setBusy(true); setError('');
-    try { await addComment(user, target, body.trim()); setBody(''); await load(); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
-  }
-  async function remove(id: number) { try { await deleteComment(id); await load(); } catch (err) { setError((err as Error).message); } }
-  return <section className="panel comment-box" aria-labelledby={'c-' + target}>
-    <h3 id={'c-' + target}>{title} <small>{list.length}</small></h3>
-    {!accountEnabled ? <p className="account-off">로그인 기능이 연결되면 응원 글을 남길 수 있어요.</p> : <>
-      {!user ? <div className="comment-members"><p>회원만 글을 쓸 수 있어요.</p><button className="button primary" onClick={() => openLogin('회원만 글을 쓸 수 있어요. 로그인하거나 가입해 주세요.')}>로그인하고 글쓰기</button></div> :
-      <form onSubmit={submit} className="comment-form">
-        <label htmlFor={'cf-' + target} className="sr-only">응원 글 쓰기</label>
-        <textarea id={'cf-' + target} maxLength={300} rows={2} value={body} onChange={e => setBody(e.target.value)} placeholder={placeholder}/>
-        <div><small>{body.length}/300</small><button className="button primary" disabled={busy || !body.trim()}><Send size={14}/>올리기</button></div>
-      </form>}
-      {error && <p className="form-error" role="alert">{error}</p>}
-      {list.length ? <ul className="comments">{list.map(c => <li key={c.id}><div><b>{c.nickname}</b><time dateTime={c.created_at}>{new Date(c.created_at).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'})}</time>{user?.id === c.user_id && <button className="auth-icon" onClick={() => remove(c.id)} aria-label="내 글 지우기"><Trash2 size={14}/></button>}</div><p>{c.body}</p></li>)}</ul>
-        : <p className="fine">{empty}</p>}
-    </>}
-  </section>;
-}
-
-// ── 내 페이지: 응원팀·관심 선수·내 예측 ──
-export function MyPage({teamName, playerName, matchName}: {teamName: (id: string) => string | undefined; playerName: (id: string) => string | undefined; matchName: (id: string) => string | undefined}) {
-  const {user, ready, openLogin} = useAccount();
-  const [fav, setFav] = useState<{kind: FavoriteKind; item_id: string}[]>([]), [preds, setPreds] = useState<{match_id: string; pick: number}[]>([]);
-  useEffect(() => { if (!user) return; listFavorites(user.id).then(setFav).catch(() => {}); myPredictions(user.id).then(setPreds).catch(() => {}); }, [user]);
-  // 로그인 전 화면도 .my-page로 감싸야 .my-page .panel의 안쪽 여백(padding)이 적용된다
-  if (!accountEnabled) return <div className="my-page"><section className="panel"><h1>내 페이지</h1><p className="account-off">로그인 기능이 아직 연결되지 않았습니다.</p></section></div>;
-  if (!ready) return null;
-  if (!user) return <div className="my-page"><section className="panel"><h1>내 페이지</h1><p>로그인하면 응원팀, 관심 선수, 내 경기 예측을 한곳에서 볼 수 있어요.</p><button className="button primary" onClick={() => openLogin()}><LogIn size={15}/>로그인</button></section></div>;
-  const teams = fav.filter(f => f.kind === 'team'), players = fav.filter(f => f.kind === 'player');
-  return <div className="my-page">
-    <div className="page-heading"><div><div className="eyebrow">MY K LEAGUE</div><h1>{nicknameOf(user)}님의 관전 노트</h1><p>저장한 응원팀과 선수, 내가 남긴 경기 예측입니다.</p></div></div>
-    <MyInfo/>
-  </div>;
-}
-
-// ── 내 정보: 이메일, 닉네임 변경, MY 팀(선호 구단) 변경 ──
-function MyInfo() {
+// ── 계정 관리: 이메일, 닉네임 변경, 회원 탈퇴 ──
+export function AccountManage() {
   const {user} = useAccount();
   const [nick, setNick] = useState(nicknameOf(user)), [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle'), [error, setError] = useState('');
   useEffect(() => { setNick(nicknameOf(user)); }, [user]);
@@ -329,15 +202,13 @@ function MyInfo() {
     setState('saving'); setError('');
     try { await setNickname(v); setState('saved'); setTimeout(() => setState('idle'), 2000); } catch (err) { setError((err as Error).message); setState('idle'); }
   }
-  return <section className="panel my-info" id="my-info" aria-labelledby="my-info-title">
-    <h2 id="my-info-title">내 정보</h2>
-    <dl>
-      <div><dt>이메일</dt><dd>{user.email}</dd></div>
-      <div><dt>닉네임</dt><dd><form onSubmit={saveNick} className="my-nick"><label htmlFor="my-nick" className="sr-only">닉네임</label><input id="my-nick" maxLength={20} value={nick} onChange={e => { setNick(e.target.value); setState('idle'); }}/><button className="button" disabled={!nick.trim() || nick.trim() === nicknameOf(user) || state === 'saving'}>{state === 'saving' ? '저장 중…' : state === 'saved' ? '저장했어요' : '닉네임 저장'}</button></form>{error && <p className="form-error" role="alert">{error}</p>}<small>앞으로 쓰는 응원 글에 이 이름이 보여요.</small></dd></div>
-      <div><dt>MY 팀</dt><dd><ClubPicker/><small>MY 팀의 순위·다음 경기가 홈 화면 맨 위에 보이고, 홈 배경색과 왼쪽 순위표 강조가 이 팀으로 바뀌어요.</small></dd></div>
-    </dl>
+  return <div className="account-manage">
+    <dl><div><dt>이메일</dt><dd>{user.email}</dd></div></dl>
+    <form onSubmit={saveNick} className="login-form"><label htmlFor="my-nick">닉네임</label>
+      <div className="nick-row"><input id="my-nick" maxLength={20} value={nick} onChange={e => { setNick(e.target.value); setState('idle'); }}/><button className="button" disabled={!nick.trim() || nick.trim() === nicknameOf(user) || state === 'saving'}>{state === 'saving' ? '저장 중…' : state === 'saved' ? '저장했어요' : '저장'}</button></div>
+      {error && <p className="form-error" role="alert">{error}</p>}</form>
     <DeleteAccount/>
-  </section>;
+  </div>;
 }
 
 // ── 회원 탈퇴: '탈퇴'를 직접 입력해야 버튼이 켜진다 ──
@@ -350,7 +221,7 @@ function DeleteAccount() {
   if (!open) return <p className="delete-account"><button type="button" className="link-button" onClick={() => setOpen(true)}>회원 탈퇴</button></p>;
   return <div className="delete-account panel-inset" role="group" aria-labelledby="delete-account-title">
     <h3 id="delete-account-title">회원 탈퇴</h3>
-    <p>탈퇴하면 계정, 닉네임, MY 팀, 저장한 응원팀·선수, 경기 예측, 내가 쓴 응원 글, 직관 동행·양도 글과 대화·후기가 <b>바로 모두 지워지고 되돌릴 수 없어요.</b></p>
+    <p>탈퇴하면 계정, 닉네임, MY팀, 내가 쓴 글과 예전 기능에 남긴 기록이 <b>바로 모두 지워지고 되돌릴 수 없어요.</b></p>
     <label htmlFor="delete-word">계속하려면 <b>탈퇴</b>라고 입력해 주세요.</label>
     <input id="delete-word" value={word} onChange={e => setWord(e.target.value)} autoComplete="off"/>
     {error && <p className="form-error" role="alert">{error}</p>}

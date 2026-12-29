@@ -1,10 +1,9 @@
 // 눌렀을 때 열리는 창: 글, 글쓰기, 라인업, 가게·주차장 지도, 좌석 후기
 import {useState,type FormEvent} from 'react';
 import {nicknameOf} from '../accountApi';
-import {go} from '../components';
-import {SPORTS,type Ground,type Match,type Place,type Post,type Sport,type Zone} from './data';
+import {MEET,SPORTS,type Ground,type Match,type Place,type Post,type Sport,type Zone} from './data';
 import {update,useSaved} from './store';
-import {c,LocalNote,LoginRow,Sheet,useMember,useSheet} from './ui';
+import {c,go,LocalNote,LoginRow,Sheet,useMember,useSheet} from './ui';
 
 export const since=(m:number)=>m<1?'방금 전':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';
 export const Tag=({p}:{p:{tag:string;hot:boolean}})=><span className={c('p-tag'+(p.hot?' hot':''))}>{p.tag}</span>;
@@ -25,9 +24,9 @@ export function PostSheet({post:p}:{post:Post}){
  </Sheet>;
 }
 
-const WRITE_TAGS=['자유','시야','맛집','같이봄','주차'];
+const WRITE_TAGS=['자유','시야','맛집',MEET,'주차'];
 export function WriteSheet({preset}:{preset?:{sport?:Sport;stadium?:string;tag?:string;title?:string}}){
- const {user}=useMember(),{close}=useSheet();
+ const {user}=useMember(),{close}=useSheet(),[tag,setTag]=useState(preset?.tag??'자유'),meet=tag===MEET;
  const submit=(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();if(!user)return;
   const f=new FormData(e.currentTarget),v=(k:string)=>String(f.get(k)??'').trim();
@@ -38,11 +37,11 @@ export function WriteSheet({preset}:{preset?:{sport?:Sport;stadium?:string;tag?:
  return <Sheet label="라운지 글쓰기" title={<h3>라운지 글쓰기</h3>}><form onSubmit={submit}>
   <div className={c('field')} style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
    <label>종목<select name="sport" defaultValue={preset?.sport??'야구'}>{SPORTS.map(s=><option key={s}>{s}</option>)}</select></label>
-   <label>경기장<input name="stadium" placeholder="예: 잠실, 장충" maxLength={16} required defaultValue={preset?.stadium}/></label>
+   <label>경기장<input name="stadium" placeholder="예: 잠실, 롤파크" maxLength={16} required defaultValue={preset?.stadium}/></label>
   </div>
-  <div className={c('field')}><label>말머리<select name="tag" defaultValue={preset?.tag??'자유'}>{WRITE_TAGS.map(t=><option key={t}>{t}</option>)}</select></label></div>
-  <div className={c('field')}><label>제목<input name="title" placeholder="궁금한 거나 직관 떡밥을 적어 보세요" maxLength={80} required defaultValue={preset?.title}/></label></div>
-  <div className={c('field')}><label>내용<textarea name="body" placeholder="자유롭게 남겨 주세요" maxLength={500}/></label></div>
+  <div className={c('field')}><label>말머리<select name="tag" value={tag} onChange={e=>setTag(e.target.value)}>{WRITE_TAGS.map(t=><option key={t}>{t}</option>)}</select></label></div>
+  <div className={c('field')}><label>제목<input name="title" placeholder={meet?'예: 토요일 잠실, 같이 가실래요?':'궁금한 거나 직관 떡밥을 적어 보세요'} maxLength={80} required defaultValue={preset?.title}/></label></div>
+  <div className={c('field')}><label>내용<textarea name="body" placeholder={meet?'날짜, 만날 곳, 인원, 응원팀을 적으면 마음 맞는 사람을 찾기 쉬워요':'자유롭게 남겨 주세요'} maxLength={500}/></label></div>
   <button className={c('primary-btn')} type="submit">올리기</button><LocalNote/>
  </form></Sheet>;
 }
@@ -66,7 +65,7 @@ export function MatchSheet({match:m}:{match:Match}){
  return <Sheet label={m.home+' 대 '+m.away+' 라인업'} title={<h3>{m.league} · {m.time}</h3>}>
   <div style={{fontSize:19,fontWeight:700,marginBottom:4}}>{m.home} vs {m.away}</div>
   <div className={c('p-meta')} style={{marginBottom:16}}><span>{m.venue}</span><span>샘플 라인업</span></div>
-  <div className={c('lineup-grid')}>{([[m.home,'홈',m.homeLine],[m.away,'원정',m.awayLine]] as const).map(([n,side,line])=><div key={side} className={c('lineup-col')}><h4>{n} ({side})</h4><ul>{line.map(([pos,who])=><li key={pos+who}><b>{who}</b><span>{pos}</span></li>)}</ul></div>)}</div>
+  <div className={c('lineup-grid')}>{([[m.home,m.sport==='e스포츠'?'블루':'홈',m.homeLine],[m.away,m.sport==='e스포츠'?'레드':'원정',m.awayLine]] as const).map(([n,side,line])=><div key={side} className={c('lineup-col')}><h4>{n} ({side})</h4><ul>{line.map(([pos,who])=><li key={pos+who}><b>{who}</b><span>{pos}</span></li>)}</ul></div>)}</div>
  </Sheet>;
 }
 

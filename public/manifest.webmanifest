@@ -1,7 +1,7 @@
 {
   "name": "JIKGO! 직고 · 국내 스포츠 직관 커뮤니티",
   "short_name": "JIKGO!",
-  "description": "국내 스포츠 직관 커뮤니티. 2026 K리그1·K리그2 순위, 일정, 기록. K리그 공식 기록과 기준일을 함께 제공합니다.",
+  "description": "직관 ㄱ? 직고! 야구·축구·농구·배구·e스포츠 팬이 모이는 직관 커뮤니티.",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",

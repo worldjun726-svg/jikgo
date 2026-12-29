@@ -1,8 +1,9 @@
-﻿import type {Team,League} from './types';
+import type {Team,League} from './types';
 import {withBase} from './base.ts';
 export interface SeasonRow {teamId:string;league:League;rank:number;played:number;points:number;wins:number;draws:number;losses:number;gf:number;ga:number;gd:number;form:string[];group:'A'|'B'|null}
 export interface PlayerRecord {id:string;league:League;sourceRank:number;sourceUrl?:string;checkedAt?:string;name:string;sourceName:string;teamId:string;goals:number;assists:number;attackPoints:number;conceded:number|null;corners:number|null;fouls:number|null;shots:number|null;offsides:number|null;yellow:number|null;red:number|null;cleanSheets:number|null;appearances:number;substitutions:number|null}
-export interface CurrentSeason {teamLeaders:import('./TeamTopFive').TeamLeaders;season:number;retrievedAt:string;coverage:string;sources:Record<string,{url:string;asOf:string}>;teams:Team[];standings:SeasonRow[];players:PlayerRecord[]}
+export interface TeamLeaders {season:number;checkedAt:string;teams:Record<string,{sourceUrl:string}&Record<'goals'|'assists'|'appearances',{name:string;value:number}[]>>}
+export interface CurrentSeason {teamLeaders:TeamLeaders;season:number;retrievedAt:string;coverage:string;sources:Record<string,{url:string;asOf:string}>;teams:Team[];standings:SeasonRow[];players:PlayerRecord[]}
 export const PLAYER_STATS=[['goals','득점'],['assists','도움'],['attackPoints','공격 포인트'],['appearances','출전'],['shots','슈팅'],['corners','코너킥'],['fouls','파울'],['offsides','오프사이드'],['yellow','경고'],['red','퇴장'],['conceded','실점'],['cleanSheets','무실점 경기'],['substitutions','교체']] as const;
 export function orderRows(rows:SeasonRow[]){return [...rows].sort((a,b)=>(a.group&&b.group?a.group.localeCompare(b.group):0)||b.points-a.points||b.gf-a.gf||b.gd-a.gd||a.rank-b.rank)}
 export function validateCurrent(raw:unknown):CurrentSeason {

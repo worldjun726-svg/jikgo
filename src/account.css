@@ -1,0 +1,46 @@
+/* 로그인·가입·비밀번호·계정 관리 창 */
+.account-dialog{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:26px 22px;overflow:auto;border:0;border-radius:20px;background:#fff;box-shadow:0 24px 60px rgba(17,19,24,.2)}
+.account-dialog::backdrop{background:rgba(17,19,24,.45)}
+.account-dialog h2{font-size:20px;font-weight:800;margin-bottom:14px}
+.jg .dialog-close{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--sub)}
+.jg .auth-tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;margin-bottom:12px;border-radius:12px;background:var(--surface)}
+.jg .auth-tabs button{padding:10px;border-radius:9px;font-size:14px;font-weight:700;color:var(--muted)}
+.jg .auth-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(17,19,24,.12)}
+.jg .social-login{display:grid;gap:8px}
+.jg .social{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;font-size:14px;font-weight:700}
+.jg .social.kakao{background:#FEE500;color:#191600}
+.jg .social.google{border:1px solid var(--line)}
+.jg .or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:12px;color:var(--muted)}
+.jg .or:before,.jg .or:after{content:'';flex:1;height:1px;background:var(--line)}
+.jg .login-form{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.jg .login-form>p:not(.form-error){font-size:13px;line-height:1.55;color:var(--sub);margin-bottom:4px}
+.jg .login-form>label{font-size:12.5px;font-weight:700;color:var(--sub);margin-top:5px}
+.jg :is(.login-form,.delete-account) input:not([type=checkbox]){width:100%;min-width:0;height:44px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px}
+.jg .button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+.jg .button.primary{border-color:var(--ink);background:var(--ink);color:#fff}
+.jg .button.danger{border-color:#B9330F;background:#B9330F;color:#fff}
+.jg .button:disabled{opacity:.45;cursor:default}
+.jg .login-form>.button.primary{margin-top:8px}
+.jg .text-button{padding:8px 0;font-size:12.5px;color:var(--sub);text-decoration:underline}
+.jg .auth-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.jg .nick-row{display:flex;gap:7px}
+.jg .nick-row input{flex:1}
+.jg .field-msg{font-size:12px;color:var(--muted)}
+.jg .field-msg.good,.jg .pw-rules li.ok{color:var(--ok)}
+.jg .field-msg.bad,.jg .form-error{font-size:12.5px;color:#B9330F}
+.jg .pw-rules{list-style:none;display:flex;gap:10px;font-size:12px;color:var(--muted)}
+.jg .pw-rules li{display:inline-flex;align-items:center;gap:3px}
+.jg .consents{display:grid;gap:8px;margin:8px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:13px;min-width:0}
+.jg .consents label{display:flex;align-items:center;gap:7px}
+.jg .consents .consent-all{padding-bottom:8px;border-bottom:1px solid var(--line);font-weight:700}
+.jg .consents a{margin-left:auto;font-size:12px;color:var(--sub);text-decoration:underline}
+.jg .login-reason,.jg .account-off{padding:10px 12px;margin-bottom:12px;border-radius:12px;background:var(--surface);font-size:13px;line-height:1.5}
+.jg .login-sent{display:grid;gap:10px;justify-items:center;text-align:center;font-size:14px;line-height:1.55}
+.account-manage dl{margin:0 0 6px;font-size:14px}
+.account-manage dt{font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.account-manage dd{margin:0;overflow-wrap:anywhere}
+.jg .delete-account{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.55}
+.jg .delete-account h3{font-size:15px;margin-bottom:6px}
+.jg .delete-account label{display:block;margin:10px 0 6px}
+.jg .link-button{font-size:12.5px;color:var(--muted);text-decoration:underline;padding:6px 0}
+.jg .delete-actions{display:flex;gap:8px;margin-top:10px}
