@@ -11,6 +11,7 @@
  */
 const VERSION = 'v1';
 const CACHE_PREFIX = 'jikgo-';
+const OLD_PREFIX = 'matchday-'; // 옛 이름으로 만든 캐시도 지운다
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
 const DATA_CACHE = `${CACHE_PREFIX}data-${VERSION}`;
 const STATIC_CACHE = `${CACHE_PREFIX}static-${VERSION}`;
@@ -45,7 +46,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && !CURRENT_CACHES.has(key))
+          .filter((key) => (key.startsWith(CACHE_PREFIX) || key.startsWith(OLD_PREFIX)) && !CURRENT_CACHES.has(key))
           .map((key) => caches.delete(key))
       );
       await self.clients.claim();

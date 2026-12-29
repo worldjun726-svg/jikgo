@@ -289,11 +289,12 @@ export function CommentBox({target, title = '응원 글', placeholder = '응원 
   return <section className="panel comment-box" aria-labelledby={'c-' + target}>
     <h3 id={'c-' + target}>{title} <small>{list.length}</small></h3>
     {!accountEnabled ? <p className="account-off">로그인 기능이 연결되면 응원 글을 남길 수 있어요.</p> : <>
+      {!user ? <div className="comment-members"><p>회원만 글을 쓸 수 있어요.</p><button className="button primary" onClick={() => openLogin('회원만 글을 쓸 수 있어요. 로그인하거나 가입해 주세요.')}>로그인하고 글쓰기</button></div> :
       <form onSubmit={submit} className="comment-form">
         <label htmlFor={'cf-' + target} className="sr-only">응원 글 쓰기</label>
-        <textarea id={'cf-' + target} maxLength={300} rows={2} value={body} onChange={e => setBody(e.target.value)} onFocus={() => { if (!user) openLogin('응원 글을 남기려면 로그인해 주세요.'); }} placeholder={user ? placeholder : '로그인하고 글을 남겨 보세요'}/>
+        <textarea id={'cf-' + target} maxLength={300} rows={2} value={body} onChange={e => setBody(e.target.value)} placeholder={placeholder}/>
         <div><small>{body.length}/300</small><button className="button primary" disabled={busy || !body.trim()}><Send size={14}/>올리기</button></div>
-      </form>
+      </form>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {list.length ? <ul className="comments">{list.map(c => <li key={c.id}><div><b>{c.nickname}</b><time dateTime={c.created_at}>{new Date(c.created_at).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'})}</time>{user?.id === c.user_id && <button className="auth-icon" onClick={() => remove(c.id)} aria-label="내 글 지우기"><Trash2 size={14}/></button>}</div><p>{c.body}</p></li>)}</ul>
         : <p className="fine">{empty}</p>}

@@ -6,7 +6,7 @@ const DRAFT = <p className="legal-draft">초안입니다. 운영자 정보와 �
 
 export function TermsPage(){
  return <article className="legal">
-  <Heading eyebrow="JIKGO! / TERMS" title="이용약관" description="JIKGO!(이하 '사이트')를 이용할 때 지켜야 할 기본 약속입니다."/>
+  <Heading eyebrow="JIKGO! / TERMS" title="이용약관" description="JIKGO!(직고, 이하 '사이트')를 이용할 때 지켜야 할 기본 약속입니다."/>
   {DRAFT}
   <section className="panel"><h2>1. 목적</h2><p>이 약관은 사이트가 제공하는 K리그 일정·기록·커뮤니티 기능을 이용하는 조건과 절차를 정합니다.</p></section>
   <section className="panel"><h2>2. 회원가입과 계정</h2><ul>

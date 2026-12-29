@@ -1,49 +1,50 @@
-// JIKGO! 로고(src/BrandMark.tsx 와 같은 검정 J!)로 파비콘·앱 아이콘·공유 이미지 PNG 를 만든다.
-// 실행: node scripts/make-brand-icons.mjs  → public/media/brand/ 의 favicon-jg-64.png, app-icon-jg-192.png, app-icon-jg-512.png, og-jikgo.png
-// 파일 이름에 jg 를 넣은 이유: 브라우저가 옛 파비콘을 같은 이름으로 오래 캐시해서, 이름을 바꿔야 새 아이콘이 보인다.
-// 글꼴(Inter, Noto Sans KR)은 Google Fonts 에서 불러오므로 인터넷 연결이 필요하다. 브라우저는 설치된 Chrome 을 쓴다.
+// JIKGO! 아이콘 "ㄱ?"(윤곽은 src/brandIcon.mjs)로 파비콘·앱 아이콘·공유 이미지 PNG 를 만든다.
+// 실행: node scripts/make-brand-icons.mjs  → public/media/brand/ 의 *-jikgo-*.png, og-jikgo.png
+// 파일 이름을 새로 지은 이유: 브라우저가 옛 파비콘을 같은 이름으로 오래 캐시해서, 이름을 바꿔야 새 아이콘이 보인다.
+// 공유 이미지 글꼴(Inter, Noto Sans KR)은 Google Fonts 에서 불러오므로 인터넷 연결이 필요하다. 브라우저는 설치된 Chrome 을 쓴다.
+// 다른 브라우저를 쓰려면 CHROME_PATH 에 실행 파일 경로를 넣는다.
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {GIYEOK, QUESTION} from '../src/brandIcon.mjs';
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'media', 'brand');
 const INK = '#111111', CORAL = '#f04f23';
 
-// 검정 둥근 사각형 + 흰 J + 코랄 ! (후보 V2 01번)
-const mark = (rx = 22) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+// rx=0: 휴대폰이 스스로 모서리를 깎는 앱 아이콘용 · rx=22: 파비콘용
+const mark = (rx, size) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" style="display:block">
  <rect width="100" height="100" rx="${rx}" fill="${INK}"/>
- <text x="50" y="74" text-anchor="middle" font-family="'Inter',sans-serif" font-weight="900" font-size="64" letter-spacing="-2" fill="#ffffff">J<tspan fill="${CORAL}">!</tspan></text></svg>`;
+ <path d="${GIYEOK}" fill="#fff"/><path d="${QUESTION}" fill="${CORAL}"/></svg>`;
 
 // 카카오톡·트위터 미리보기용(1200×630)
-const og = `<div style="width:1200px;height:630px;display:flex;align-items:center;gap:64px;padding:0 110px;box-sizing:border-box;background:#ffffff;font-family:'Noto Sans KR',sans-serif">
- <div style="flex:0 0 300px">${mark().replace('<svg ', '<svg style="width:300px;height:300px" ')}</div>
- <div><div style="font-family:'Inter',sans-serif;font-size:120px;font-weight:900;letter-spacing:-3px;color:${INK};line-height:1">JIKGO<span style="color:${CORAL}">!</span></div>
- <div style="margin-top:22px;font-size:42px;font-weight:900;color:${INK}">직관 ㄱ? 직고!</div>
- <div style="margin-top:18px;font-size:28px;font-weight:500;color:#5f6368">야구 · 축구 · 농구 · 배구 직관 커뮤니티</div></div></div>`;
+const og = `<div style="width:1200px;height:630px;display:flex;align-items:center;gap:72px;padding:0 110px;box-sizing:border-box;background:#fff;font-family:'Noto Sans KR',sans-serif">
+ ${mark(22, 300)}
+ <div><div style="font-family:Inter;font-size:128px;font-weight:900;color:${INK};letter-spacing:-6px;line-height:1">JIKGO<span style="color:${CORAL}">!</span></div>
+ <div style="margin-top:26px;font-size:44px;font-weight:900;color:${INK};letter-spacing:-1px">직관 ㄱ? 직고!</div>
+ <div style="margin-top:14px;font-size:30px;font-weight:500;color:#5f6368">국내 스포츠 직관 커뮤니티</div></div></div>`;
 
-const icon = (size, w, rx) => `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center">${mark(rx).replace('<svg ', `<svg style="width:${w}px;height:${w}px" `)}</div>`;
-const page = (body, bg) => `<!doctype html><html><head>
+const page = body => `<!doctype html><html><head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Noto+Sans+KR:wght@500;900&display=block">
-<style>html,body{margin:0;background:${bg}}</style>
-</head><body>${body}</body></html>`;
+<style>html,body{margin:0;background:transparent}</style></head><body>${body}</body></html>`;
 
-// 앱 아이콘은 휴대폰이 모서리를 직접 둥글게 자르므로 꽉 찬 사각형(rx 0), 파비콘은 둥근 모서리
 const jobs = [
-  {file: 'app-icon-jg-512.png', w: 512, h: 512, body: icon(512, 512, 0), bg: INK},
-  {file: 'app-icon-jg-192.png', w: 192, h: 192, body: icon(192, 192, 0), bg: INK},
-  {file: 'favicon-jg-64.png', w: 64, h: 64, body: icon(64, 64, 22), bg: 'transparent'},
-  {file: 'og-jikgo.png', w: 1200, h: 630, body: og, bg: '#ffffff'},
+  {file: 'app-icon-jikgo-512.png', w: 512, h: 512, body: mark(0, 512)},
+  {file: 'app-icon-jikgo-192.png', w: 192, h: 192, body: mark(0, 192)},
+  {file: 'favicon-jikgo-64.png', w: 64, h: 64, body: mark(22, 64)},
+  {file: 'og-jikgo.png', w: 1200, h: 630, body: og, fonts: true},
 ];
 
-const browser = await chromium.launch({channel: 'chrome', headless: true});
+const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {channel: 'chrome'});
 try {
   for (const j of jobs) {
     const p = await browser.newPage({viewport: {width: j.w, height: j.h}});
-    await p.setContent(page(j.body, j.bg), {waitUntil: 'networkidle'});
-    await p.evaluate(() => document.fonts.ready);
-    const ok = await p.evaluate(() => document.fonts.check("900 20px 'Inter'") && document.fonts.check("900 20px 'Noto Sans KR'"));
-    if (!ok) throw new Error('글꼴(Inter / Noto Sans KR)을 불러오지 못했습니다(인터넷 연결 확인).');
-    await p.locator('body > div').screenshot({path: path.join(OUT, j.file), omitBackground: j.bg === 'transparent'});
+    await p.setContent(page(j.body), {waitUntil: 'networkidle'});
+    if (j.fonts) {
+      await p.evaluate(() => document.fonts.ready);
+      const ok = await p.evaluate(() => document.fonts.size > 0 && document.fonts.check("900 20px 'Inter'") && document.fonts.check("900 20px 'Noto Sans KR'", '직관'));
+      if (!ok) throw new Error('글꼴(Inter / Noto Sans KR)을 불러오지 못했습니다(인터넷 연결 확인).');
+    }
+    await p.screenshot({path: path.join(OUT, j.file), omitBackground: true});
     await p.close();
     console.log('만듦:', j.file);
   }

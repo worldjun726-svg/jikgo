@@ -5,7 +5,7 @@ import {ArrowRight,Heart,Flame,Shield} from 'lucide-react';
 
 export function GuideHero({season=2025,step,title,description,children,teams=[]}:{season?:number;step:1|2|3;title:string;description:string;children:ReactNode;teams?:Team[]}){
  const Icon=[Heart,Flame,Shield][step-1];
- const edition=['FIND YOUR CLUB','GAME DAY SPECIAL','THE SURVIVAL RACE'][step-1];
+ const edition=['FIND YOUR CLUB','BIG MATCH SPECIAL','THE SURVIVAL RACE'][step-1];
  return <section className={'guide-hero magazine-cover cover-'+step}>
   <div className="cover-edition"><span>JIKGO!</span><span>{season} · VOL. 0{step}</span></div>
   <div className="guide-hero-copy"><div className="guide-kicker"><Icon size={16}/>{['나의 팀 찾기','빅매치','승강 센터'][step-1]}</div>
