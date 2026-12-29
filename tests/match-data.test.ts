@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateMatches, teamProfile, metricTable, outlook, backtest, minuteLabel, matchInsights} from '../src/matchData.ts';
+import {validateMatches, teamProfile, metricTable, outlook, backtest, minuteLabel, matchInsights, isPostseason, leagueTeams} from '../src/matchData.ts';
 const raw = JSON.parse(readFileSync('public/data/matches-2026.json', 'utf8'));
 const current = JSON.parse(readFileSync('public/data/current-season.json', 'utf8'));
 const data = validateMatches(raw);
@@ -45,4 +45,27 @@ test('insights are generated only from recorded stats', () => {
   const m = data.matches.find(x => x.stats)!;
   assert.ok(Array.isArray(matchInsights(m, ['H', 'A'], null)));
   assert.deepEqual(matchInsights({...m, stats: null}, ['H', 'A'], null), []);
+});
+
+test('promotion playoff games are kept with unique ids but left out of league tables', () => {
+  const ids = data.matches.map(m => m.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const po = data.matches.filter(m => m.phase === '승강 PO');
+  assert.deepEqual(po.map(m => [m.id, m.league, m.round]), [['1-po-1', 1, 39], ['1-po-2', 1, 40]]);
+  assert.ok(po.every(isPostseason));
+  assert.ok(!data.matches.some(m => m.phase?.startsWith('파이널') && isPostseason(m)));
+  assert.ok(!leagueTeams(data, 1).includes('seoule'));
+  for (const [league, teams, games] of [[1, 12, 38], [2, 17, 32]] as const) {
+    const played: Record<string, number> = {};
+    for (const m of data.matches) if (m.league === league && !isPostseason(m)) for (const t of [m.home, m.away]) played[t] = (played[t] ?? 0) + 1;
+    assert.equal(Object.keys(played).length, teams);
+    assert.ok(Object.values(played).every(n => n === games), JSON.stringify(played));
+  }
+});
+
+test('extra-time minutes are labelled after 90 and 105 minutes', () => {
+  assert.equal(minuteLabel(3, 3), "93'");
+  assert.equal(minuteLabel(3, 16), "105+1'");
+  assert.equal(minuteLabel(4, 5), "110'");
+  assert.equal(minuteLabel(2, 47), "90+2'");
 });
