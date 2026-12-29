@@ -37,7 +37,7 @@ function drawCard(picks:Pick[],answers:Answers){
  const best=picks[0].team;
  g.fillStyle='#11263d';g.fillRect(0,0,W,H);
  g.fillStyle=best.color;g.globalAlpha=.9;g.beginPath();g.arc(W-120,170,420,0,Math.PI*2);g.fill();g.globalAlpha=1;
- g.fillStyle='rgba(255,255,255,.75)';g.font=font(700,30);g.fillText('K LEAGUE GUIDE · FIND YOUR CLUB',80,120);
+ g.fillStyle='rgba(255,255,255,.75)';g.font=font(700,30);g.fillText('MATCHDAY · FIND YOUR CLUB',80,120);
  g.fillStyle='#fff';g.font=font(800,64);g.fillText('나의 K리그 팀은',80,300);
  g.font=font(900,best.name.length>8?96:120);g.fillText(best.name,80,440);
  g.font=font(500,36);g.fillStyle='rgba(255,255,255,.85)';g.fillText(`K리그${best.league} · ${best.region} · 매칭 ${picks[0].score.toFixed(1)}점`,80,515);

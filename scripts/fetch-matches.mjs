@@ -18,7 +18,7 @@ const OUT = join(ROOT, 'public/data');
 const DETAIL_DIR = join(OUT, 'match');
 const SUMMARY = join(OUT, `matches-${SEASON}.json`);
 const BASE = 'https://www.kleague.com';
-const UA = 'Mozilla/5.0 (kleague-guide data import)';
+const UA = 'Mozilla/5.0 (matchday data import)';
 const REFRESH = process.argv.includes('--refresh');
 const CONCURRENCY = 3;
 
