@@ -7,7 +7,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 
 const SEASON = 2026;
-const UA = 'Mozilla/5.0 (kleague-guide data import)';
+const UA = 'Mozilla/5.0 (matchday data import)';
 
 // 공식 구단 코드 → 앱 팀 ID (src/logos.ts), 앱 팀 ID → teams.txt 영문 이름 (import-current.mjs의 alias 표)
 const codeToId = Object.fromEntries([...readFileSync('src/logos.ts', 'utf8').matchAll(/(\w+):'(K\d+)'/g)].map(([, id, code]) => [code, id]));

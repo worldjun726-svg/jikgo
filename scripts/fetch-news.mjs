@@ -12,7 +12,7 @@ const safeUrl = u => { try { return encodeURI(decodeURI(u)); } catch { return en
 const decode = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
 async function page(category, n) {
-  const r = await fetch(`${BASE}/news_list.do?category=${category}&page=${n}`, {headers: {'Accept-Language': 'ko-KR,ko;q=0.9', 'User-Agent': 'kleague-guide (GitHub Pages fan site)'}, signal: AbortSignal.timeout(15000)});
+  const r = await fetch(`${BASE}/news_list.do?category=${category}&page=${n}`, {headers: {'Accept-Language': 'ko-KR,ko;q=0.9', 'User-Agent': 'matchday (GitHub Pages fan site)'}, signal: AbortSignal.timeout(15000)});
   if (!r.ok) throw Error(`${category} ${n}: HTTP ${r.status}`);
   const html = await r.text(), items = [];
   for (const m of html.matchAll(/<a href="\/news_view\.do\?seq=(\d+)[^"]*">([\s\S]*?)<\/a>/g)) {

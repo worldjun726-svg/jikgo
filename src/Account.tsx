@@ -61,7 +61,7 @@ function Modal({title, onClose, children, closable = true}: {title: string; onCl
   useEffect(() => { const d = ref.current; d?.showModal(); return () => d?.close(); }, []);
   return <dialog ref={ref} className="account-dialog" onCancel={e => { if (!closable) e.preventDefault(); }} onClose={() => onClose?.()} aria-labelledby="auth-title">
     {closable && <button className="dialog-close" onClick={() => ref.current?.close()} aria-label="닫기"><X size={18}/></button>}
-    <p className="eyebrow">K LEAGUE GUIDE · ACCOUNT</p>
+    <p className="eyebrow">MATCHDAY · ACCOUNT</p>
     <h2 id="auth-title">{title}</h2>
     {children}
   </dialog>;
