@@ -17,6 +17,9 @@ export interface SeasonMatch {
   stats: MatchStats | null;
   goals: [0 | 1, number, number, 0 | 1][] | null; // [득점 쪽, 하프, 하프 기준 분, 자책골]
 }
+// 포스트시즌(K리그2 플레이오프 'Play Off', 승강 PO): 일정·경기 화면에는 보이지만,
+// 리그 순위·팀 시즌 기록·전망 계산에는 넣지 않는다. K리그1 파이널 A/B 라운드는 정규 리그에 포함된다.
+export const isPostseason = (m: Pick<SeasonMatch, 'phase'>) => !!m.phase && !m.phase.startsWith('파이널');
 export interface Club {code: string; homepage: string | null; instagram: string | null; youtube: string | null; facebook: string | null; x: string | null}
 // [이름, 포지션, 출전, 출전 분, 평균 평점, 득점, 도움, 슈팅, 키패스, 등번호]
 export type PlayerTotal = [string, string, number, number, number | null, number, number, number, number, string | null];
@@ -62,8 +65,10 @@ export function useMatchDetail(id?: string) {
 }
 
 // ── 표시 도우미 ──────────────────────────────────────────
-export const minuteLabel = (half: number, min: number) => half === 1 ? (min > 45 ? `45+${min - 45}'` : `${min}'`) : (min > 45 ? `90+${min - 45}'` : `${min + 45}'`);
-export const absoluteMinute = (half: number, min: number) => half === 1 ? Math.min(min, 45) : 45 + Math.min(min, 45);
+// half 1·2 = 전·후반(각 45분), half 3·4 = 연장 전·후반(각 15분). min은 각 하프 시작부터의 분.
+const HALF: Record<number, [number, number]> = {1: [0, 45], 2: [45, 45], 3: [90, 15], 4: [105, 15]};
+export const minuteLabel = (half: number, min: number) => { const [start, len] = HALF[half] ?? HALF[2]; return min > len ? `${start + len}+${min - len}'` : `${start + min}'`; };
+export const absoluteMinute = (half: number, min: number) => { const [start, len] = HALF[half] ?? HALF[2]; return start + Math.min(min, len); };
 export const kickoff = (m: SeasonMatch) => new Date(`${m.date}T${m.time}:00+09:00`);
 const WEEK: Record<string, string> = {Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일'};
 export const dayLabel = (m: SeasonMatch) => `${Number(m.date.slice(5, 7))}월 ${Number(m.date.slice(8))}일 (${WEEK[m.weekday] ?? m.weekday})`;
@@ -103,7 +108,7 @@ export interface TeamProfile {
   log: SeasonMatch[];
 }
 export function teamProfile(data: SeasonMatches, team: string, before?: string): TeamProfile {
-  const log = data.matches.filter(m => m.status === 'FT' && (m.home === team || m.away === team) && (!before || m.date + m.time < before));
+  const log = data.matches.filter(m => m.status === 'FT' && !isPostseason(m) && (m.home === team || m.away === team) && (!before || m.date + m.time < before));
   const all = emptySplit(), home = emptySplit(), away = emptySplit();
   const firstHalf: [number, number] = [0, 0], secondHalf: [number, number] = [0, 0];
   const goalsByPeriod = {for: [0, 0, 0, 0, 0, 0], against: [0, 0, 0, 0, 0, 0]};
@@ -142,7 +147,7 @@ export function teamProfile(data: SeasonMatches, team: string, before?: string):
 }
 
 export function leagueTeams(data: SeasonMatches, league: League) {
-  return [...new Set(data.matches.filter(m => m.league === league).flatMap(m => [m.home, m.away]))];
+  return [...new Set(data.matches.filter(m => m.league === league && !isPostseason(m)).flatMap(m => [m.home, m.away]))];
 }
 // 같은 리그 안에서의 순위(1 = 가장 좋음)와 리그 평균
 export function metricTable(data: SeasonMatches, league: League) {
@@ -180,7 +185,7 @@ function factorial(n: number) { let f = 1; for (let i = 2; i <= n; i++) f *= i; 
 const pois = (k: number, l: number) => Math.exp(-l) * l ** k / factorial(k);
 export interface Outlook {xg: Pair; probs: [number, number, number]; likely: Pair; sample: Pair}
 export function outlook(data: SeasonMatches, league: League, home: string, away: string, before?: string): Outlook | null {
-  const pool = data.matches.filter(m => m.league === league && m.status === 'FT' && (!before || m.date + m.time < before));
+  const pool = data.matches.filter(m => m.league === league && m.status === 'FT' && !isPostseason(m) && (!before || m.date + m.time < before));
   if (pool.length < 20) return null;
   const hAvg = pool.reduce((s, m) => s + m.score![0], 0) / pool.length, aAvg = pool.reduce((s, m) => s + m.score![1], 0) / pool.length;
   const rate = (team: string, atHome: boolean) => {
@@ -203,7 +208,7 @@ export function outlook(data: SeasonMatches, league: League, home: string, away:
 // 이번 시즌 이미 끝난 경기에 같은 모형을 "그 경기 이전 자료만으로" 적용해 본 결과
 export function backtest(data: SeasonMatches, league: League) {
   let n = 0, hit = 0, brier = 0, baseHit = 0;
-  const done = data.matches.filter(m => m.league === league && m.status === 'FT');
+  const done = data.matches.filter(m => m.league === league && m.status === 'FT' && !isPostseason(m));
   const homeWinShare = done.filter(m => m.score![0] > m.score![1]).length / (done.length || 1);
   for (const m of done) {
     const o = outlook(data, league, m.home, m.away, m.date + m.time);

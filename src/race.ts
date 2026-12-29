@@ -1,5 +1,5 @@
 import type {League} from './types';
-import {outlook,type SeasonMatches,type SeasonMatch} from './matchData';
+import {outlook,isPostseason,type SeasonMatches,type SeasonMatch} from './matchData';
 
 // 승강 레이스 계산: 2026 실제 경기 결과로 순위표를 만들고, 매직넘버(확정 조건)와 남은 경기 시뮬레이션 확률을 낸다.
 // 규정: K리그 공식 2026 대회요강 (https://www.kleague.com/about/competition.do)
@@ -17,7 +17,7 @@ const better = (a: Row, b: Row) => b.pts - a.pts || b.gf - a.gf || (b.gf - b.ga)
 export function groupsOf(data: SeasonMatches, league: League): Record<string, 'A' | 'B'> {
   const out: Record<string, 'A' | 'B'> = {};
   if (league !== 1) return out;
-  for (const m of data.matches) if (m.league === 1 && m.phase) { const g = m.phase.endsWith('A') ? 'A' : 'B'; out[m.home] = g; out[m.away] = g; }
+  for (const m of data.matches) if (m.league === 1 && m.phase?.startsWith('파이널')) { const g = m.phase.endsWith('A') ? 'A' : 'B'; out[m.home] = g; out[m.away] = g; }
   return out;
 }
 
@@ -32,7 +32,7 @@ export function table(data: SeasonMatches, league: League, scores: Record<string
   const groups = groupsOf(data, league), rows: Record<string, Row> = {};
   const row = (t: string) => rows[t] ??= emptyRow(t, groups[t] ?? null);
   for (const m of data.matches) {
-    if (m.league !== league) continue;
+    if (m.league !== league || isPostseason(m)) continue;
     const h = row(m.home), a = row(m.away);
     const s = m.status === 'FT' && m.score ? m.score : scores[m.id];
     if (s) { add(h, s[0], s[1]); add(a, s[1], s[0]); } else { h.remaining++; a.remaining++; }
@@ -43,7 +43,7 @@ export function table(data: SeasonMatches, league: League, scores: Record<string
 export function sortRows(rows: Row[]) {
   return [...rows].sort((a, b) => (a.group && b.group && a.group !== b.group ? (a.group < b.group ? -1 : 1) : 0) || better(a, b) || a.team.localeCompare(b.team));
 }
-export const remainingMatches = (data: SeasonMatches, league: League) => data.matches.filter(m => m.league === league && !(m.status === 'FT' && m.score));
+export const remainingMatches = (data: SeasonMatches, league: League) => data.matches.filter(m => m.league === league && !isPostseason(m) && !(m.status === 'FT' && m.score));
 
 // ── 매직넘버 ──
 // "다른 팀 결과와 상관없이" 목표를 확정하는 데 필요한 추가 승점. 동률은 넘어서지 못한 것으로 보는 보수적 계산.

@@ -54,6 +54,12 @@ async function pool(items, fn) {
 
 const VENDOR = {T: '티켓링크', I: '인터파크 티켓'};
 const date = s => s.replaceAll('.', '-');
+// 승강 플레이오프(meetSeq 3)는 K리그1(leagueId 1)로 오지만 gameId가 1부터 다시 시작한다.
+// 정규 리그 경기와 ID가 겹치지 않도록 대회 번호를 넣고, 라운드는 K리그1 마지막 라운드(38R) 뒤로 이어 붙인다.
+const PROMOTION_PO = 3, K1_LAST_ROUND = 38;
+// K리그2 플레이오프(codeName 'Play Off')와 승강 PO는 포스트시즌: 공식 시즌 기록처럼 선수 시즌 합계에 넣지 않는다.
+const isPostseason = m => m.meetSeq === PROMOTION_PO || m.codeName === 'Play Off';
+const matchId = m => m.meetSeq === PROMOTION_PO ? `${m.leagueId}-po-${m.gameId}` : m.leagueId + '-' + m.gameId;
 const pair = (h, a) => [h ?? 0, a ?? 0];
 
 // 1) 일정·결과
@@ -71,7 +77,7 @@ for (const league of [1, 2]) {
   }
 }
 const seen = new Set();
-const games = schedule.filter(m => { const k = m.leagueId + '-' + m.gameId; if (seen.has(k)) return false; seen.add(k); return true; });
+const games = schedule.filter(m => { const k = matchId(m); if (seen.has(k)) return false; seen.add(k); return true; });
 const unknown = [...new Set(games.flatMap(m => [m.homeTeam, m.awayTeam]).filter(c => !codeToId[c]))];
 if (unknown.length) throw Error('앱에 없는 구단 코드: ' + unknown.join(', '));
 
@@ -80,12 +86,12 @@ mkdirSync(DETAIL_DIR, {recursive: true});
 const previous = existsSync(SUMMARY) ? JSON.parse(readFileSync(SUMMARY, 'utf8')) : null;
 const prevStats = Object.fromEntries((previous?.matches ?? []).filter(m => m.stats).map(m => [m.id, m.stats]));
 const finished = games.filter(m => m.endYn === 'Y');
-const todo = finished.filter(m => { const id = m.leagueId + '-' + m.gameId; return REFRESH || !prevStats[id] || !existsSync(join(DETAIL_DIR, id + '.json')); });
+const todo = finished.filter(m => { const id = matchId(m); return REFRESH || !prevStats[id] || !existsSync(join(DETAIL_DIR, id + '.json')); });
 console.log(`경기 ${games.length}개 · 종료 ${finished.length}개 · 상세 기록 새로 받기 ${todo.length}개`);
 
 const statsById = {...prevStats}, failed = [];
 await pool(todo, async m => {
-  const id = m.leagueId + '-' + m.gameId;
+  const id = matchId(m);
   const key = {year: String(SEASON), meetSeq: String(m.meetSeq), gameId: String(m.gameId)};
   try {
     const [rec, pos, all, info] = await Promise.all([
@@ -111,9 +117,11 @@ await pool(todo, async m => {
     // min은 각 하프 시작부터의 분(전반 50분 = 45+5분, 후반 10분 = 55분). 화면에서 변환한다.
     const own = new Set([...(info.homeScorer ?? []), ...(info.awayScorer ?? [])].filter(s => s.isOwnGoal).map(s => s.name + '@' + s.time));
     const TYPE = {득점: 'goal', 자책골: 'ownGoal', 경고: 'yellow', 퇴장: 'red', 경고누적퇴장: 'red', 교체: 'sub'};
-    const events = [...(info.firstHalf ?? []), ...(info.secondHalf ?? [])]
+    // 연장전(승강 PO 등)은 EfirstHalf(half 3)·EsecondHalf(half 4)로 따로 온다. 득점자 time은 경기 시작부터의 분(연장 전반 = 90+분, 후반 = 105+분).
+    const HALF_START = {1: 0, 2: 45, 3: 90, 4: 105};
+    const events = [...(info.firstHalf ?? []), ...(info.secondHalf ?? []), ...(info.EfirstHalf ?? []), ...(info.EsecondHalf ?? [])]
       .filter(e => TYPE[e.eventName])
-      .map(e => ({half: Number(e.halfType), min: e.timeMin, type: TYPE[e.eventName] === 'goal' && own.has(e.playerName + '@' + (e.timeMin + (Number(e.halfType) === 2 ? 45 : 0))) ? 'ownGoal' : TYPE[e.eventName], side: e.homeOrAway === 'HOME' ? 'home' : 'away', player: e.playerName || '', player2: e.playerName2 || ''}))
+      .map(e => ({half: Number(e.halfType), min: e.timeMin, type: TYPE[e.eventName] === 'goal' && own.has(e.playerName + '@' + (e.timeMin + (HALF_START[Number(e.halfType)] ?? 0))) ? 'ownGoal' : TYPE[e.eventName], side: e.homeOrAway === 'HOME' ? 'home' : 'away', player: e.playerName || '', player2: e.playerName2 || ''}))
       .sort((x, y) => x.half - y.half || x.min - y.min);
     // 선수: [이름, 포지션, 출전 분, 평점, 득점, 도움, 슈팅, 키패스, 등번호]
     const players = list => (list ?? []).filter(p => p.minutePlay > 0).map(p => [p.playerName, p.playerPos, p.minutePlay, p.playerPoint ?? null, p.goal ?? 0, p.assist ?? 0, p.shot ?? 0, p.exAttKeyPass ?? 0, p.backNo ?? null]);
@@ -131,14 +139,14 @@ await pool(todo, async m => {
 const playerTotals = {};
 const readDetail = id => { const f = join(DETAIL_DIR, id + '.json'); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; };
 const matches = games.map(m => {
-  const id = m.leagueId + '-' + m.gameId, ft = m.endYn === 'Y';
+  const id = matchId(m), ft = m.endYn === 'Y';
   const detail = ft ? readDetail(id) : null;
   let goals = null;
   if (detail) {
     // [득점한 쪽 0=홈 1=원정, 하프, 하프 시작부터의 분, 자책골 1/0]
     goals = detail.events.filter(e => e.type === 'goal' || e.type === 'ownGoal')
       .map(e => [(e.side === 'home') === (e.type === 'goal') ? 0 : 1, e.half, e.min, e.type === 'ownGoal' ? 1 : 0]);
-    for (const [side, teamCode] of [['home', m.homeTeam], ['away', m.awayTeam]]) {
+    if (!isPostseason(m)) for (const [side, teamCode] of [['home', m.homeTeam], ['away', m.awayTeam]]) {
       const team = codeToId[teamCode], rows = (playerTotals[team] ??= {});
       for (const [name, pos, min, rating, g, a, shots, kp, no] of detail.players[side]) {
         const r = (rows[name] ??= {name, pos, apps: 0, minutes: 0, ratingSum: 0, rated: 0, goals: 0, assists: 0, shots: 0, keyPasses: 0, no});
@@ -148,13 +156,13 @@ const matches = games.map(m => {
     }
   }
   return {
-    id, league: m.leagueId, round: m.roundId, gameId: m.gameId, meetSeq: m.meetSeq,
+    id, league: m.leagueId, round: m.meetSeq === PROMOTION_PO ? K1_LAST_ROUND + m.roundId : m.roundId, gameId: m.gameId, meetSeq: m.meetSeq,
     date: date(m.gameDate), time: m.gameTime, weekday: m.weekdayShort,
     home: codeToId[m.homeTeam], away: codeToId[m.awayTeam], venue: m.fieldNameFull || m.fieldName,
     status: ft ? 'FT' : 'NS', score: ft ? [m.homeGoal, m.awayGoal] : null,
     audience: ft ? m.audienceQty ?? null : null,
     broadcast: (m.broadcastName || '').split('//').map(s => s.trim()).filter(Boolean),
-    phase: m.codeName && m.codeName !== '일반' && m.codeName !== '스플릿일반' ? m.codeName : null,
+    phase: m.meetSeq === PROMOTION_PO ? '승강 PO' : m.codeName && m.codeName !== '일반' && m.codeName !== '스플릿일반' ? m.codeName : null,
     ticket: ft ? null : {vendor: VENDOR[m.company] ?? null, url: m.externalUrl || null},
     stats: ft ? statsById[id] ?? null : null,
     goals,
