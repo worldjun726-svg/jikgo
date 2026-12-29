@@ -39,6 +39,15 @@ export function fieldSvg(sport:Sport):string {
       <path d="M274 88 A44 44 0 0 0 274 174" fill="none" stroke="#fff" stroke-width="1.4"/>
       <text x="200" y="135" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" opacity="0.8">COURT</text>`;
   }
+  if (sport === 'e스포츠') {
+    return `
+      <circle cx="200" cy="133" r="66" fill="#222834" stroke="#fff" stroke-width="2"/>
+      <circle cx="200" cy="133" r="52" fill="#333C4D"/>
+      <rect x="160" y="116" width="14" height="38" rx="3" fill="#4A89B8" stroke="#fff" stroke-width="1.4"/>
+      <rect x="226" y="116" width="14" height="38" rx="3" fill="#C8102E" stroke="#fff" stroke-width="1.4"/>
+      <rect x="182" y="96" width="36" height="11" rx="2" fill="#DCE9F7" stroke="#fff" stroke-width="1.2"/>
+      <text x="200" y="138" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" opacity="0.9">STAGE</text>`;
+  }
   return `
     <rect x="126" y="78" width="148" height="106" rx="4" fill="#D47A53" stroke="#fff" stroke-width="2"/>
     <rect x="136" y="88" width="128" height="86" fill="#4A89B8" stroke="#fff" stroke-width="1.8"/>
@@ -83,6 +92,18 @@ export function povSvg(sport:Sport,zone:Zone):string {
       <ellipse cx="190" cy="142" rx="34" ry="9" fill="none" stroke="#fff" stroke-width="2"/>
       <rect x="172" y="70" width="36" height="22" fill="#fff" opacity="0.85" rx="2"/>
       <circle cx="190" cy="84" r="5" fill="none" stroke="#E84A27" stroke-width="2.5"/>`;
+  } else if (sport === 'e스포츠') {
+    const shift = zone.pov === 'left' ? 34 : zone.pov === 'right' ? -34 : 0;
+    const seats = (x: number, color: string) => [0, 1, 2, 3, 4].map(i => `<circle cx="${x+i*19}" cy="125" r="5" fill="#EBC9A8"/><rect x="${x-7+i*19}" y="130" width="14" height="9" rx="2" fill="${color}"/>`).join('');
+    scene = `
+      <rect x="0" y="150" width="380" height="40" fill="#181D27"/>
+      <ellipse cx="${190+shift}" cy="156" rx="172" ry="24" fill="#3E4960" stroke="#fff" stroke-opacity="0.5" stroke-width="1.5"/>
+      <rect x="${118+shift}" y="26" width="144" height="74" rx="4" fill="#0F1420" stroke="#DCE9F7" stroke-width="3"/>
+      <polygon points="${126+shift},92 ${126+shift},34 ${254+shift},34 ${254+shift},92" fill="#3E7D5A"/>
+      <path d="M${130+shift} 88 L${250+shift} 38 M${126+shift} 40 L${190+shift} 63 L${254+shift} 88" stroke="#8FC7E8" stroke-width="4" fill="none" opacity="0.8"/>
+      <rect x="${46+shift}" y="138" width="102" height="14" rx="3" fill="#4A89B8"/>
+      <rect x="${232+shift}" y="138" width="102" height="14" rx="3" fill="#C8102E"/>
+      ${seats(59+shift, '#2B5F86')}${seats(245+shift, '#8E0F24')}`;
   } else {
     scene = `
       <rect x="0" y="62" width="380" height="36" fill="#181D27"/>

@@ -1,6 +1,6 @@
 ﻿import {useEffect,useState} from 'react';
 import BrandMark,{Wordmark} from './BrandMark';
-import {Info,Sparkles,LoaderCircle,RefreshCw,Ticket,Users,Newspaper,ListOrdered,TrendingUp,UserRound} from 'lucide-react';
+import {Info,Sparkles,LoaderCircle,RefreshCw,Ticket,Users,Newspaper,ListOrdered,CalendarDays,Radio,TrendingUp,UserRound} from 'lucide-react';
 import NewsPage from './NewsPage';
 import type {Dataset} from './types';
 import {loadSampleDataset} from './sampleApi';
@@ -30,6 +30,8 @@ function MyHub(){
   <a href="#/finder"><Sparkles size={15}/>나의 팀 찾기</a>
   <a href="#/lounge"><Ticket size={15}/>직관 라운지</a>
   <a href="#/meet"><Users size={15}/>직관 동행·양도</a>
+  <a href="#/schedule"><CalendarDays size={15}/>K리그 일정·결과</a>
+  <a href="#/live"><Radio size={15}/>라이브 스코어</a>
   <a href="#/matches"><ListOrdered size={15}/>순위</a>
   <a href="#/center"><TrendingUp size={15}/>승강 레이스</a>
   <a href="#/players"><UserRound size={15}/>선수 기록</a>

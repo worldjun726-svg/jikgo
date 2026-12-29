@@ -5,17 +5,17 @@ import type {CurrentSeason} from '../currentData';
 import type {Team} from '../types';
 import {useMatches} from '../matchData';
 import {useLounge,stadiums,type LoungePost} from '../lounge';
-import {FILTERS,GROUNDS,MATCHES,POSTS,SPORTS,type Filter,type Match,type Post,type Sport} from './data';
+import {FILTERS,GROUNDS,HOME_FILTERS,MATCHES,MEET,POSTS,SPORTS,type Filter,type Match,type Post,type Sport} from './data';
 import {fieldSvg,povSvg} from './draw';
 import {MatchSheet,PlaceSheet,PostSheet,ReviewSheet,since,Tag,WriteSheet} from './sheets';
 import {toPost,useSaved} from './store';
 import {c,useMember,useSheet} from './ui';
 
-const inFilter=(f:Filter,p:{sport:string;tag:string})=>f==='전체'||(f==='같이봄'?p.tag==='같이봄':p.sport===f);
+const inFilter=(f:Filter,p:{sport:string;tag:string})=>f==='전체'||(f===MEET?p.tag===MEET:p.sport===f);
 
 // 진짜 회원 글(K리그 팀·경기·동행 글) + 이 기기에 쓴 글 + 예시 글
 interface Row extends Post {href?:string}
-const fromReal=(p:LoungePost):Row=>({id:p.key,sport:'축구',stadium:p.venue||'K리그',tag:p.tag,hot:p.tag==='같이봄',title:p.title,body:'',author:p.author,minutesAgo:Math.max(0,Math.floor((Date.now()-new Date(p.at).getTime())/60000)),likes:0,comments:[],href:p.href});
+const fromReal=(p:LoungePost):Row=>({id:p.key,sport:'축구',stadium:p.venue||'K리그',tag:p.tag,hot:p.tag===MEET,title:p.title,body:'',author:p.author,minutesAgo:Math.max(0,Math.floor((Date.now()-new Date(p.at).getTime())/60000)),likes:0,comments:[],href:p.href});
 function useRows(current:CurrentSeason){
  const {data:season}=useMatches(),saved=useSaved();
  const venues=useMemo(()=>Object.fromEntries(stadiums(current.teams,season?.matches??[]).map(s=>[s.team.id,s.venue])),[current.teams,season]);
@@ -23,8 +23,8 @@ function useRows(current:CurrentSeason){
  return {season,saved,rows:useMemo<Row[]>(()=>[...[...saved.posts.map(p=>toPost(p)),...(real??[]).map(fromReal)].sort((a,b)=>a.minutesAgo-b.minutesAgo),...POSTS],[real,saved.posts])};
 }
 
-function Tabs({value,onPick}:{value:Filter;onPick:(f:Filter)=>void}){
- return <div className={c('utabs')} role="group" aria-label="종목">{FILTERS.map(f=><button key={f} type="button" aria-pressed={value===f} className={c('utab'+(value===f?' on':''))} onClick={()=>onPick(f)}>{f}</button>)}</div>;
+function Tabs({items,value,onPick}:{items:Filter[];value:Filter;onPick:(f:Filter)=>void}){
+ return <div className={c('utabs')} role="group" aria-label="종목">{items.map(f=><button key={f} type="button" aria-pressed={value===f} className={c('utab'+(value===f?' on':''))} onClick={()=>onPick(f)}>{f}</button>)}</div>;
 }
 function Feed({rows,likes}:{rows:Row[];likes?:boolean}){
  const {open}=useSheet(),saved=useSaved();
@@ -35,12 +35,12 @@ function Feed({rows,likes}:{rows:Row[];likes?:boolean}){
  </button>):<div className={c('empty')}>조건에 맞는 글이 없어요.</div>}</div>;
 }
 
-// 라운지 인기 토픽: 조회수가 많은 순서로 9개를 뽑아 3개씩 4.5초마다 넘긴다(개인 맞춤 추천 아님).
+// 라운지 인기 토픽: 조회수가 많은 순서로 9개를 뽑아 3개씩 5초마다 넘긴다(개인 맞춤 추천 아님).
 const HOT=[...POSTS].sort((a,b)=>(b.views??0)-(a.views??0)).slice(0,9);
 const deltaKind=(d='-')=>d==='NEW'?'new':d.startsWith('▲')?'up':d.startsWith('▼')?'down':'same';
 function Topics(){
  const [page,setPage]=useState(0),[hold,setHold]=useState(false),{open}=useSheet();
- useEffect(()=>{if(hold)return;const t=setInterval(()=>{if(!document.hidden)setPage(n=>(n+1)%3)},4500);return()=>clearInterval(t)},[hold]);
+ useEffect(()=>{if(hold)return;const t=setInterval(()=>{if(!document.hidden)setPage(n=>(n+1)%3)},5000);return()=>clearInterval(t)},[hold]);
  return <section className={c('topics-card')} aria-labelledby="jg-topics" onMouseEnter={()=>setHold(true)} onMouseLeave={()=>setHold(false)} onFocus={()=>setHold(true)} onBlur={()=>setHold(false)}>
   <div className={c('topics-top')}><h3 id="jg-topics">라운지 인기 토픽</h3></div>
   <div className={c('topics-body')}>{HOT.slice(page*3,page*3+3).map((p,i)=><button key={p.id} type="button" className={c('topic-item')} onClick={()=>open(<PostSheet key={p.id} post={p}/>)}>
@@ -67,11 +67,11 @@ export function HomeScreen({current}:{current:CurrentSeason}){
  const team=(id:string)=>current.teams.find(t=>t.id===id);
  // 오늘 진짜 K리그 경기가 있으면 예시 경기보다 먼저 보여 준다.
  const real=filter==='전체'||filter==='축구'?(season?.matches??[]).filter(m=>m.date===today):[];
- const games=MATCHES.filter(m=>filter==='전체'||filter==='같이봄'||m.sport===filter);
+ const games=MATCHES.filter(m=>filter==='전체'||m.sport===filter);
  const side=(id:string)=>{const t=team(id);return t?<><Tile team={t as Team} small/><span>{t.short}</span></>:<span>{id}</span>};
  return <>
   <section className={c('hero-v2')}><div><h1>직관<em>ㄱ?</em></h1><p className={c('hero-sub')}>집관 말고, 직관</p></div></section>
-  <Tabs value={filter} onPick={setFilter}/>
+  <Tabs items={HOME_FILTERS} value={filter} onPick={setFilter}/>
   <Topics/>
   <div className={c('grid home-split')}>
    <section><div className={c('lounge-head')}><h2>직고 라운지</h2><div className={c('sort-row')}><a className={c('sort-btn')} style={{color:'var(--sub)'}} href="#/posts">전체 글 보기 ›</a></div></div>
@@ -89,14 +89,15 @@ export function HomeScreen({current}:{current:CurrentSeason}){
 }
 
 export function BoardScreen({current}:{current:CurrentSeason}){
- const {rows,saved}=useRows(current);
+ const {rows,saved}=useRows(current),{open}=useSheet(),{guard}=useMember();
  const [filter,setFilter]=useState<Filter>('전체'),[sort,setSort]=useState<'hot'|'new'>('new'),[q,setQ]=useState('');
  const word=q.trim().toLowerCase(),likes=(p:Row)=>p.likes+(saved.likes[p.id]?1:0);
  const list=rows.filter(p=>inFilter(filter,p)&&(!word||(p.title+p.body+p.stadium+p.sport+p.author).toLowerCase().includes(word)));
  if(sort==='hot')list.sort((a,b)=>likes(b)-likes(a));
  return <>
   <div className={c('jv-head')}><h2>라운지<em>.</em></h2><p>직관 후기, 시야 질문, 오늘 응원 떡밥</p></div>
-  <Tabs value={filter} onPick={setFilter}/>
+  <Tabs items={FILTERS} value={filter} onPick={setFilter}/>
+  {filter===MEET&&<div className={c('meet-card')}><div><b>처음 만나도 괜찮아요</b><p>일정 맞고 마음 맞으면 같이 직관 가요. 만나는 곳은 경기장 앞처럼 사람 많은 곳이 좋아요.</p></div><button type="button" onClick={()=>guard(()=>open(<WriteSheet preset={{tag:MEET}}/>))}>같이 가자고 하기</button></div>}
   <div className={c('toolbar')} style={{margin:'0 0 12px'}}><input className={c('search')} id="jg-search" type="search" aria-label="글 검색" placeholder="경기장·구역·팀·제목 검색" value={q} onChange={e=>setQ(e.target.value)}/></div>
   <div className={c('lounge-head')} style={{marginBottom:8}}><span style={{fontSize:13,color:'var(--muted)',fontWeight:700}}>{list.length}개 글</span>
    <div className={c('sort-row')}>{([['hot','인기글'],['new','최신글']] as const).map(([id,l])=><button key={id} type="button" aria-pressed={sort===id} className={c('sort-btn'+(sort===id?' on':''))} onClick={()=>setSort(id)}>{l}</button>)}</div></div>
@@ -120,7 +121,7 @@ export function SeatScreen(){
     <div className={c('jv-map-wrap')}><svg viewBox="0 0 400 264" role="group" aria-label={g.name+' 구역 배치도'}><g dangerouslySetInnerHTML={{__html:fieldSvg(g.sport)}}/>
      {g.zones.map(z=>{const on=z.id===zone.id;return <g key={z.id} className={c('zone')} role="button" tabIndex={0} aria-pressed={on} aria-label={z.label} onClick={()=>setZone(z.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setZone(z.id)}}}>
       <rect x={z.x} y={z.y} width={z.w} height={z.h} rx="10" fill={z.fill} stroke={z.stroke} strokeWidth={on?3:1.5}/><text x={z.x+z.w/2} y={z.y+z.h/2+4} textAnchor="middle" fontSize="11.5" fontWeight="800" fill={on?'#E84A27':'#111318'}>{z.label}</text></g>})}</svg></div>
-    <div className={c('jv-legend')}>{[['#E84A27','홈 응원석'],['#94A3B8','원정·일반석'],['#0F766E','테이블·중앙석']].map(([bg,l])=><span key={l}><i style={{background:bg}}/>{l}</span>)}</div></div>
+    <div className={c('jv-legend')}>{(g.sport==='e스포츠'?[['#E84A27','무대 앞'],['#94A3B8','옆 블록'],['#0F766E','중앙석']]:[['#E84A27','홈 응원석'],['#94A3B8','원정·일반석'],['#0F766E','테이블·중앙석']]).map(([bg,l])=><span key={l}><i style={{background:bg}}/>{l}</span>)}</div></div>
    <div><div className={c('sec-head')}><h2>선택한 구역</h2><span>시야 · 후기</span></div>
     <div className={c('jv-card')}><div className={c('jv-pov')}><div dangerouslySetInnerHTML={{__html:povSvg(g.sport,zone)}}/><span className={c('jv-pill')}>{zone.label}</span><span className={c('jv-count')}>사진 {zone.photos}장 (예시)</span></div>
      <div className={c('jv-body')}><div className={c('jv-title-row')}><h3>{zone.label}</h3><span className={c('jv-rating')}>★ {zone.rating}</span></div><div className={c('jv-sub')}>{g.name} · 예시 정보</div>
@@ -142,7 +143,6 @@ export function GamesScreen(){
   <div className={c('matches-card')}>{list.map(m=><button key={m.id} type="button" className={c('match-v2')} onClick={()=>open(<MatchSheet match={m}/>)}>
    <div className={c('m2-top')}><span>{m.league}</span><span className={c('t')}>{m.time}</span></div><div className={c('m2-mid')}>{team(m)}<span className={c('m2-vs')}>VS</span>{team(m,true)}</div><div className={c('m2-venue')}>{m.venue}</div></button>)}</div>
   <span className={c('demo-note')} style={{marginTop:12}}>일정·라인업은 화면 예시용 샘플 데이터예요.</span>
-  <div style={{marginTop:26}}><div className={c('sec-head')}><h2>K리그 실제 기록</h2><span>공식 기록</span></div><div className={c('more')}>{[['schedule','일정·결과'],['matches','순위'],['center','승강 레이스'],['players','선수 기록'],['live','라이브 스코어'],['news','뉴스']].map(([h,l])=><a key={h} className={c('chip')} href={'#/'+h}>{l}</a>)}</div></div>
  </>;
 }
 

@@ -1,10 +1,13 @@
 // JIKGO! 화면 예시 자료. 준이 준 Pickle 시안(2026-12-30)의 내용을 그대로 옮겼다.
 // 글·라인업·좌석 평점·후기·주차 혼잡도는 실제 정보가 아니다. 진짜 자료가 생기면 이 파일의 해당 묶음을 바꾼다.
 // 인기 토픽은 조회수(views)가 많은 순서로 뽑는다. 지금 조회수는 예시 숫자다.
-export type Sport='야구'|'축구'|'농구'|'배구';
-export type Filter='전체'|Sport|'같이봄';
-export const SPORTS:Sport[]=['야구','축구','농구','배구'];
-export const FILTERS:Filter[]=['전체',...SPORTS,'같이봄'];
+// 처음 만나는 사람끼리도 일정과 마음이 맞으면 같이 가자고 제안하는 말머리. 이름을 바꾸려면 여기만 고치면 된다.
+export const MEET='같이 ㄱ?';
+export type Sport='야구'|'축구'|'농구'|'배구'|'e스포츠';
+export type Filter='전체'|Sport|typeof MEET;
+export const SPORTS:Sport[]=['야구','축구','농구','배구','e스포츠'];
+export const HOME_FILTERS:Filter[]=['전체',...SPORTS];
+export const FILTERS:Filter[]=[...HOME_FILTERS,MEET];
 export interface Reply {who:string;text:string}
 export interface Post {id:string;sport:Sport;stadium:string;tag:string;hot:boolean;title:string;body:string;author:string;minutesAgo:number;likes:number;views?:number;topic?:string;delta?:string;comments:Reply[]}
 export interface Match {id:string;sport:Sport;league:string;venue:string;time:string;today:boolean;home:string;homeCode:string;homeColor:string;away:string;awayCode:string;awayColor:string;homeLine:string[][];awayLine:string[][]}
@@ -30,6 +33,22 @@ export const POSTS:Post[]=[
   delta: "▲ 2",
   comments: [ { who: "잠실토박이", text: "314 중간열은 전체 다 시원하게 보여요! 그물 크게 안 거슬림" }, { who: "직관러03", text: "오후 2시 경기면 여름엔 햇빛 정면이라 모자 필수예요" }
   ]
+ },
+ {
+  id: "p10",
+  sport: "e스포츠",
+  stadium: "롤파크",
+  tag: "e스포츠",
+  hot: false,
+  title: "롤파크 첫 직관인데 어느 쪽 자리가 화면 잘 보임?",
+  body: "무대가 가운데 있어서 어디 앉아야 할지 모르겠어요. 선수 얼굴이랑 게임 화면 둘 다 보이는 자리 있을까요?",
+  author: "미드갱와줘",
+  minutesAgo: 5,
+  likes: 21,
+  views: 2050,
+  topic: "롤파크 첫 직관, 화면 잘 보이는 자리는?",
+  delta: "NEW",
+  comments: [ { who: "종각주민", text: "경기장이 작아서 어디든 가까워요. 화면 먼저면 무대 바로 앞보다 조금 뒤 추천" } ]
  },
  {
   id: "p2",
@@ -83,19 +102,51 @@ export const POSTS:Post[]=[
   ]
  },
  {
+  id: "p11",
+  sport: "e스포츠",
+  stadium: "롤파크",
+  tag: "e스포츠",
+  hot: false,
+  title: "T1 젠지전 티켓팅 성공한 사람 있음?",
+  body: "열리자마자 들어갔는데 매진이네요. 취소표는 보통 언제쯤 나오나요?",
+  author: "취소표헌터",
+  minutesAgo: 31,
+  likes: 17,
+  views: 1650,
+  topic: "T1 젠지전 티켓팅 성공한 사람?",
+  delta: "▲ 4",
+  comments: [ { who: "바텀듀오", text: "경기 전날 밤에 몇 장씩 풀리는 거 봤어요" } ]
+ },
+ {
   id: "p5",
   sport: "배구",
   stadium: "천안",
-  tag: "같이봄",
+  tag: MEET,
   hot: true,
-  title: "주말 원정 응원 같이 가실 분 구해요 (2명)",
-  body: "끝나고 간단히 저녁 먹고 헤어질 예정이에요. 편하게 댓글 남겨 주세요!",
+  title: "토요일 천안 원정, 처음 뵙는 분도 같이 가실래요? (2명)",
+  body: "혼자 가려다 일정 맞는 분 있으면 같이 응원하고 싶어서 올려요. 경기장 앞에서 만나고, 끝나고 저녁은 원하는 분만요. 댓글 남겨 주세요!",
   author: "유관순러",
   minutesAgo: 38,
   likes: 9,
   views: 1322,
-  topic: "주말 원정 응원 같이 가실 분 (2명)",
+  topic: "토요일 천안 원정, 같이 가실래요?",
   delta: "-",
+  comments: []
+ },
+ {
+  id: "p12",
+  sport: "e스포츠",
+  stadium: "롤파크",
+  tag: MEET,
+  hot: true,
+  title: "퇴근하고 LCK, 처음 봬도 같이 보실래요? (1명)",
+  body: "평일 저녁 경기 혼자 보기 아쉬워서요. 종각역에서 만나 같이 들어가요. 응원팀은 상관없어요.",
+  author: "종로직장인",
+  minutesAgo: 70,
+  likes: 11,
+  views: 1410,
+  topic: "퇴근하고 LCK, 같이 보실래요?",
+  delta: "▲ 1",
   comments: []
  },
  {
@@ -152,15 +203,15 @@ export const POSTS:Post[]=[
   id: "p9",
   sport: "배구",
   stadium: "장충",
-  tag: "같이봄",
+  tag: MEET,
   hot: true,
-  title: "직관 메이트 구해요 (배구·야구)",
-  body: "한 달에 두 번쯤 같이 보러 다닐 분 찾아요. 응원팀은 상관없어요.",
+  title: "평일 저녁 되는 분, 이번 달 장충 같이 가 볼래요?",
+  body: "주변에 배구 보는 사람이 없어서요. 응원팀은 달라도 괜찮고, 한 번 같이 보고 잘 맞으면 또 가요.",
   author: "같이보자",
   minutesAgo: 250,
   likes: 4,
   views: 655,
-  topic: "직관 메이트 구해요 (배구·야구)",
+  topic: "평일 저녁 장충, 같이 가 볼래요?",
   delta: "NEW",
   comments: []
  }
@@ -256,6 +307,24 @@ export const MATCHES:Match[]=[
   ],
   awayLine: [ [ "선발", "곽빈" ], [ "1번", "정수빈" ], [ "3번", "양의지" ], [ "4번", "김재환" ]
   ]
+ },
+ {
+  id: "m6",
+  sport: "e스포츠",
+  league: "e스포츠 · LCK (예시)",
+  venue: "치지직 롤파크",
+  time: "19:00",
+  today: false,
+  home: "T1",
+  homeCode: "T1",
+  homeColor: "#C8102E",
+  away: "젠지",
+  awayCode: "GE",
+  awayColor: "#7A6000",
+  homeLine: [ [ "탑", "제우스" ], [ "정글", "오너" ], [ "미드", "페이커" ], [ "원딜", "페이즈" ], [ "서포터", "케리아" ]
+  ],
+  awayLine: [ [ "탑", "시우" ], [ "정글", "샤벨" ], [ "미드", "쵸비" ], [ "원딜", "룰러" ], [ "서포터", "클라우드" ]
+  ]
  }
 ];
 
@@ -319,5 +388,20 @@ export const GROUNDS:Record<string,Ground>={
   lng: 127.006819,
   addr: "서울특별시 중구 동호로 241",
   url: "https://maps.google.com/?cid=2869754819487300236"
+ },
+ lolpark: {
+  name: "치지직 롤파크",
+  sport: "e스포츠",
+  city: "서울 종로",
+  zones: [ { id: "es", label: "정면 앞쪽", kind: "home", rating: "4.8", photos: 64, x: 138, y: 214, w: 124, h: 34, fill: "#FDEEE9", stroke: "#E84A27", view: "선수 표정과 손놀림까지 가까이", mood: "함성이 가장 큰 구역", tip: "응원 도구는 뒷사람 시야 안 가리게", facility: "입구 쪽 화장실 이용", pov: "center", sampleRev: [ { who: "페이커보러옴", star: "5.0", text: "선수들 입장할 때 진짜 코앞이에요." } ] }, { id: "en", label: "맞은편 중앙", kind: "table", rating: "4.6", photos: 38, x: 138, y: 18, w: 124, h: 34, fill: "#E6F4F1", stroke: "#0F766E", view: "무대와 큰 화면이 한눈에", mood: "경기에 집중하기 좋음", tip: "첫 직관이면 여기 추천", facility: "카페 가까움", pov: "far", sampleRev: [ { who: "한타직관", star: "4.5", text: "한타 볼 때 화면이 시원하게 다 보여요." } ] }, { id: "ew", label: "왼쪽 블록", kind: "away", rating: "4.4", photos: 27, x: 32, y: 102, w: 88, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "왼쪽 팀 선수석이 가까움", mood: "팀 응원 위주", tip: "응원팀이 앉는 쪽을 미리 확인", facility: "통로 가까움", pov: "left", sampleRev: [ { who: "서폿유저", star: "4.5", text: "응원팀 바로 옆이라 콜 하는 모습이 보여요." } ] }, { id: "ee", label: "오른쪽 블록", kind: "away", rating: "4.4", photos: 25, x: 280, y: 102, w: 88, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "오른쪽 팀 선수석이 가까움", mood: "팀 응원 위주", tip: "화면은 고개를 살짝 돌려서 봐요", facility: "통로 가까움", pov: "right", sampleRev: [ { who: "정글차이", star: "4.3", text: "선수석은 가깝고 화면은 비스듬히 보여요." } ] }
+  ],
+  food: [ { name: "롤파크 안 카페", desc: "경기 전 팝콘·음료 사기 좋은 곳", meta: "경기장 안", addr: "서울특별시 종로구 종로 33 그랑서울 3층", hours: "경기 날 운영 시간 확인 필요" }, { name: "종각 젊음의거리", desc: "경기 끝나고 뒷풀이할 식당이 모인 골목", meta: "걸어서 이동", lat: 37.5696, lng: 126.9847, addr: "서울특별시 종로구 관철동 일대", url: "https://www.google.com/maps/search/?api=1&query=%EC%A2%85%EA%B0%81%20%EC%A0%8A%EC%9D%8C%EC%9D%98%EA%B1%B0%EB%A6%AC" }
+  ],
+  parking: [ { name: "그랑서울 주차장", desc: "15분에 2,000원 · 하루 최대 40,000원 (2026년 10월 기준)", meta: "비쌈", ok: false }, { name: "지하철 1호선 종각역", desc: "역에서 가까움 · 5호선 광화문역에서도 걸어올 수 있음", meta: "추천", ok: true }
+  ],
+  lat: 37.570957,
+  lng: 126.981438,
+  addr: "서울특별시 종로구 종로 33 그랑서울 3층",
+  url: "https://www.google.com/maps/search/?api=1&query=LoL%20PARK%20%EC%A2%85%EB%A1%9C"
  }
 };

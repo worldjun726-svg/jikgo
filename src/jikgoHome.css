@@ -530,3 +530,11 @@
 .app-shell>.jg{display:contents}
 @media(max-width:900px){.app-shell .jg-btab{display:grid}.app-shell .jg-desk-nav{display:none}}
 .my-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.my-top>:is(.auth-button,.auth-user){margin-left:auto}
+.jg-meet-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 14px 16px; margin: 0 0 14px; border-radius: 14px; background: var(--surface);
+}
+.jg-meet-card > div { flex: 1 1 220px; }
+.jg-meet-card b { font-size: 14.5px; }
+.jg-meet-card p { font-size: 13px; line-height: 1.5; color: var(--sub); margin-top: 3px; word-break: keep-all; }
+.jg-meet-card button { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700; }

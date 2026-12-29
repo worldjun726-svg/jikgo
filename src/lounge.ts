@@ -4,6 +4,7 @@ import {useEffect,useState} from 'react';
 import type {Team} from './types';
 import {accountEnabled,supabase} from './accountApi';
 import {listPosts,nicknames} from './meetApi';
+import {MEET} from './jikgo/data';
 import type {SeasonMatch} from './matchData';
 
 export interface LoungePost {key:string;tag:string;title:string;href:string;teams:string[];venue:string;author:string;at:string}
@@ -29,7 +30,7 @@ async function load(matches:SeasonMatch[],venues:Record<string,string>):Promise<
  const names=await nicknames(meets.map(p=>p.author_id)).catch(()=>({} as Record<string,string>));
  return [
   ...(comments.data as CommentRow[]).map(c=>commentToPost(c,byId,venues)),
-  ...meets.filter(p=>p.status==='open').map((p):LoungePost=>{const m=byId.get(p.match_id);return {key:'m'+p.id,tag:p.kind==='ticket'?'양도':'같이봄',title:p.title,href:'#/meet/'+p.id,teams:m?[m.home,m.away]:[],venue:m?.venue??'',author:names[p.author_id]??'팬',at:p.created_at}}),
+  ...meets.filter(p=>p.status==='open').map((p):LoungePost=>{const m=byId.get(p.match_id);return {key:'m'+p.id,tag:p.kind==='ticket'?'양도':MEET,title:p.title,href:'#/meet/'+p.id,teams:m?[m.home,m.away]:[],venue:m?.venue??'',author:names[p.author_id]??'팬',at:p.created_at}}),
  ].filter((p):p is LoungePost=>!!p).sort((a,b)=>b.at.localeCompare(a.at));
 }
 
