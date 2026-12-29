@@ -12,7 +12,7 @@
   --cn-bg:#ffffff;--cn-surface:#ffffff;--cn-surface-2:#f5f5f5;
   --cn-border:#e5e5e5;--cn-hair:#f0f0f0;
   --cn-text:#111111;--cn-muted:#5f6368;--cn-dim:#6b7075;
-  --jk-coral:#f04f23;--cn-navy:#111111;--cn-blue:#d23f15;--cn-blue-soft:#fef1ec;--cn-blue-line:#f9c4b3;
+  --jk-coral:#e84a27;--cn-navy:#111111;--cn-blue:#d23f15;--cn-blue-soft:#fef1ec;--cn-blue-line:#f9c4b3;
   --cn-red:#dc2626;--cn-red-soft:#fef2f2;
   /* 기존 CSS가 쓰던 변수 이름을 그대로 JIKGO! 값으로 연결 */
   --fm-bg:var(--cn-bg);--fm-surface:var(--cn-surface);--fm-surface-2:var(--cn-surface-2);--fm-surface-3:#e5e5e5;
@@ -674,7 +674,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .app-shell .magazine-cover:before{display:none}
 .app-shell .cover-edition{color:var(--cn-dim);border-bottom-color:var(--cn-border)}
 .app-shell .magazine-cover .guide-kicker,.app-shell .guide-kicker{background:var(--cn-blue);color:#ffffff;transform:none;border-radius:999px;font-weight:700;padding:5px 10px;letter-spacing:.4px}
-.app-shell .magazine-cover h1,.app-shell .guide-hero h1,.app-shell .magazine-cover.guide-hero h1{color:var(--cn-navy);font-family:'Noto Sans KR','Malgun Gothic',-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-1px;line-height:1.35;white-space:normal;word-break:keep-all}
+.app-shell .magazine-cover h1,.app-shell .guide-hero h1,.app-shell .magazine-cover.guide-hero h1{color:var(--cn-navy);font-family:Pretendard,'Noto Sans KR','Malgun Gothic',-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-1px;line-height:1.35;white-space:normal;word-break:keep-all}
 .app-shell .magazine-cover .guide-hero-copy>p,.app-shell .guide-hero-copy>p,.app-shell .guide-hero-result>p,.app-shell .guide-result-label{color:var(--cn-muted)}
 .app-shell .guide-hero-result{border-left-color:var(--cn-border);border-top-color:var(--cn-border)}
 .app-shell .guide-hero-result>strong{color:var(--cn-navy)}
