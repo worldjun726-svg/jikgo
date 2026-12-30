@@ -1,10 +1,10 @@
-// 눌렀을 때 열리는 창: 글, 글쓰기, 라인업, 가게·주차장 지도, 좌석 후기
+// 눌렀을 때 열리는 창: 글, 글쓰기, 가게·주차장 지도, 좌석 후기
 import {useState,type FormEvent} from 'react';
 import {useAccount} from '../Account';
 import {addItem} from '../lounge';
 import {TalkSheet} from './MyScreen';
 import {useMyTeams} from './myTeams';
-import {MEET,SPORTS,type Ground,type Match,type Place,type Post,type Sport,type Zone} from './data';
+import {MEET,SPORTS,type Ground,type Place,type Post,type Sport,type Zone} from './data';
 import {ReactRow,Thread,type Ref} from './Reactions';
 import {LEAGUES,TEAMS,teamById,type LeagueId,type MyTeam} from './teams';
 import {c,go,PublicNote,LoginRow,Sheet,useMember,useSheet} from './ui';
@@ -77,14 +77,6 @@ export function ReviewSheet({ground,zone,groundId}:{ground:Ground;zone:Zone;grou
   {error&&<p className={c('err')} role="alert">{error}</p>}
   <button className={c('primary-btn')} type="submit" disabled={busy}>{busy?'올리는 중':'후기 등록'}</button><PublicNote/>
  </form></Sheet>;
-}
-
-export function MatchSheet({match:m}:{match:Match}){
- return <Sheet label={m.home+' 대 '+m.away+' 라인업'} title={<h3>{m.league} · {m.time}</h3>}>
-  <div style={{fontSize:19,fontWeight:700,marginBottom:4}}>{m.home} vs {m.away}</div>
-  <div className={c('p-meta')} style={{marginBottom:16}}><span>{m.venue}</span><span>선발 라인업</span></div>
-  <div className={c('lineup-grid')}>{([[m.home,m.sport==='e스포츠'?'블루':'홈',m.homeLine],[m.away,m.sport==='e스포츠'?'레드':'원정',m.awayLine]] as const).map(([n,side,line])=><div key={side} className={c('lineup-col')}><h4>{n} ({side})</h4><ul>{line.map(([pos,who])=><li key={pos+who}><b>{who}</b><span>{pos}</span></li>)}</ul></div>)}</div>
- </Sheet>;
 }
 
 export function PlaceSheet({ground:g,place:p}:{ground:Ground;place:Place}){

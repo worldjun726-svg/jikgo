@@ -1,13 +1,15 @@
 // JIKGO! 새 화면 다섯 개. 준이 준 Pickle 시안(2026-12-30)과 같은 구조·문구·모양이다. 예시 자료는 data.ts.
 import {Fragment,useEffect,useMemo,useState,type ReactNode} from 'react';
 import {useItems,useLounge,useSampleReplies,useStats,type Item} from '../lounge';
-import {FILTERS,GROUNDS,HOME_FILTERS,MATCHES,MEET,POSTS,SPORTS,type Filter,type Match,type Sport} from './data';
+import {FILTERS,GROUNDS,HOME_FILTERS,MEET,POSTS,SPORTS,type Filter,type Sport} from './data';
 import {fieldSvg,povSvg} from './draw';
-import {MatchSheet,PlaceSheet,PostSheet,ReviewSheet,sampleRow,since,Tag,WriteSheet,type Row} from './sheets';
+import {PlaceSheet,PostSheet,ReviewSheet,sampleRow,since,Tag,WriteSheet,type Row} from './sheets';
 import {HiddenButton,ReactRow,ReportButton,Votes,type Ref} from './Reactions';
 import {useSampleVotes} from './store';
 import {TalkSheet} from './MyScreen';
-import {OFFICIAL,teamById} from './teams';
+import {useMatches} from '../matchData';
+import {byDay,gamesFor,nearDays,originsOf,type Game,type When} from './schedule';
+import {LEAGUES,OFFICIAL,teamById} from './teams';
 import {c,useMember,useSheet} from './ui';
 
 const inFilter=(f:Filter,p:{sport:string;tag:string})=>f==='전체'||(f===MEET?p.tag===MEET:p.sport===f);
@@ -51,10 +53,10 @@ function Topics(){
  </section>;
 }
 
-const Badge=({code,color,small}:{code:string;color:string;small?:boolean})=><span className={c(small?'tbadge-sm':'tbadge')} style={{background:color}}>{code}</span>;
-function MatchRow({info,today,home,away,time,sub,onClick}:{info:string;today?:boolean;home:ReactNode;away:ReactNode;time:string;sub:string;onClick:()=>void}){
- return <button type="button" className={c('match-row')} onClick={onClick}><div className={c('mr-left')}><div className={c('mr-league')}>{today&&<b>TODAY</b>}{info}</div><div className={c('mr-teams')}>{home}<span className={c('mr-vs')}>vs</span>{away}</div></div><div className={c('mr-right')}><div className={c('mr-time')}>{time}</div><div className={c('mr-lineup')}>{sub} ›</div></div></button>;
-}
+const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const dayName=(d:string,long?:boolean)=>new Date(d+'T00:00:00+09:00').toLocaleDateString('ko-KR',{...(d.slice(0,4)===today().slice(0,4)||!long?{}:{year:'numeric'}),month:'long',day:'numeric',weekday:long?'long':'short',timeZone:'Asia/Seoul'});
+const Side=({id,small}:{id:string;small?:boolean})=>{const t=teamById(id)!;return <><span className={c(small?'tbadge-sm':'tbadge')} style={{background:t.color}} aria-hidden="true">{t.code}</span><span className={c(small?'':'tname')}>{t.short}</span></>};
+const MatchRow=({g}:{g:Game})=><a className={c('match-row')} href="#/games"><div className={c('mr-left')}><div className={c('mr-league')}>{g.date===today()&&<b>TODAY</b>}{[LEAGUES[g.league].name,g.venue].filter(Boolean).join(' · ')}</div><div className={c('mr-teams')}><Side id={g.a} small/><span className={c('mr-vs')}>vs</span><Side id={g.b} small/></div></div><div className={c('mr-right')}><div className={c('mr-time')}>{g.time||'시간 미정'}</div><div className={c('mr-lineup')}>{dayName(g.date)}</div></div></a>;
 
 const GUIDE:[string,string,string,ReactNode][]=[
  ['VIEW GO!','좌석 시야','stadium',<><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></>],
@@ -66,7 +68,7 @@ const GUIDE:[string,string,string,ReactNode][]=[
 export function HomeScreen(){
  const rows=useRows(),{open}=useSheet();
  const [filter,setFilter]=useState<Filter>('전체');
- const games=MATCHES.filter(m=>filter==='전체'||m.sport===filter);
+ const {data:kleague}=useMatches(),games=gamesFor('next',filter,kleague?.matches).slice(0,3);
  return <>
   <section className={c('hero-v2')}><div><h1>직관<em>ㄱ?</em></h1><p className={c('hero-sub')}>집관 말고, 직관</p></div></section>
   <Tabs items={HOME_FILTERS} value={filter} onPick={setFilter}/>
@@ -76,7 +78,7 @@ export function HomeScreen(){
     <Feed rows={rows.filter(p=>inFilter(filter,p)).slice(0,5)}/></section>
    <aside>
     <div style={{marginBottom:26}}><div className={c('sec-head')}><h2>경기 일정</h2><a href="#/games">전체 일정 ›</a></div>
-     <div className={c('matches-plain')}>{games.slice(0,3).map(m=><MatchRow key={m.id} today={m.today} info={m.league+' · '+m.venue} home={<><Badge small code={m.homeCode} color={m.homeColor}/><span>{m.home}</span></>} away={<><Badge small code={m.awayCode} color={m.awayColor}/><span>{m.away}</span></>} time={m.time} sub="라인업" onClick={()=>open(<MatchSheet match={m}/>)}/>)}</div></div>
+     <div className={c('matches-plain')}>{games.length?games.map(g=><MatchRow key={g.key} g={g}/>):<div className={c('empty')}>아직 발표된 다음 경기가 없어요.</div>}</div></div>
     <div className={c('jg-card')}><h2>직관 가이드</h2><div className={c('jg-grid')}>{GUIDE.map(([t,s,to,icon])=><a key={t} className={c('jg-tile')} href={'#/'+to}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><div><b>{t}</b><span>{s}</span></div></a>)}</div></div>
    </aside>
   </div>
@@ -130,15 +132,20 @@ export function SeatScreen(){
 }
 
 export function GamesScreen(){
- const [filter,setFilter]=useState<Filter>('전체'),{open}=useSheet();
- const list=MATCHES.filter(m=>inFilter(filter,{sport:m.sport,tag:''}));
- const team=(m:Match,away?:boolean)=><div className={c('team-side'+(away?' away':''))}><Badge code={away?m.awayCode:m.homeCode} color={away?m.awayColor:m.homeColor}/><span className={c('tname')}>{away?m.away:m.home}</span></div>;
+ const [filter,setFilter]=useState<Filter>('전체'),[when,setWhen]=useState<When>('next');
+ const {data:kleague}=useMatches(),all=gamesFor(when,filter,kleague?.matches),games=filter==='전체'?nearDays(all,7):all;
+ const origins=originsOf(when,games,kleague?.fetchedAt.slice(0,10));
+ const link={target:'_blank',rel:'noreferrer'};
  return <>
-  <div className={c('sec-head')}><h2>경기 일정 · 라인업</h2><span>카드를 누르면 선발 라인업</span></div>
-  <div className={c('toolbar')}><div className={c('chips')} role="group" aria-label="종목">{(['전체',...SPORTS] as Filter[]).map(f=><button key={f} type="button" aria-pressed={filter===f} className={c('chip'+(filter===f?' on':''))} onClick={()=>setFilter(f)}>{f}</button>)}</div></div>
-  <div className={c('matches-card')}>{list.map(m=><button key={m.id} type="button" className={c('match-v2')} onClick={()=>open(<MatchSheet match={m}/>)}>
-   <div className={c('m2-top')}><span>{m.league}</span><span className={c('t')}>{m.time}</span></div><div className={c('m2-mid')}>{team(m)}<span className={c('m2-vs')}>VS</span>{team(m,true)}</div><div className={c('m2-venue')}>{m.venue}</div></button>)}</div>
-  <span className={c('demo-note')} style={{marginTop:12}}>전체 일정은 {SPORTS.filter(s=>filter==='전체'||filter===s).map((s,i)=><Fragment key={s}>{i>0&&', '}<a href={OFFICIAL[s].url} target="_blank" rel="noreferrer">{OFFICIAL[s].name}</a></Fragment>)} 공식 홈페이지에서 볼 수 있어요</span>
+  <div className={c('sec-head')}><h2>경기 일정</h2><div className={c('sort-row')} role="group" aria-label="보기">{([['next','다가오는 경기'],['past','지난 경기']] as const).map(([id,l])=><button key={id} type="button" aria-pressed={when===id} className={c('sort-btn'+(when===id?' on':''))} onClick={()=>setWhen(id)}>{l}</button>)}</div></div>
+  <div className={c('toolbar')}><div className={c('chips')} role="group" aria-label="종목">{HOME_FILTERS.map(f=><button key={f} type="button" aria-pressed={filter===f} className={c('chip'+(filter===f?' on':''))} onClick={()=>setFilter(f)}>{f}</button>)}</div></div>
+  {games.length?<div className={c('days')}>{byDay(games).map(([day,list])=><section key={day} aria-label={dayName(day,true)}><h3 className={c('day')}>{dayName(day,true)}{day===today()&&<b>오늘</b>}</h3>
+   <div className={c('matches-card')}>{list.map(g=>{const [x,y]=g.score??[0,0];return <div key={g.key} className={c('match-v2')}>
+    <div className={c('m2-top')}><span>{[LEAGUES[g.league].name,g.note].filter(Boolean).join(' · ')}</span><span className={c('t')}>{g.score?'종료':g.time||'시간 미정'}</span></div>
+    <div className={c('m2-mid')}><div className={c('team-side')}><Side id={g.a}/></div>{g.score?<span className={c('m2-score')}><b className={c(x>=y?'top':'')}>{x}</b> : <b className={c(y>=x?'top':'')}>{y}</b></span>:<span className={c('m2-vs')}>VS</span>}<div className={c('team-side away')}><Side id={g.b}/></div></div>
+    {g.venue&&<div className={c('m2-venue')}>{g.venue}</div>}</div>})}</div></section>)}</div>
+   :<div className={c('empty')}>{when==='next'?'아직 발표된 다음 경기가 없어요. 새 일정이 나오면 여기에 보여요.':'최근 경기 결과가 없어요.'}</div>}
+  <p className={c('src')}>{origins.length>0&&<>출처 {origins.map((o,i)=><Fragment key={o.source+o.asOf}>{i>0&&', '}<a href={o.url} {...link}>{o.source}</a>({o.asOf})</Fragment>)}<br/></>}전체 일정과 상세 기록은 {SPORTS.filter(s=>filter==='전체'||filter===s).map((s,i)=><Fragment key={s}>{i>0&&', '}<a href={OFFICIAL[s].url} {...link}>{OFFICIAL[s].name}</a></Fragment>)} 공식 홈페이지에서 볼 수 있어요</p>
  </>;
 }
 
