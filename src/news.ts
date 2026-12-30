@@ -14,7 +14,7 @@ export function useNews(on=true){
 
 // 기사 제목에 구단 이름이 들어 있는지로 고른다. 예: "[인천] …", "[보도자료]_인천유나이티드, …"
 const ALIASES:Record<string,string[]>={
- seoul:['FC서울'],seoule:['서울이랜드','[서울E]'],suwon:['수원삼성','[수원]'],suwonfc:['수원FC'],daejeon:['대전하나시티즌','대전하나'],
+ seoul:['FC서울'],seoule:['서울이랜드','[서울E]'],suwon:['수원삼성','[수원]','(수원)'],suwonfc:['수원FC'],daejeon:['대전하나시티즌','대전하나'],
  gimcheon:['김천상무'],jeju:['제주SK','제주유나이티드'],ulsan:['울산HD'],jeonbuk:['전북현대'],pohang:['포항스틸러스'],incheon:['인천유나이티드'],
  gangwon:['강원FC'],gwangju:['광주FC'],anyang:['FC안양'],bucheon:['부천FC'],daegu:['대구FC'],busan:['부산아이파크'],jeonnam:['전남드래곤즈'],
  gyeongnam:['경남FC'],seongnam:['성남FC'],asan:['충남아산'],cheongju:['충북청주'],cheonan:['천안시티'],gimpo:['김포FC'],ansan:['안산그리너스'],
@@ -23,7 +23,9 @@ const ALIASES:Record<string,string[]>={
 const squash=(s:string)=>s.replace(/\s+/g,'');
 export function newsFor(team:{id:string;name:string;short:string},items:NewsItem[],limit=6){
  const keys=[`[${team.short}]`,squash(team.name),...(ALIASES[team.id]??[])].map(squash);
- return items.filter(it=>{const t=squash(it.title);return keys.some(k=>t.includes(k))}).slice(0,limit);
+ // 리그 기사는 '인천 서재민, …'이나 '루빅손(대전)'처럼 짧은 이름을 쓴다. '서울 이랜드'와 헷갈리는 서울은 뺀다.
+ const mine=(title:string)=>title.includes(`(${team.short})`)||(team.id!=='seoul'&&title.startsWith(team.short+' '));
+ return items.filter(it=>{const t=squash(it.title);return mine(it.title)||keys.some(k=>t.includes(k))}).slice(0,limit);
 }
 
 // 구단별 하이라이트 영상 (scripts/fetch-highlights.mjs 가 매일 받아 public/data/highlights.json 에 저장)
@@ -36,3 +38,12 @@ export function useHighlights(team?:string){
 }
 // "[30분 하이라이트] 하나은행 K리그1 2026 35R 대전 vs 인천 (2026-11-08)" → "35R 대전 vs 인천"
 export const shortTitle=(t:string)=>(/(\d+R\s+.+?)\s*\(\d{4}-\d{2}-\d{2}\)/.exec(t)?.[1]??t.replace(/^\[[^\]]+\]\s*/,'')).trim();
+
+// 야구·농구·배구·e스포츠 구단의 공식 유튜브 새 영상 (scripts/fetch-team-videos.mjs 가 매일 받아 public/data/team-videos.json 에 저장)
+export interface TeamVideo {id:string;title:string;date:string}
+let tvCache:Promise<{teams:Record<string,TeamVideo[]>}>|null=null;
+export function useTeamVideos(team?:string){
+ const [list,setList]=useState<TeamVideo[]|null>(null);
+ useEffect(()=>{if(!team)return;let alive=true;tvCache??=fetch(withBase('/data/team-videos.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{tvCache=null;throw e});tvCache.then(d=>alive&&setList(d.teams[team]??[])).catch(()=>alive&&setList([]));return()=>{alive=false}},[team]);
+ return list;
+}

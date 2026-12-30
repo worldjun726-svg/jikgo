@@ -1,38 +1,45 @@
 // JIKGO! 새 화면 다섯 개. 준이 준 Pickle 시안(2026-12-30)과 같은 구조·문구·모양이다. 예시 자료는 data.ts.
 import {useEffect,useMemo,useState,type ReactNode} from 'react';
-import {useLounge,type LoungePost} from '../lounge';
-import {FILTERS,GROUNDS,HOME_FILTERS,MATCHES,MEET,POSTS,SPORTS,type Filter,type Match,type Post,type Sport} from './data';
+import {useItems,useLounge,useSampleReplies,useStats,type Item} from '../lounge';
+import {FILTERS,GROUNDS,HOME_FILTERS,MATCHES,MEET,POSTS,SPORTS,type Filter,type Match,type Sport} from './data';
 import {fieldSvg,povSvg} from './draw';
-import {MatchSheet,PlaceSheet,PostSheet,ReviewSheet,since,Tag,WriteSheet} from './sheets';
-import {toPost,useSaved} from './store';
+import {MatchSheet,PlaceSheet,PostSheet,ReviewSheet,sampleRow,since,Tag,WriteSheet,type Row} from './sheets';
+import {HiddenButton,ReactRow,ReportButton,Votes,type Ref} from './Reactions';
+import {useSampleVotes} from './store';
 import {TalkSheet} from './MyScreen';
-import type {MyTeam} from './teams';
+import {teamById} from './teams';
 import {c,useMember,useSheet} from './ui';
 
 const inFilter=(f:Filter,p:{sport:string;tag:string})=>f==='전체'||(f===MEET?p.tag===MEET:p.sport===f);
 
-// 진짜 회원 글(팬 톡) + 이 기기에 쓴 글 + 예시 글. 팬 톡 글을 누르면 그 팀 팬 톡이 열린다.
-interface Row extends Post {team?:MyTeam}
-const fromReal=(p:LoungePost):Row=>({id:p.key,sport:p.team.sport,stadium:p.team.short,tag:'팬 톡',hot:false,title:p.title,body:'',author:p.author,minutesAgo:Math.max(0,Math.floor((Date.now()-new Date(p.at).getTime())/60000)),likes:0,comments:[],team:p.team});
+// 회원 글(라운지 글·팬 톡)을 최신순으로 먼저, 예시 글을 뒤에 둔다. 팬 톡 글을 누르면 그 팀 팬 톡이 열린다.
+const SAMPLES=POSTS.map(sampleRow);
+function toRow(x:Item,me?:string):Row|null{
+ const base={id:'c'+x.id,item:{id:x.id,mine:x.user_id===me},author:x.nickname,minutesAgo:Math.max(0,Math.floor((Date.now()-new Date(x.created_at).getTime())/60000)),likes:0,comments:[]};
+ if(x.target==='lounge')return {...base,sport:x.sport as Sport,stadium:x.stadium??'',tag:x.tag??'',hot:x.tag===MEET,title:x.title??'',body:x.body};
+ const team=teamById(x.target.split(':')[1]);
+ return team?{...base,sport:team.sport,stadium:team.short,tag:'팬 톡',hot:false,title:x.body.replace(/\s+/g,' ').trim(),body:'',team}:null;
+}
 function useRows(){
- const saved=useSaved(),real=useLounge();
- return {saved,rows:useMemo<Row[]>(()=>[...[...saved.posts.map(p=>toPost(p)),...real.map(fromReal)].sort((a,b)=>a.minutesAgo-b.minutesAgo),...POSTS],[real,saved.posts])};
+ const real=useLounge(),{user}=useMember();
+ return useMemo<Row[]>(()=>[...real.map(x=>toRow(x,user?.id)).filter(p=>p!==null),...SAMPLES],[real,user?.id]);
 }
 
 function Tabs({items,value,onPick}:{items:Filter[];value:Filter;onPick:(f:Filter)=>void}){
  return <div className={c('utabs')} role="group" aria-label="종목">{items.map(f=><button key={f} type="button" aria-pressed={value===f} className={c('utab'+(value===f?' on':''))} onClick={()=>onPick(f)}>{f}</button>)}</div>;
 }
-function Feed({rows,likes}:{rows:Row[];likes?:boolean}){
- const {open}=useSheet(),saved=useSaved();
- return <div className={c('feed')}>{rows.length?rows.map(p=><button key={p.id} type="button" className={c('post')} onClick={()=>open(p.team?<TalkSheet key={p.id} team={p.team}/>:<PostSheet key={p.id} post={p}/>)}>
-  <div className={c('post-main')}><div className={c('p-title')}><Tag p={p}/>{p.title}</div>
-   <div className={c('p-meta')}><span>{p.sport} · {p.stadium}</span><span>{p.author}</span>{likes&&!p.team&&<span>추천 {p.likes+(saved.likes[p.id]?1:0)}</span>}<span>{since(p.minutesAgo)}</span></div></div>
-  {!p.team&&<div className={c('p-side')}><b>{p.comments.length+(saved.comments[p.id]?.length??0)}</b><small>댓글</small></div>}
- </button>):<div className={c('empty')}>조건에 맞는 글이 없어요.</div>}</div>;
+function Feed({rows}:{rows:Row[]}){
+ const {open}=useSheet(),stats=useStats(),extra=useSampleReplies();
+ const replies=(p:Row)=>'id' in p.item?stats[p.item.id]?.replies??0:p.comments.length+(extra[p.id]??0);
+ return <div className={c('feed')}>{rows.length?rows.map(p=><div key={p.id} className={c('post')}><button type="button" className={c('post-open')} onClick={()=>open(p.team?<TalkSheet key={p.id} team={p.team}/>:<PostSheet key={p.id} post={p}/>)}>
+  <div className={c('p-title')}><Tag p={p}/>{p.title}</div>
+  <div className={c('p-meta')}><span>{p.sport} · {p.stadium}</span><span>{p.author}</span>{!p.team&&<span>댓글 {replies(p)}</span>}<span>{'id' in p.item?since(p.minutesAgo):'예시'}</span></div></button>
+  <div className={c('post-side')}><ReportButton item={p.item} text={p.title}/><Votes item={p.item} label="글"/></div>
+ </div>):<div className={c('empty')}>조건에 맞는 글이 없어요.</div>}</div>;
 }
 
 // 라운지 인기 토픽: 조회수가 많은 순서로 9개를 뽑아 3개씩 5초마다 넘긴다(개인 맞춤 추천 아님).
-const HOT=[...POSTS].sort((a,b)=>(b.views??0)-(a.views??0)).slice(0,9);
+const HOT=[...SAMPLES].sort((a,b)=>(b.views??0)-(a.views??0)).slice(0,9);
 const deltaKind=(d='-')=>d==='NEW'?'new':d.startsWith('▲')?'up':d.startsWith('▼')?'down':'same';
 function Topics(){
  const [page,setPage]=useState(0),[hold,setHold]=useState(false),{open}=useSheet();
@@ -57,7 +64,7 @@ const GUIDE:[string,string,string,ReactNode][]=[
 ];
 
 export function HomeScreen(){
- const {rows}=useRows(),{open}=useSheet();
+ const rows=useRows(),{open}=useSheet();
  const [filter,setFilter]=useState<Filter>('전체');
  const games=MATCHES.filter(m=>filter==='전체'||m.sport===filter);
  return <>
@@ -77,9 +84,9 @@ export function HomeScreen(){
 }
 
 export function BoardScreen(){
- const {rows,saved}=useRows(),{open}=useSheet(),{guard}=useMember();
+ const rows=useRows(),stats=useStats(),local=useSampleVotes(),{open}=useSheet(),{guard}=useMember();
  const [filter,setFilter]=useState<Filter>('전체'),[sort,setSort]=useState<'hot'|'new'>('new'),[q,setQ]=useState('');
- const word=q.trim().toLowerCase(),likes=(p:Row)=>p.likes+(saved.likes[p.id]?1:0);
+ const word=q.trim().toLowerCase(),likes=(p:Row)=>'id' in p.item?stats[p.item.id]?.up??0:p.likes+Number(local[p.id]===1);
  const list=rows.filter(p=>inFilter(filter,p)&&(!word||(p.title+p.body+p.stadium+p.sport+p.author).toLowerCase().includes(word)));
  if(sort==='hot')list.sort((a,b)=>likes(b)-likes(a));
  return <>
@@ -88,18 +95,19 @@ export function BoardScreen(){
   {filter===MEET&&<div className={c('meet-card')}><div><b>처음 만나도 괜찮아요</b><p>일정 맞고 마음 맞으면 같이 직관 가요. 만나는 곳은 경기장 앞처럼 사람 많은 곳이 좋아요.</p></div><button type="button" onClick={()=>guard(()=>open(<WriteSheet preset={{tag:MEET}}/>))}>같이 가자고 하기</button></div>}
   <div className={c('toolbar')} style={{margin:'0 0 12px'}}><input className={c('search')} id="jg-search" type="search" aria-label="글 검색" placeholder="경기장·구역·팀·제목 검색" value={q} onChange={e=>setQ(e.target.value)}/></div>
   <div className={c('lounge-head')} style={{marginBottom:8}}><span style={{fontSize:13,color:'var(--muted)',fontWeight:700}}>{list.length}개 글</span>
-   <div className={c('sort-row')}>{([['hot','인기글'],['new','최신글']] as const).map(([id,l])=><button key={id} type="button" aria-pressed={sort===id} className={c('sort-btn'+(sort===id?' on':''))} onClick={()=>setSort(id)}>{l}</button>)}</div></div>
-  <Feed rows={list} likes/>
+   <div className={c('sort-row')}><HiddenButton/>{([['hot','인기글'],['new','최신글']] as const).map(([id,l])=><button key={id} type="button" aria-pressed={sort===id} className={c('sort-btn'+(sort===id?' on':''))} onClick={()=>setSort(id)}>{l}</button>)}</div></div>
+  <Feed rows={list}/>
  </>;
 }
 
 const groundsOf=(sport:Sport)=>Object.entries(GROUNDS).filter(([,g])=>g.sport===sport);
 export function SeatScreen(){
  const [groundId,setGround]=useState('jamsil'),[zoneId,setZone]=useState('1b');
- const {open}=useSheet(),{guard}=useMember(),saved=useSaved();
+ const {open}=useSheet(),{guard,user}=useMember();
  const g=GROUNDS[groundId],zone=g.zones.find(z=>z.id===zoneId)??g.zones[0];
  const pick=(id:string)=>{setGround(id);setZone(GROUNDS[id].zones[0].id)};
- const reviews=[...(saved.reviews[groundId+'_'+zone.id]??[]),...zone.sampleRev];
+ const key=groundId+'_'+zone.id,{items}=useItems(['rev:'+key]);
+ const reviews=[...(items??[]).map(x=>({key:'c'+x.id,item:{id:x.id,mine:x.user_id===user?.id} as Ref,who:x.nickname,star:Number(x.star).toFixed(1),text:x.body})),...zone.sampleRev.map((r,i)=>({...r,key:key+i,item:{sample:'rev:'+key+i} as Ref}))];
  return <>
   <div className={c('jv-head')}><h2>직고뷰</h2><p>경기장 구조부터 좌석별 실제 시야까지</p></div>
   <div className={c('chips')} style={{marginTop:16}} role="group" aria-label="종목">{SPORTS.map(s=><button key={s} type="button" aria-pressed={g.sport===s} className={c('chip'+(g.sport===s?' on':''))} onClick={()=>pick(groundsOf(s)[0][0])}>{s}</button>)}</div>
@@ -116,7 +124,7 @@ export function SeatScreen(){
       {[['시야',zone.view],['분위기',zone.mood],['직관 팁',zone.tip],['편의시설',zone.facility]].map(([k,v])=><div key={k} className={c('zone-row')}><span>{k}</span><span>{v}</span></div>)}
       <div className={c('jv-btns')}><button type="button" className={c('jv-btn-primary')} onClick={()=>guard(()=>open(<ReviewSheet ground={g} groundId={groundId} zone={zone}/>))}>후기 남기기</button>
        <button type="button" className={c('jv-btn-ghost')} onClick={()=>guard(()=>open(<WriteSheet preset={{sport:g.sport,stadium:g.name,tag:'시야',title:`${g.name} ${zone.label} 시야 질문`}}/>))}>라운지에 질문</button></div></div></div>
-    <div className={c('jv-reviews')}><div className={c('sec-head')}><h2>직관 후기</h2><span>{reviews.length}건</span></div>{reviews.map((r,i)=><div key={i} className={c('jv-rev')}><div className={c('jv-rev-top')}><b>{r.who}</b><span>★ {r.star}</span></div><p>{r.text}</p></div>)}</div></div>
+    <div className={c('jv-reviews')}><div className={c('sec-head')}><h2>직관 후기</h2><span>{reviews.length}건</span></div>{reviews.map(r=><div key={r.key} className={c('jv-rev')}><div className={c('jv-rev-top')}><b>{r.who}</b><span>{'id' in r.item?'':'예시 · '}★ {r.star}</span></div><p>{r.text}</p><ReactRow item={r.item} text={r.text} label="후기"/></div>)}</div></div>
   </div>
  </>;
 }
@@ -153,4 +161,4 @@ export function WriteFab(){
  const {open}=useSheet(),{guard}=useMember();
  return <button type="button" className={c('fab')} aria-label="글쓰기" onClick={()=>guard(()=>open(<WriteSheet/>))}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>;
 }
-export const Foot=()=><div className={c('foot')}><p>종목별 글·경기·좌석 정보는 화면을 보여 주기 위한 예시예요. 팬 톡 글은 회원이 직접 쓴 글이에요.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;
+export const Foot=()=><div className={c('foot')}><p>경기·좌석 정보와 '예시'라고 적힌 글은 화면을 보여 주기 위한 예시예요. 나머지 글은 회원이 직접 쓴 글이에요.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;

@@ -6,13 +6,14 @@ export const go=(path:string)=>{location.hash='/'+path};
 // 'post hot' → 'jg-post jg-hot' (기존 CSS 이름과 겹치지 않게)
 export const c=(names:string)=>names.split(' ').filter(Boolean).map(n=>'jg-'+n).join(' ');
 
-const SheetContext=createContext<{open:(node:ReactNode)=>void;close:()=>void}>({open:()=>{},close:()=>{}});
+const SheetContext=createContext<{open:(node:ReactNode)=>void;push:(node:ReactNode)=>void;close:()=>void;closeAll:()=>void}>({open:()=>{},push:()=>{},close:()=>{},closeAll:()=>{}});
 export const useSheet=()=>useContext(SheetContext);
 export function SheetProvider({children}:{children:ReactNode}){
- const [node,setNode]=useState<ReactNode>(null);
- const close=()=>setNode(null);
- useEffect(()=>{window.addEventListener('hashchange',close);return()=>window.removeEventListener('hashchange',close)},[]);
- return <SheetContext.Provider value={{open:setNode,close}}>{children}{node&&<div className="jg">{node}</div>}</SheetContext.Provider>;
+ // open: 창 하나만 연다. push: 지금 창 위에 겹쳐 연다(닫으면 아래 창으로 돌아온다).
+ const [nodes,setNodes]=useState<ReactNode[]>([]);
+ const open=(node:ReactNode)=>setNodes([node]),push=(node:ReactNode)=>setNodes(a=>[...a,node]),close=()=>setNodes(a=>a.slice(0,-1)),closeAll=()=>setNodes([]);
+ useEffect(()=>{window.addEventListener('hashchange',closeAll);return()=>window.removeEventListener('hashchange',closeAll)},[]);
+ return <SheetContext.Provider value={{open,push,close,closeAll}}>{children}{nodes.map((node,i)=><div key={i} className="jg">{node}</div>)}</SheetContext.Provider>;
 }
 export function Sheet({title,label,children}:{title:ReactNode;label:string;children:ReactNode}){
  const {close}=useSheet();
@@ -21,6 +22,7 @@ export function Sheet({title,label,children}:{title:ReactNode;label:string;child
   const before=document.activeElement as HTMLElement|null,overflow=document.body.style.overflow;
   document.body.style.overflow='hidden';box.current?.focus();
   const key=(e:KeyboardEvent)=>{
+   if([...document.querySelectorAll('.jg-sheet')].pop()!==box.current)return; // 맨 위 창만 키보드에 답한다
    if(e.key==='Escape')return close();
    if(e.key!=='Tab'||!box.current)return;
    const all=[...box.current.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,iframe')];
@@ -38,14 +40,15 @@ export function Sheet({title,label,children}:{title:ReactNode;label:string;child
 export const MEMBERS_ONLY='회원만 글을 쓸 수 있어요. 로그인하거나 가입해 주세요.';
 // 회원이면 그대로 하고, 비회원이면 로그인 창을 연다.
 export function useMember(){
- const {user,openLogin}=useAccount();const {close}=useSheet();
- return {user,ask:()=>{close();openLogin(MEMBERS_ONLY)},guard:(run:()=>void)=>{if(user)run();else{close();openLogin(MEMBERS_ONLY)}}};
+ const {user,openLogin}=useAccount();const {closeAll}=useSheet();
+ const ask=(why=MEMBERS_ONLY)=>{closeAll();openLogin(why)};
+ return {user,ask,guard:(run:()=>void,why?:string)=>{if(user)run();else ask(why)}};
 }
 export function LoginRow({label}:{label:string}){
  const {ask}=useMember();
- return <div className={c('login-row')}><span>회원만 쓸 수 있어요.</span><button type="button" onClick={ask}>{label}</button></div>;
+ return <div className={c('login-row')}><span>회원만 쓸 수 있어요.</span><button type="button" onClick={()=>ask()}>{label}</button></div>;
 }
-export const LocalNote=()=><p className={c('local')}>시험 중이라 지금은 이 기기에만 저장돼요. 다른 사람에게는 보이지 않아요.</p>;
+export const PublicNote=()=><p className={c('local')}>올린 글은 모두에게 보여요. 욕설이나 상대 팀·선수를 비하하는 말은 올릴 수 없어요.</p>;
 
 const TABS=[['home','홈','#/'],['posts','라운지','#/posts'],['stadium','직고뷰','#/stadium'],['games','일정','#/games'],['guide','맛집·주차','#/guide']] as const;
 export function Header({tab}:{tab:string}){
