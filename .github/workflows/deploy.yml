@@ -40,6 +40,9 @@ jobs:
       # 공식 홈페이지 영상에서 구단별 하이라이트(최근 4개)를 새로 받는다. 실패하면 커밋된 자료로 배포한다.
       - run: node scripts/fetch-highlights.mjs
         continue-on-error: true
+      # 야구·농구·배구·e스포츠 구단의 공식 유튜브 새 영상 목록을 받는다. 실패하면 커밋된 자료로 배포한다.
+      - run: node scripts/fetch-team-videos.mjs
+        continue-on-error: true
       # tsc -b는 tests 폴더의 기존 타입 오류로 멈추므로, 사이트 빌드만 실행한다.
       - run: npm run build:bundle
       - uses: actions/configure-pages@v5

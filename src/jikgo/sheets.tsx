@@ -1,8 +1,12 @@
 // 눌렀을 때 열리는 창: 글, 글쓰기, 라인업, 가게·주차장 지도, 좌석 후기
 import {useState,type FormEvent} from 'react';
-import {nicknameOf} from '../accountApi';
+import {useAccount} from '../Account';
+import {addComment,nicknameOf} from '../accountApi';
+import {TalkSheet} from './MyScreen';
+import {useMyTeams} from './myTeams';
 import {MEET,SPORTS,type Ground,type Match,type Place,type Post,type Sport,type Zone} from './data';
 import {update,useSaved} from './store';
+import {LEAGUES,TEAMS,teamById,type LeagueId} from './teams';
 import {c,go,LocalNote,LoginRow,Sheet,useMember,useSheet} from './ui';
 
 export const since=(m:number)=>m<1?'방금 전':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';
@@ -24,26 +28,40 @@ export function PostSheet({post:p}:{post:Post}){
  </Sheet>;
 }
 
-const WRITE_TAGS=['자유','시야','맛집',MEET,'주차'];
+const TALK='팬 톡',WRITE_TAGS=['자유','시야','맛집',MEET,'주차',TALK];
+// 팬 톡은 다른 라운지 글과 달리 서버에 저장되어 모두가 본다.
+function TalkFields(){
+ const {user,ready}=useAccount(),{ids}=useMyTeams(user,ready),{open}=useSheet();
+ const [picked,setPicked]=useState(''),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const id=picked||ids[0]||'';
+ const send=async()=>{const team=teamById(id),t=text.trim();if(!user||!team||!t)return setError(team?'내용을 적어 주세요.':'팀을 골라 주세요.');setBusy(true);setError('');try{await addComment(user,'team:'+team.id,t);open(<TalkSheet key={team.id} team={team}/>)}catch(e){setError((e as Error).message);setBusy(false)}};
+ return <>
+  <div className={c('field')}><label>팀<select value={id} onChange={e=>setPicked(e.target.value)}><option value="">팀 고르기</option>{ids.length>0&&<optgroup label="MY팀">{ids.map(i=><option key={i} value={i}>{teamById(i)!.name}</option>)}</optgroup>}{(Object.keys(LEAGUES) as LeagueId[]).map(l=><optgroup key={l} label={LEAGUES[l].name}>{TEAMS.filter(t=>t.league===l&&!ids.includes(t.id)).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>)}</select></label></div>
+  <div className={c('field')}><label>내용<textarea placeholder="같은 팀 팬에게 한마디" maxLength={300} value={text} onChange={e=>setText(e.target.value)}/></label></div>
+  {error&&<p className={c('err')} role="alert">{error}</p>}
+  <button className={c('primary-btn')} type="button" disabled={busy} onClick={send}>{busy?'올리는 중':'올리기'}</button><p className={c('local')}>팬 톡은 모두에게 보여요.</p>
+ </>;
+}
 export function WriteSheet({preset}:{preset?:{sport?:Sport;stadium?:string;tag?:string;title?:string}}){
  const {user}=useMember(),{close}=useSheet(),[tag,setTag]=useState(preset?.tag??'자유'),meet=tag===MEET;
  const submit=(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();if(!user)return;
   const f=new FormData(e.currentTarget),v=(k:string)=>String(f.get(k)??'').trim();
   if(!v('title')||!v('stadium'))return;
-  update(s=>({...s,posts:[{id:'u'+Date.now(),sport:v('sport') as Sport,stadium:v('stadium'),tag:v('tag'),title:v('title'),body:v('body'),author:nicknameOf(user),at:Date.now()},...s.posts]}));
+  update(s=>({...s,posts:[{id:'u'+Date.now(),sport:v('sport') as Sport,stadium:v('stadium'),tag,title:v('title'),body:v('body'),author:nicknameOf(user),at:Date.now()},...s.posts]}));
   close();go('');
  };
- return <Sheet label="라운지 글쓰기" title={<h3>라운지 글쓰기</h3>}><form onSubmit={submit}>
+ return <Sheet label="라운지 글쓰기" title={<h3>라운지 글쓰기</h3>}>
+  <div className={c('field')}><label>말머리<select value={tag} onChange={e=>setTag(e.target.value)}>{WRITE_TAGS.map(t=><option key={t}>{t}</option>)}</select></label></div>
+  {tag===TALK?<TalkFields/>:<form onSubmit={submit}>
   <div className={c('field')} style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
    <label>종목<select name="sport" defaultValue={preset?.sport??'야구'}>{SPORTS.map(s=><option key={s}>{s}</option>)}</select></label>
    <label>경기장<input name="stadium" placeholder="예: 잠실, 롤파크" maxLength={16} required defaultValue={preset?.stadium}/></label>
   </div>
-  <div className={c('field')}><label>말머리<select name="tag" value={tag} onChange={e=>setTag(e.target.value)}>{WRITE_TAGS.map(t=><option key={t}>{t}</option>)}</select></label></div>
   <div className={c('field')}><label>제목<input name="title" placeholder={meet?'예: 토요일 잠실, 같이 가실래요?':'궁금한 거나 직관 떡밥을 적어 보세요'} maxLength={80} required defaultValue={preset?.title}/></label></div>
   <div className={c('field')}><label>내용<textarea name="body" placeholder={meet?'날짜, 만날 곳, 인원, 응원팀을 적으면 마음 맞는 사람을 찾기 쉬워요':'자유롭게 남겨 주세요'} maxLength={500}/></label></div>
   <button className={c('primary-btn')} type="submit">올리기</button><LocalNote/>
- </form></Sheet>;
+ </form>}</Sheet>;
 }
 
 export function ReviewSheet({ground,zone,groundId}:{ground:Ground;zone:Zone;groundId:string}){

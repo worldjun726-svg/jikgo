@@ -36,3 +36,12 @@ export function useHighlights(team?:string){
 }
 // "[30분 하이라이트] 하나은행 K리그1 2026 35R 대전 vs 인천 (2026-11-08)" → "35R 대전 vs 인천"
 export const shortTitle=(t:string)=>(/(\d+R\s+.+?)\s*\(\d{4}-\d{2}-\d{2}\)/.exec(t)?.[1]??t.replace(/^\[[^\]]+\]\s*/,'')).trim();
+
+// 야구·농구·배구·e스포츠 구단의 공식 유튜브 새 영상 (scripts/fetch-team-videos.mjs 가 매일 받아 public/data/team-videos.json 에 저장)
+export interface TeamVideo {id:string;title:string;date:string}
+let tvCache:Promise<{teams:Record<string,TeamVideo[]>}>|null=null;
+export function useTeamVideos(team?:string){
+ const [list,setList]=useState<TeamVideo[]|null>(null);
+ useEffect(()=>{if(!team)return;let alive=true;tvCache??=fetch(withBase('/data/team-videos.json')).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{tvCache=null;throw e});tvCache.then(d=>alive&&setList(d.teams[team]??[])).catch(()=>alive&&setList([]));return()=>{alive=false}},[team]);
+ return list;
+}

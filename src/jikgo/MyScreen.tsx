@@ -1,12 +1,13 @@
-// "MY홈" 화면: 종목별 MY팀을 고르고, 그 팀의 기록·순위·팬 톡·뉴스만 본다. 계정 관리는 맨 위 작은 줄에서 연다.
+// "MY홈" 화면: 종목별 MY팀을 고르고, 그 팀의 기록·순위·뉴스만 본다. 계정 관리는 맨 위 작은 줄에서 연다.
 import {useEffect,useState,type FormEvent} from 'react';
 import {AccountManage,useAccount} from '../Account';
 import {addComment,deleteComment,listComments,listPhotos,nicknameOf,reportContent,REPORT_REASONS,signOut,type Comment,type ReportKind} from '../accountApi';
 import {loadCurrentSeason,type CurrentSeason} from '../currentData';
 import {dayLabel,isPostseason,resultFor,sideOf,useMatches} from '../matchData';
-import {newsFor,shortTitle,useHighlights,useNews} from '../news';
+import {newsFor,shortTitle,useHighlights,useNews,useTeamVideos} from '../news';
 import {teamLogo} from '../logos';
 import {SPORTS,type Sport} from './data';
+import {FIXTURES,upcoming,type Fixture} from './fixtures';
 import {LEAGUES,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
 import {Avatar,Face,PhotoField,useAvatar} from './avatar';
 import {toggleTeam,useMyTeams} from './myTeams';
@@ -62,7 +63,7 @@ function Table({team,table}:{team:MyTeam;table?:LeagueTable}){
   <Source t={table}/></section>;
 }
 
-// ── 팬 톡 ── 서버(comments 표)에 저장되어 모든 팬이 함께 본다. 'tip:'은 예전 꿀팁 게시판에 쓴 글이다.
+// ── 팬 톡 ── 라운지에서 연다. 서버(comments 표)에 저장되어 모든 팬이 함께 본다. 'tip:'은 예전 꿀팁 게시판에 쓴 글이다.
 function ReportForm({comment,photo,onDone,onCancel}:{comment:Comment;photo:boolean;onDone:()=>void;onCancel:()=>void}){
  const [kind,setKind]=useState<ReportKind>('글'),[reason,setReason]=useState(''),[detail,setDetail]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const send=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');try{await reportContent(comment.id,kind,reason,detail.trim());onDone()}catch(x){setError((x as Error).message);setBusy(false)}};
@@ -97,13 +98,36 @@ export function TeamTalk({team}:{team:MyTeam}){
 }
 export const TalkSheet=({team}:{team:MyTeam})=><Sheet label={team.name+' 팬 톡'} title={<h3 className={c('with-badge')}><TeamBadge team={team}/>{team.name}</h3>}><TeamTalk team={team}/></Sheet>;
 
-// ── 뉴스 ── 축구는 K리그 공식 소식, 모든 종목에 최신 뉴스·영상 검색 링크
+const dateLabel=(d:string)=>new Date(d+'T00:00:00+09:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Seoul'});
+
+// ── 뉴스 ── 축구는 K리그 공식 기사, 나머지 종목은 구단 공식 유튜브의 새 영상. 썸네일은 원본 주소를 그대로 불러온다.
+interface Story {key:string;title:string;date:string|null;from:string;url:string;thumb:string|null;video:boolean}
+function Thumb({story,team}:{story:Story;team:MyTeam}){
+ const [failed,setFailed]=useState(false);
+ return <span className={c('thumb')}>{story.thumb&&!failed?<img src={story.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>:<TeamBadge team={team} big/>}{story.video&&<i aria-hidden="true">▶</i>}</span>;
+}
 function News({team}:{team:MyTeam}){
- const soccer=team.sport==='축구',{data}=useNews(soccer),videos=useHighlights(soccer?team.id:undefined);
+ const soccer=team.sport==='축구',{data,error}=useNews(soccer),highlights=useHighlights(soccer?team.id:undefined),videos=useTeamVideos(soccer?undefined:team.id);
+ const loading=soccer?!data&&!error:!videos;
+ const stories:Story[]=soccer
+  ?[...(data?newsFor(team,data.items,5):[]).map(n=>({key:'n'+n.seq,title:n.title,date:n.date,from:'K리그 공식',url:n.url,thumb:n.thumb,video:false})),...(highlights??[]).slice(0,2).map(v=>({key:'v'+v.seq,title:shortTitle(v.title),date:v.date,from:'하이라이트 영상',url:v.url,thumb:v.thumb,video:true}))]
+  :(videos??[]).map(v=>({key:v.id,title:v.title,date:v.date,from:'구단 공식 유튜브',url:'https://www.youtube.com/watch?v='+v.id,thumb:`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,video:true}));
  const q=encodeURIComponent(team.name+(team.sport==='e스포츠'?' LCK':' '+team.sport));
- const items=[...(soccer&&data?newsFor(team,data.items,4):[]).map(n=>({key:'n'+n.seq,title:n.title,meta:(n.date??'')+' · K리그 공식',url:n.url})),...(videos??[]).slice(0,2).map(v=>({key:'v'+v.seq,title:'영상 · '+shortTitle(v.title),meta:v.date??'',url:v.url}))];
  return <section aria-labelledby="my-news"><div className={c('sec-head')}><h2 id="my-news">뉴스</h2><span>누르면 새 창</span></div>
-  <div className={c('item-list')}>{[...items,{key:'naver',title:'최신 뉴스 보기',meta:'네이버 뉴스에서 '+team.name+' 검색',url:'https://search.naver.com/search.naver?where=news&sort=1&query='+q},{key:'yt',title:'하이라이트 영상 보기',meta:'유튜브에서 '+team.name+' 검색',url:'https://www.youtube.com/results?search_query='+q+encodeURIComponent(' 하이라이트')}].map(n=><a key={n.key} className={c('item')} href={n.url} {...ext}><div><b>{n.title}</b><p>{n.meta}</p></div><span className={c('meta')}>›</span></a>)}</div></section>;
+  {loading?<div className={c('empty')}>소식을 불러오는 중이에요.</div>:!stories.length&&<div className={c('empty')}>아직 새 소식이 없어요.</div>}
+  <div className={c('news')}>{stories.map(n=><a key={n.key} href={n.url} {...ext}><Thumb story={n} team={team}/><div><b>{n.title}</b><p>{n.date?dateLabel(n.date)+' · ':''}{n.from}</p></div></a>)}</div>
+  <a className={c('more')} href={'https://search.naver.com/search.naver?where=news&sort=1&query='+q} {...ext}>네이버에서 {team.short} 기사 더 보기 ›</a></section>;
+}
+
+// ── 다음 경기 ── 축구는 공식 자료에 남은 경기가 있으면 자동으로, 나머지는 fixtures.ts
+function NextGames({team}:{team:MyTeam}){
+ const soccer=team.sport==='축구',{data}=useMatches(),list=FIXTURES[team.league];
+ const all:Fixture[]=soccer?(data?.matches??[]).filter(m=>m.status!=='FT'&&m.date).map(m=>({date:m.date,time:m.time,a:m.home,b:m.away,venue:m.venue})):list?.games??[];
+ const games=upcoming(all,team.id).slice(0,3),homeKnown=soccer||!!list?.homeKnown;
+ return <section aria-labelledby="my-next"><div className={c('sec-head')}><h2 id="my-next">다음 경기</h2><span>{LEAGUES[team.league].name}</span></div>
+  {games.length?<div className={c('next')}>{games.map(g=>{const home=g.a===team.id,rival=teamById(home?g.b:g.a);return rival&&<div key={g.date+g.time}><TeamBadge team={rival} big/><div><b>vs {rival.short}</b><p>{[homeKnown&&(home?'홈':'원정'),g.venue].filter(Boolean).join(' · ')||LEAGUES[team.league].name}</p></div><span><b>{dateLabel(g.date)}</b>{g.time||'시간 미정'}</span></div>})}</div>
+   :<div className={c('empty')}>확인된 다음 경기가 없어요. 새 일정이 나오면 여기에 보여요.</div>}
+  {!soccer&&list&&games.length>0&&<p className={c('src')}>{list.asOf} 기준 · 출처 <a href={list.url} {...ext}>{list.source}</a></p>}</section>;
 }
 
 function TeamView({team}:{team:MyTeam}){
@@ -111,7 +135,7 @@ function TeamView({team}:{team:MyTeam}){
  const table=soccer?data?kleagueTable(data,team.league==='k1'?1:2):undefined:TABLES[team.league];
  return <div className={c('grid two')}>
   <div className={c('stack')}>{soccer&&!data?<div className={c('empty')}>{error?'기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.':'기록을 불러오는 중이에요.'}</div>:<><Record team={team} table={table}/><Table team={team} table={table}/></>}</div>
-  <div className={c('stack')}><TeamTalk team={team}/><News team={team}/></div>
+  <div className={c('stack')}><News team={team}/><NextGames team={team}/></div>
  </div>;
 }
 
