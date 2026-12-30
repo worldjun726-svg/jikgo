@@ -136,7 +136,7 @@ export function MyScreen(){
  const team=teams.find(t=>t.id===picked)??teams[0];
  const pick=()=>open(<PickSheet sport={team?.sport??'야구'}/>);
  return <>
-  <div className={c('jv-head')}><h2>MY홈<em>.</em></h2><p>내가 응원하는 팀 소식만 모아 봐요</p></div>
+  <div className={c('jv-head')}><h2>MY홈</h2><p>내가 응원하는 팀 소식만 모아 봐요</p></div>
   {user&&<div className={c('acct')}><Avatar user={user}/><b>{nicknameOf(user)}</b><button type="button" onClick={()=>open(<AccountSheet/>)}>계정 관리</button><button type="button" onClick={()=>signOut()}>로그아웃</button></div>}
   <div className={c('sec-head')}><h2>MY팀</h2>{user&&teams.length>0&&<button type="button" onClick={pick}>팀 추가·빼기 ›</button>}</div>
   {error&&<p className={c('err')} role="alert">{error}</p>}
