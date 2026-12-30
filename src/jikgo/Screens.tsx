@@ -83,7 +83,7 @@ export function BoardScreen(){
  const list=rows.filter(p=>inFilter(filter,p)&&(!word||(p.title+p.body+p.stadium+p.sport+p.author).toLowerCase().includes(word)));
  if(sort==='hot')list.sort((a,b)=>likes(b)-likes(a));
  return <>
-  <div className={c('jv-head')}><h2>라운지<em>.</em></h2><p>직관 후기, 시야 질문, 오늘 응원 떡밥</p></div>
+  <div className={c('jv-head')}><h2>라운지</h2><p>직관 후기, 시야 질문, 오늘 응원 떡밥</p></div>
   <Tabs items={FILTERS} value={filter} onPick={setFilter}/>
   {filter===MEET&&<div className={c('meet-card')}><div><b>처음 만나도 괜찮아요</b><p>일정 맞고 마음 맞으면 같이 직관 가요. 만나는 곳은 경기장 앞처럼 사람 많은 곳이 좋아요.</p></div><button type="button" onClick={()=>guard(()=>open(<WriteSheet preset={{tag:MEET}}/>))}>같이 가자고 하기</button></div>}
   <div className={c('toolbar')} style={{margin:'0 0 12px'}}><input className={c('search')} id="jg-search" type="search" aria-label="글 검색" placeholder="경기장·구역·팀·제목 검색" value={q} onChange={e=>setQ(e.target.value)}/></div>
@@ -101,7 +101,7 @@ export function SeatScreen(){
  const pick=(id:string)=>{setGround(id);setZone(GROUNDS[id].zones[0].id)};
  const reviews=[...(saved.reviews[groundId+'_'+zone.id]??[]),...zone.sampleRev];
  return <>
-  <div className={c('jv-head')}><h2>직고뷰<em>.</em></h2><p>경기장 구조부터 좌석별 실제 시야까지</p></div>
+  <div className={c('jv-head')}><h2>직고뷰</h2><p>경기장 구조부터 좌석별 실제 시야까지</p></div>
   <div className={c('chips')} style={{marginTop:16}} role="group" aria-label="종목">{SPORTS.map(s=><button key={s} type="button" aria-pressed={g.sport===s} className={c('chip'+(g.sport===s?' on':''))} onClick={()=>pick(groundsOf(s)[0][0])}>{s}</button>)}</div>
   <select className={c('jv-select')} aria-label="경기장 선택" value={groundId} onChange={e=>pick(e.target.value)}>{groundsOf(g.sport).map(([id,x])=><option key={id} value={id}>{x.name}</option>)}</select>
   <div className={c('grid two')}>
