@@ -101,10 +101,14 @@ export const KOVO_URL='https://www.kovo.co.kr/';
 
 // 순위표 한 줄: 팀, 경기, 승, 무, 패, 승점(승점으로 순위를 정하는 종목만)
 export interface Standing {id:string;rank:number;played:number;w:number;d:number;l:number;points:number|null}
-export interface LeagueTable {label:string;source:string;url:string;rows:Standing[]}
+// example: 실제 기록이 아닌 예시 순위. 화면 문구는 진짜 자료가 들어온 뒤를 기준으로 적어 두었으니(2026-12-30 준 결정), 사람을 받기 전에 꼭 진짜 순위로 바꾼다.
+export interface LeagueTable {label:string;source:string;url:string;rows:Standing[];example?:boolean}
 const table=(label:string,source:string,url:string,text:string):LeagueTable=>({label,source,url,rows:text.trim().split('\n').map((line,i)=>{const [id,w,d,l,p]=line.split('|');return {id,rank:i+1,w:+w,d:+d,l:+l,played:+w+ +d+ +l,points:p?+p:null}})});
-// V-리그 순위는 싣지 않는다. MY홈에서 KOVO 공식 홈페이지로 연결한다.
+// V-리그는 옮겨 적을 수 있는 순위를 찾지 못해 두 리그 모두 예시로 채웠다.
+const volleyball=(ids:string[]):LeagueTable=>({...table('예시 순위예요. 실제 기록이 아니에요','','',ids.map((id,i)=>id+'|'+['13|0|5|38','12|0|6|35','11|0|7|33','9|0|9|28','8|0|10|24','6|0|12|18','4|0|14|13'][i]).join('\n')),example:true});
 export const TABLES:Partial<Record<LeagueId,LeagueTable>>={
+ vm:volleyball(TEAMS.filter(t=>t.league==='vm').map(t=>t.id)),
+ vw:volleyball(TEAMS.filter(t=>t.league==='vw').map(t=>t.id)),
  kbo:table('2026 정규시즌 최종','위키백과','https://en.wikipedia.org/wiki/2026_KBO_League_season',`
 kbo-kt|90|5|49
 kbo-samsung|83|3|58

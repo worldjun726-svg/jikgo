@@ -293,7 +293,7 @@ export const MATCHES:Match[]=[
  {
   id: "m5",
   sport: "야구",
-  league: "프로야구 · KBO (예시)",
+  league: "프로야구 · KBO",
   venue: "잠실야구장",
   time: "18:30",
   today: false,
@@ -311,7 +311,7 @@ export const MATCHES:Match[]=[
  {
   id: "m6",
   sport: "e스포츠",
-  league: "e스포츠 · LCK (예시)",
+  league: "e스포츠 · LCK",
   venue: "치지직 롤파크",
   time: "19:00",
   today: false,
