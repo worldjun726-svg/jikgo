@@ -7,6 +7,7 @@ import {dayLabel,isPostseason,resultFor,sideOf,useMatches} from '../matchData';
 import {newsFor,shortTitle,useHighlights,useNews,useTeamVideos} from '../news';
 import {SPORTS,type Sport} from './data';
 import {FIXTURES,upcoming,type Fixture} from './fixtures';
+import {LEADERS,type Origin} from './leaders';
 import {LEAGUES,OFFICIAL,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
 import {Avatar,PhotoField} from './avatar';
 import {toggleTeam,useMyTeams} from './myTeams';
@@ -29,7 +30,7 @@ function kleagueTable(data:CurrentSeason,league:1|2):LeagueTable{
 }
 const ext={target:'_blank',rel:'noreferrer'};
 const Official=({sport}:{sport:Sport})=><a href={OFFICIAL[sport].url} {...ext}>{OFFICIAL[sport].name} 공식 홈페이지</a>;
-const Source=({t,sport}:{t:LeagueTable;sport:Sport})=><p className={c('src')}>{!t.example&&<>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a><br/></>}전체 순위는 <Official sport={sport}/>에서 볼 수 있어요</p>;
+const Source=({t,sport}:{t:LeagueTable;sport:Sport})=><p className={c('src')}>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a><br/>전체 순위는 <Official sport={sport}/>에서 볼 수 있어요</p>;
 
 // ── 기록 ──
 function Record({team,table}:{team:MyTeam;table?:LeagueTable}){
@@ -41,12 +42,10 @@ function Record({team,table}:{team:MyTeam;table?:LeagueTable}){
  </section>;
 }
 function SoccerDetail({team}:{team:MyTeam}){
- const {data:season}=useMatches(),{data}=useSeason(true);
+ const {data:season}=useMatches();
  const last=(season?.matches??[]).filter(m=>m.score&&(m.home===team.id||m.away===team.id)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,5);
- const players=(data?.players??[]).filter(p=>p.teamId===team.id&&p.attackPoints>0).sort((a,b)=>b.attackPoints-a.attackPoints||b.goals-a.goals).slice(0,3);
  return <>
   {last.length>0&&<><h3 className={c('sub-h')}>최근 경기</h3><ul className={c('rows')}>{last.map(m=>{const s=sideOf(m,team.id),r=resultFor(m,team.id)!,other=teamById(s?m.home:m.away);return <li key={m.id}><i className={c('res '+(r==='승'?'win':r==='패'?'loss':'draw'))}>{r}</i><span className={c('grow')}><b>{s?'원정':'홈'} vs {other?.short}</b><small>{dayLabel(m)}{isPostseason(m)?' · '+m.phase:''}</small></span><strong>{m.score![s]} : {m.score![1-s]}</strong></li>})}</ul></>}
-  {players.length>0&&<><h3 className={c('sub-h')}>공격 포인트</h3><ul className={c('rows')}>{players.map(p=><li key={p.id}><span className={c('grow')}><b>{p.name}</b></span><span className={c('nums')}>{p.goals}골 {p.assists}도움</span></li>)}</ul><p className={c('src')}>{data!.sources['player'+(team.league==='k1'?1:2)].asOf} 기준 · 리그 득점 상위 선수만 나와요</p></>}
  </>;
 }
 
@@ -58,6 +57,23 @@ function Table({team,table}:{team:MyTeam;table?:LeagueTable}){
   <table className={c('rank')}><thead><tr><th>순위</th><th>팀</th><th>경기</th><th>승</th>{draws&&<th>무</th>}<th>패</th><th>{points?'승점':'승률'}</th></tr></thead>
    <tbody>{table.rows.map(r=>{const t=teamById(r.id)!;return <tr key={r.id} className={r.id===team.id?c('me'):''} aria-current={r.id===team.id||undefined}><td>{r.rank}</td><td><span><TeamBadge team={t}/>{t.short}</span></td><td>{r.played}</td><td>{r.w}</td>{draws&&<td>{r.d}</td>}<td>{r.l}</td><td><b>{points?r.points:winRate(r)}</b></td></tr>})}</tbody></table>
   <Source t={table} sport={team.sport}/></section>;
+}
+
+// ── 선수 순위와 대표 기록 ── 자료는 leaders.ts
+const From=({from,sport}:{from:Origin;sport:Sport})=><p className={c('src')}>{from.label} · 출처 <a href={from.url} {...ext}>{from.source}</a><br/>전체 기록은 <Official sport={sport}/>에서 볼 수 있어요</p>;
+function Leaders({team}:{team:MyTeam}){
+ const data=LEADERS[team.league],[picked,setPicked]=useState('');
+ if(!data)return null;
+ const list=data.ranks?.find(r=>r.name===picked)??data.ranks?.[0];
+ return <>
+  {list&&<section aria-labelledby="my-leaders"><div className={c('sec-head')}><h2 id="my-leaders">{data.ranks!.length>1?'선수 순위':list.name+' 순위'}</h2><span>{LEAGUES[team.league].name}</span></div>
+   <div className={c('chips')} role="group" aria-label="부문" hidden={data.ranks!.length<2}>{data.ranks!.map(r=><button key={r.name} type="button" aria-pressed={r===list} className={c('chip'+(r===list?' on':''))} onClick={()=>setPicked(r.name)}>{r.name}</button>)}</div>
+   <ol className={c('rows leaders')}>{list.rows.map(p=>{const t=teamById(p.team)!,no=list.rows.findIndex(x=>x.value===p.value)+1;return <li key={p.name} className={p.team===team.id?c('me'):''}><i className={c('no')}>{no}</i><TeamBadge team={t}/><span className={c('grow')}><b>{p.name}</b><small>{t.short}</small></span><strong>{p.value}</strong></li>})}</ol>
+   <From from={data.ranksFrom!} sport={team.sport}/></section>}
+  {data.feats&&<section aria-labelledby="my-feats"><div className={c('sec-head')}><h2 id="my-feats">{data.featsTitle??'대표 기록'}</h2><span>{LEAGUES[team.league].name}</span></div>
+   <ul className={c('rows leaders')}>{data.feats.map(f=>{const t=teamById(f.team)!;return <li key={f.label+f.name} className={f.team===team.id?c('me'):''}><TeamBadge team={t}/><span className={c('grow')}><b>{f.name}</b><small>{f.label} · {t.short}</small></span>{f.value&&<strong>{f.value}</strong>}</li>})}</ul>
+   <From from={data.featsFrom!} sport={team.sport}/></section>}
+ </>;
 }
 
 // ── 팬 톡 ── 라운지에서 연다. 'tip:'은 예전 꿀팁 게시판에 쓴 글이다.
@@ -102,7 +118,7 @@ function TeamView({team}:{team:MyTeam}){
  const soccer=team.league==='k1'||team.league==='k2',{data,error}=useSeason(soccer);
  const table=soccer?data?kleagueTable(data,team.league==='k1'?1:2):undefined:TABLES[team.league];
  return <div className={c('grid two')}>
-  <div className={c('stack')}>{soccer&&!data?<div className={c('empty')}>{error?'기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.':'기록을 불러오는 중이에요.'}</div>:<><Record team={team} table={table}/><Table team={team} table={table}/></>}</div>
+  <div className={c('stack')}>{soccer&&!data?<div className={c('empty')}>{error?'기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.':'기록을 불러오는 중이에요.'}</div>:<><Record team={team} table={table}/><Table team={team} table={table}/><Leaders key={team.league} team={team}/></>}</div>
   <div className={c('stack')}><News team={team}/><NextGames team={team}/></div>
  </div>;
 }

@@ -574,6 +574,13 @@
 .jg-res { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 800; background: var(--surface2); color: var(--sub); }
 .jg-res.jg-win { background: var(--ink); color: #fff; }
 .jg-res.jg-loss { background: var(--point-soft); color: #B9330F; }
+.jg-sec-head + .jg-chips { margin: 12px 0; }
+.jg-chips[hidden] { display: none; }
+.jg-leaders { margin: 0; padding: 0; }
+.jg-leaders .jg-tbadge { width: 26px; height: 26px; border-radius: 7px; font-size: 9.5px; flex: none; }
+.jg-leaders li { padding-inline: 8px; }
+.jg-leaders .jg-me { background: var(--point-soft); }
+.jg-no { width: 20px; flex: none; text-align: center; font-style: normal; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .jg-rank { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; border-top: 1.5px solid var(--ink); }
 .jg-rank th { font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 8px 4px; }
 .jg-rank td { padding: 7px 4px; text-align: center; border-top: 1px solid var(--line); }
