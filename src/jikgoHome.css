@@ -540,7 +540,7 @@
 .jg-news a:first-child .jg-thumb { width: 100%; }
 .jg-news a:first-child b { font-size: 16.5px; }
 .jg-thumb { position: relative; flex: none; width: 124px; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--surface); }
-.jg-thumb > img:not(.jg-tlogo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.jg-thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .jg-thumb i { position: absolute; right: 6px; bottom: 6px; padding: 3px 7px; border-radius: 6px; background: rgb(0 0 0 / .7); color: #fff; font-size: 9px; line-height: 1.2; font-style: normal; }
 .jg-more { display: block; padding: 14px 0; font-size: 13px; font-weight: 700; color: var(--sub); }
 .jg-next > div { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -555,8 +555,7 @@
 .jg-my-team.jg-on { border-color: var(--ink); }
 .jg-my-team small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
 .jg-my-team b { font-size: 14.5px; white-space: nowrap; }
-.jg-tlogo { width: 24px; height: 24px; object-fit: contain; flex: none; }
-.jg-tlogo.jg-big, .jg-tbadge.jg-big { width: 36px; height: 36px; }
+.jg-tbadge.jg-big { width: 36px; height: 36px; }
 .jg-stack { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
 .jg-stat-row { display: flex; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0; }
 .jg-stat { flex: 1; text-align: center; min-width: 0; }
@@ -580,7 +579,6 @@
 .jg-rank :is(th, td):nth-child(2) { text-align: left; }
 .jg-rank td > span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
 .jg-rank .jg-tbadge { width: 22px; height: 22px; border-radius: 6px; font-size: 9px; }
-.jg-rank .jg-tlogo { width: 22px; height: 22px; }
 .jg-rank .jg-me td { background: var(--point-soft); font-weight: 800; }
 .jg-cmt .jg-who time { font-weight: 500; color: var(--muted); }
 .jg-err { font-size: 13px; color: #B9330F; margin: 8px 0; }

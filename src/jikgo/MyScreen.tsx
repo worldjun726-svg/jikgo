@@ -5,7 +5,6 @@ import {nicknameOf,signOut} from '../accountApi';
 import {loadCurrentSeason,type CurrentSeason} from '../currentData';
 import {dayLabel,isPostseason,resultFor,sideOf,useMatches} from '../matchData';
 import {newsFor,shortTitle,useHighlights,useNews,useTeamVideos} from '../news';
-import {teamLogo} from '../logos';
 import {SPORTS,type Sport} from './data';
 import {FIXTURES,upcoming,type Fixture} from './fixtures';
 import {LEAGUES,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
@@ -14,11 +13,7 @@ import {toggleTeam,useMyTeams} from './myTeams';
 import {Thread} from './Reactions';
 import {c,Sheet,useSheet} from './ui';
 
-export function TeamBadge({team,big}:{team:MyTeam;big?:boolean}){
- const src=teamLogo(team.id),[failed,setFailed]=useState(false);
- return src&&!failed?<img className={c('tlogo'+(big?' big':''))} src={src} alt="" onError={()=>setFailed(true)}/>
-  :<span className={c('tbadge'+(big?' big':''))} style={{background:team.color}} aria-hidden="true">{team.code}</span>;
-}
+export const TeamBadge=({team,big}:{team:MyTeam;big?:boolean})=><span className={c('tbadge'+(big?' big':''))} style={{background:team.color}} aria-hidden="true">{team.code}</span>;
 
 // ── K리그 공식 자료 → 다른 종목과 같은 순위표 모양 ──
 let seasonCache:Promise<CurrentSeason>|null=null;

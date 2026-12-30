@@ -1,7 +1,5 @@
-import {withBase} from './base';
-
-// 출처: https://www.kleague.com/club/club.do?teamId=<code> 의 엠블럼을 public/media/emblems/<code>.png 로 저장해 사용한다.
-// 공식 사이트 이미지를 직접 불러오면 브라우저가 차단(ERR_BLOCKED_BY_ORB)하므로 사이트 안에 둔다.
+// 앱 팀 ID ↔ K리그 공식 구단 코드. scripts/ 의 자료 수집이 이 표를 읽는다.
+// 구단 엠블럼은 허락을 받을 때까지 쓰지 않는다(준 결정, 2026-12-30). 모든 종목이 팀 색과 글자 아이콘을 쓴다.
 export const clubCodes: Record<string,string> = {
  jeonbuk:'K05',ulsan:'K01',seoul:'K09',pohang:'K03',gimcheon:'K35',
  daejeon:'K10',gwangju:'K22',gangwon:'K21',anyang:'K27',suwonfc:'K29',
@@ -10,7 +8,3 @@ export const clubCodes: Record<string,string> = {
  cheongju:'K37',cheonan:'K38',gimpo:'K36',ansan:'K32',gyeongnam:'K20',hwaseong:'K39',
  paju:'K40',gimhae:'K41',yongin:'K42',
 };
-export function teamLogo(id:string){
- const code=clubCodes[id];
- return code?withBase(`/media/emblems/${code}.png`):undefined;
-}
