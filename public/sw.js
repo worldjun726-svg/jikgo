@@ -9,7 +9,7 @@
  *   · /media/ 처럼 이름이 고정된 파일은 캐시를 먼저 주고 뒤에서 새로 받아 둡니다(stale-while-revalidate).
  * - install 시 skipWaiting(), activate 시 오래된 캐시를 정리하고 clients.claim().
  */
-const VERSION = 'v2'; // v2: 기기에 저장돼 있던 구단 엠블럼을 지운다
+const VERSION = 'v3'; // v2: 구단 엠블럼, v3: 경기 상세 기록과 기사 사진 주소를 기기에서도 지운다
 const CACHE_PREFIX = 'jikgo-';
 const OLD_PREFIX = 'matchday-'; // 옛 이름으로 만든 캐시도 지운다
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;

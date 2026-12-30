@@ -153,7 +153,7 @@ export function GuideScreen({focus}:{focus?:string}){
   <p style={{fontSize:12.5,color:'var(--muted)',margin:'-4px 0 12px'}}>식당·주차장을 누르면 해당 위치 지도가 카드로 열려요.</p>
   <section id="jg-map" style={{marginBottom:24}}><div className={c('sec-head')}><h2>경기장 위치</h2><span>지도 · 길찾기</span></div><div className={c('item-list')}><button type="button" className={c('item item-btn')} onClick={()=>open(<PlaceSheet ground={g} place={{name:g.name,desc:g.city,meta:'경기장'}}/>)}><div><b>{g.name}</b><p>{g.addr}</p></div><span className={c('meta')}>지도 보기 ›</span></button></div></section>
   <div className={c('grid two')}>{list('food','주변 맛집','도보·근처')}{list('parking','주차장 · 교통','당일 팁')}</div>
-  <span className={c('demo-note')} style={{marginTop:12}}>식당 위치·주소는 Google 지도 기준이에요. 혼잡도와 팁은 예시예요.</span>
+  <span className={c('demo-note')} style={{marginTop:12}}>식당 위치·주소는 Google 지도 기준이에요. 혼잡도와 팁은 예시예요. 영업시간과 전화번호는 지도 앱에서 확인해 주세요.</span>
  </>;
 }
 

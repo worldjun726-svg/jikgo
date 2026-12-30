@@ -13,7 +13,7 @@ export interface Post {id:string;sport:Sport;stadium:string;tag:string;hot:boole
 export interface Match {id:string;sport:Sport;league:string;venue:string;time:string;today:boolean;home:string;homeCode:string;homeColor:string;away:string;awayCode:string;awayColor:string;homeLine:string[][];awayLine:string[][]}
 export interface Review {who:string;star:string;text:string}
 export interface Zone {id:string;label:string;kind:string;rating:string;photos:number;x:number;y:number;w:number;h:number;fill:string;stroke:string;view:string;mood:string;tip:string;facility:string;pov:string;sampleRev:Review[]}
-export interface Place {name:string;desc:string;meta:string;ok?:boolean;lat?:number;lng?:number;addr?:string;hours?:string;phone?:string;rating?:string;kakao?:string;url?:string}
+export interface Place {name:string;desc:string;meta:string;ok?:boolean;lat?:number;lng?:number;addr?:string;kakao?:string;url?:string}
 export interface Ground {name:string;sport:Sport;city:string;lat:number;lng:number;addr:string;url:string;zones:Zone[];food:Place[];parking:Place[]}
 
 export const POSTS:Post[]=[
@@ -231,9 +231,9 @@ export const MATCHES:Match[]=[
   away: "대한항공",
   awayCode: "KA",
   awayColor: "#0284C7",
-  homeLine: [ [ "아웃사이드", "김지한" ], [ "아포짓", "알리" ], [ "세터", "한태준" ], [ "리베로", "오재성" ]
+  homeLine: [ [ "아웃사이드", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
   ],
-  awayLine: [ [ "아웃사이드", "정지석" ], [ "아포짓", "임동혁" ], [ "세터", "한선수" ], [ "리베로", "정성민" ]
+  awayLine: [ [ "아웃사이드", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
   ]
  },
  {
@@ -249,9 +249,9 @@ export const MATCHES:Match[]=[
   away: "서울 SK",
   awayCode: "SK",
   awayColor: "#DC2626",
-  homeLine: [ [ "가드", "허훈" ], [ "포워드", "문성곤" ], [ "포워드", "하윤기" ], [ "센터", "해먼즈" ]
+  homeLine: [ [ "가드", "선수 1" ], [ "포워드", "선수 2" ], [ "포워드", "선수 3" ], [ "센터", "선수 4" ]
   ],
-  awayLine: [ [ "가드", "김선형" ], [ "포워드", "안영준" ], [ "포워드", "최부경" ], [ "센터", "워니" ]
+  awayLine: [ [ "가드", "선수 1" ], [ "포워드", "선수 2" ], [ "포워드", "선수 3" ], [ "센터", "선수 4" ]
   ]
  },
  {
@@ -267,9 +267,9 @@ export const MATCHES:Match[]=[
   away: "흥국생명",
   awayCode: "HP",
   awayColor: "#DB2777",
-  homeLine: [ [ "미들블로커", "양효진" ], [ "아포짓", "모마" ], [ "세터", "김다인" ], [ "리베로", "김연견" ]
+  homeLine: [ [ "미들블로커", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
   ],
-  awayLine: [ [ "아웃사이드", "김연경" ], [ "아포짓", "투트쿠" ], [ "세터", "이고은" ], [ "리베로", "신연경" ]
+  awayLine: [ [ "아웃사이드", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
   ]
  },
  {
@@ -285,9 +285,9 @@ export const MATCHES:Match[]=[
   away: "울산 HD",
   awayCode: "UH",
   awayColor: "#1E3A8A",
-  homeLine: [ [ "FW", "조영욱" ], [ "MF", "린가드" ], [ "MF", "기성용" ], [ "DF", "김주성" ]
+  homeLine: [ [ "FW", "선수 1" ], [ "MF", "선수 2" ], [ "MF", "선수 3" ], [ "DF", "선수 4" ]
   ],
-  awayLine: [ [ "FW", "주민규" ], [ "MF", "이동경" ], [ "MF", "이청용" ], [ "DF", "김영권" ]
+  awayLine: [ [ "FW", "선수 1" ], [ "MF", "선수 2" ], [ "MF", "선수 3" ], [ "DF", "선수 4" ]
   ]
  },
  {
@@ -303,9 +303,9 @@ export const MATCHES:Match[]=[
   away: "두산",
   awayCode: "DS",
   awayColor: "#172554",
-  homeLine: [ [ "선발", "임찬규" ], [ "1번", "홍창기" ], [ "3번", "오스틴" ], [ "4번", "문보경" ]
+  homeLine: [ [ "선발", "선수 1" ], [ "1번", "선수 2" ], [ "3번", "선수 3" ], [ "4번", "선수 4" ]
   ],
-  awayLine: [ [ "선발", "곽빈" ], [ "1번", "정수빈" ], [ "3번", "양의지" ], [ "4번", "김재환" ]
+  awayLine: [ [ "선발", "선수 1" ], [ "1번", "선수 2" ], [ "3번", "선수 3" ], [ "4번", "선수 4" ]
   ]
  },
  {
@@ -321,9 +321,9 @@ export const MATCHES:Match[]=[
   away: "젠지",
   awayCode: "GE",
   awayColor: "#7A6000",
-  homeLine: [ [ "탑", "제우스" ], [ "정글", "오너" ], [ "미드", "페이커" ], [ "원딜", "페이즈" ], [ "서포터", "케리아" ]
+  homeLine: [ [ "탑", "선수 1" ], [ "정글", "선수 2" ], [ "미드", "선수 3" ], [ "원딜", "선수 4" ], [ "서포터", "선수 5" ]
   ],
-  awayLine: [ [ "탑", "시우" ], [ "정글", "샤벨" ], [ "미드", "쵸비" ], [ "원딜", "룰러" ], [ "서포터", "클라우드" ]
+  awayLine: [ [ "탑", "선수 1" ], [ "정글", "선수 2" ], [ "미드", "선수 3" ], [ "원딜", "선수 4" ], [ "서포터", "선수 5" ]
   ]
  }
 ];
@@ -335,7 +335,7 @@ export const GROUNDS:Record<string,Ground>={
   city: "서울 송파",
   zones: [ { id: "1b", label: "1루 응원석", kind: "home", rating: "4.6", photos: 86, x: 268, y: 128, w: 94, h: 48, fill: "#FDEEE9", stroke: "#E84A27", view: "홈팀 응원단 · 내야 수비 정면", mood: "매우 활발 (응원가 떼창)", tip: "응원가를 미리 알아두면 재미 2배", facility: "화장실·편의점 도보 1분", pov: "right", sampleRev: [ { who: "직관러", star: "5.0", text: "홈 응원단 바로 옆이라 분위기 압도적이에요. 1루 쪽 내야 타구도 잘 보입니다." } ] }, { id: "3b", label: "3루 네이비", kind: "away", rating: "4.3", photos: 54, x: 38, y: 128, w: 94, h: 48, fill: "#EEF2F8", stroke: "#64748B", view: "내야 전체 조망 · 가성비 우수", mood: "적당히 활기찬 편", tip: "오후 경기 햇빛 주의(모자 권장)", facility: "매점 바로 뒤편", pov: "left", sampleRev: [ { who: "잠실토박이", star: "4.5", text: "314블록 중간열에서 그물 크게 안 거슬리고 전체 흐름 보기 좋아요." } ] }, { id: "ct", label: "중앙 테이블", kind: "table", rating: "4.8", photos: 41, x: 150, y: 210, w: 100, h: 38, fill: "#E6F4F1", stroke: "#0F766E", view: "포수 뒷시야 · 투구 궤적 선명", mood: "조용하게 집중 관람", tip: "테이블 있어 음식 먹기 최고", facility: "출입구 가장 가까움", pov: "center", sampleRev: [ { who: "야구보는날", star: "5.0", text: "스트라이크존·타구 방향 한눈에 들어와서 데이트 좌석으로 딱이에요." } ] }, { id: "of", label: "외야 자유석", kind: "away", rating: "4.1", photos: 39, x: 140, y: 14, w: 120, h: 34, fill: "#EEF2F8", stroke: "#64748B", view: "홈런볼 명당 · 그라운드 와이드뷰", mood: "가볍게 피크닉 느낌", tip: "일찍 가서 앞자리 선점 추천", facility: "치킨·맥주 부스 인접", pov: "far", sampleRev: [ { who: "치맥직관", star: "4.0", text: "날 선선할 때 외야에서 치맥하면 진짜 꿀맛이에요." } ] }
   ],
-  food: [ { name: "깐부치킨 잠실새내점", desc: "경기 전 포장·치맥 추천", meta: "도보 6분", lat: 37.510653, lng: 127.08093, addr: "서울특별시 송파구 잠실동 올림픽로8길 19", hours: "매일 08:00 – 01:00", phone: "02-418-0810", rating: "3.9", kakao: "https://place.map.kakao.com/16793929", url: "https://maps.google.com/?cid=7447067861628698162" }, { name: "보승회관 잠실새내역점", desc: "경기 후 국밥·뒷풀이 무난", meta: "도보 9분", lat: 37.510159, lng: 127.085659, addr: "서울특별시 송파구 석촌호수로 68", hours: "매장 정보 확인 필요", phone: "", rating: "4.0", kakao: "https://place.map.kakao.com/52278022", url: "https://maps.google.com/?cid=86672245912316399" }, { name: "잠실야구장 (구장 내 먹거리)", desc: "1루·3루 복도 푸드 부스 · 18시 이전 줄 덜 김", meta: "구장 안", lat: 37.512067, lng: 127.071827, addr: "서울특별시 송파구 올림픽로 19-2", hours: "경기 시작 2시간 전 ~ 종료 시", phone: "02-2202-3834", rating: "4.4", kakao: "https://place.map.kakao.com/20740490", url: "https://maps.google.com/?cid=5812418881093503048" }
+  food: [ { name: "깐부치킨 잠실새내점", desc: "경기 전 포장·치맥 추천", meta: "도보 6분", lat: 37.510653, lng: 127.08093, addr: "서울특별시 송파구 잠실동 올림픽로8길 19", kakao: "https://place.map.kakao.com/16793929", url: "https://maps.google.com/?cid=7447067861628698162" }, { name: "보승회관 잠실새내역점", desc: "경기 후 국밥·뒷풀이 무난", meta: "도보 9분", lat: 37.510159, lng: 127.085659, addr: "서울특별시 송파구 석촌호수로 68", kakao: "https://place.map.kakao.com/52278022", url: "https://maps.google.com/?cid=86672245912316399" }, { name: "잠실야구장 (구장 내 먹거리)", desc: "1루·3루 복도 푸드 부스 · 18시 이전 줄 덜 김", meta: "구장 안", lat: 37.512067, lng: 127.071827, addr: "서울특별시 송파구 올림픽로 19-2", kakao: "https://place.map.kakao.com/20740490", url: "https://maps.google.com/?cid=5812418881093503048" }
   ],
   parking: [ { name: "종합운동장 부설 주차장", desc: "평일 17시 이후 빠른 만차 · 출차 시 30분 이상 정체", meta: "혼잡", ok: false }, { name: "탄천 공영주차장", desc: "구장까지 도보 8분 · 비교적 회전 빠름", meta: "추천", ok: true }, { name: "지하철 2·9호선 종합운동장역", desc: "5·6번 출구 바로 앞 · 주말엔 대중교통 권장", meta: "가장 빠름", ok: true }
   ],
@@ -350,7 +350,7 @@ export const GROUNDS:Record<string,Ground>={
   city: "서울 마포",
   zones: [ { id: "n", label: "북측 응원석", kind: "home", rating: "4.7", photos: 72, x: 138, y: 18, w: 124, h: 34, fill: "#FDEEE9", stroke: "#E84A27", view: "골대 뒤 · 응원 열기 최고조", mood: "스탠딩·깃발 응원 활발", tip: "유니폼 챙겨 가면 몰입감 2배", facility: "북측 매점 2분", pov: "far", sampleRev: [ { who: "북측러", star: "5.0", text: "골 들어갈 때 분위기 진짜 미쳤어요." } ] }, { id: "e", label: "동측 일반석", kind: "table", rating: "4.5", photos: 63, x: 280, y: 102, w: 88, h: 66, fill: "#E6F4F1", stroke: "#0F766E", view: "하프라인 시야 · 전술 흐름 최적", mood: "가족·친구 관람 무난", tip: "상단보단 중단 10~15열 추천", facility: "화장실 넓고 쾌적", pov: "right", sampleRev: [ { who: "전술덕후", star: "4.5", text: "양쪽 골대 다 균형 있게 보여요." } ] }, { id: "w", label: "서측 지정석", kind: "away", rating: "4.4", photos: 48, x: 32, y: 102, w: 88, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "벤치·선수 입장 바로 보임", mood: "차분한 관람 분위기", tip: "저녁 경기 바람막이 챙기기", facility: "로비 접근성 우수", pov: "left", sampleRev: [ { who: "FC서울팬", star: "4.5", text: "선수들 입장할 때 진짜 가까워요." } ] }, { id: "s", label: "남측 원정석", kind: "away", rating: "4.2", photos: 31, x: 138, y: 214, w: 124, h: 34, fill: "#EEF2F8", stroke: "#64748B", view: "원정 팬 전용 구역", mood: "원정 응원 집중", tip: "동선 분리되어 입장 수월", facility: "남측 게이트 인접", pov: "center", sampleRev: [ { who: "원정러", star: "4.0", text: "입출구 동선 깔끔해서 좋았습니다." } ] }
   ],
-  food: [ { name: "망원시장", desc: "경기 전 닭강정·떡볶이 포장 추천", meta: "차량 7분", lat: 37.555902, lng: 126.906285, addr: "서울특별시 마포구 포은로6길 27", hours: "매일 09:00 – 21:00", phone: "02-335-3591", rating: "4.3", kakao: "https://place.map.kakao.com/18526234", url: "https://maps.google.com/?cid=17784676563566721318" }, { name: "서울월드컵경기장 주변", desc: "경기장 상가·편의시설 이용", meta: "도보 2분", lat: 37.568286, lng: 126.897259, addr: "서울특별시 마포구 월드컵로 240", hours: "매일 09:00 – 18:00 (경기일 변동)", phone: "02-2128-2002", rating: "4.4", kakao: "https://place.map.kakao.com/11512288", url: "https://maps.google.com/?cid=7497895517890560341" }
+  food: [ { name: "망원시장", desc: "경기 전 닭강정·떡볶이 포장 추천", meta: "차량 7분", lat: 37.555902, lng: 126.906285, addr: "서울특별시 마포구 포은로6길 27", kakao: "https://place.map.kakao.com/18526234", url: "https://maps.google.com/?cid=17784676563566721318" }, { name: "서울월드컵경기장 주변", desc: "경기장 상가·편의시설 이용", meta: "도보 2분", lat: 37.568286, lng: 126.897259, addr: "서울특별시 마포구 월드컵로 240", kakao: "https://place.map.kakao.com/11512288", url: "https://maps.google.com/?cid=7497895517890560341" }
   ],
   parking: [ { name: "월드컵경기장 지하 주차장", desc: "빅매치 당일 킥오프 1시간 전 만차 빈번", meta: "혼잡", ok: false }, { name: "평화의공원 주차장", desc: "도보 6분 거리 · 야외라 출차 수월한 편", meta: "추천", ok: true }
   ],
@@ -365,7 +365,7 @@ export const GROUNDS:Record<string,Ground>={
   city: "경기 수원",
   zones: [ { id: "f1", label: "1층 사이드", kind: "home", rating: "4.8", photos: 59, x: 126, y: 202, w: 148, h: 38, fill: "#FDEEE9", stroke: "#E84A27", view: "코트 코앞 · 선수 숨소리·신발 소리", mood: "집중감 최고", tip: "사진 찍기 제일 좋은 구역", facility: "출입구 도보 1분", pov: "center", sampleRev: [ { who: "버저비터", star: "5.0", text: "덩크랑 블록 바로 앞에서 보면 소름 돋아요." } ] }, { id: "f2", label: "2층 중앙석", kind: "table", rating: "4.5", photos: 34, x: 126, y: 24, w: 148, h: 38, fill: "#E6F4F1", stroke: "#0F766E", view: "세트 오펜스·수비 대형 한눈에", mood: "편안한 관람", tip: "첫 농구 직관이면 여기 추천", facility: "매점 바로 앞", pov: "far", sampleRev: [ { who: "직관입문", star: "4.5", text: "전체 코트가 시원하게 보여서 이해하기 쉬웠어요." } ] }, { id: "ch", label: "응원 지정석", kind: "away", rating: "4.4", photos: 42, x: 286, y: 100, w: 84, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "치어리더·응원단 바로 옆", mood: "활기찬 홈 응원", tip: "클래퍼 꼭 챙기기", facility: "1층 복도 인접", pov: "right", sampleRev: [ { who: "수원팬", star: "4.5", text: "작전타임마다 진짜 신나요." } ] }
   ],
-  food: [ { name: "구포잔치국수", desc: "경기 전 빠른 한 끼 추천", meta: "차량 5분", lat: 37.271401, lng: 126.959495, addr: "경기도 수원시 권선구 금곡동 1140-6", hours: "매일 09:30 – 20:00", phone: "031-227-0810", rating: "4.1", kakao: "https://place.map.kakao.com/2037742971", url: "https://maps.google.com/?cid=3518536642321618507" }, { name: "KT소닉붐 아레나 내 분식·음료", desc: "하프타임 줄 기니 2쿼터 종료 2분 전 이동", meta: "구장 안", lat: 37.276315, lng: 126.948298, addr: "경기도 수원시 권선구 서수원로577번길 171", hours: "평일 06:00–22:00 · 주말 09:00–18:00", phone: "031-259-5400", rating: "4.3", kakao: "https://place.map.kakao.com/1676273465", url: "https://maps.google.com/?cid=12792704238643095174" }
+  food: [ { name: "구포잔치국수", desc: "경기 전 빠른 한 끼 추천", meta: "차량 5분", lat: 37.271401, lng: 126.959495, addr: "경기도 수원시 권선구 금곡동 1140-6", kakao: "https://place.map.kakao.com/2037742971", url: "https://maps.google.com/?cid=3518536642321618507" }, { name: "KT소닉붐 아레나 내 분식·음료", desc: "하프타임 줄 기니 2쿼터 종료 2분 전 이동", meta: "구장 안", lat: 37.276315, lng: 126.948298, addr: "경기도 수원시 권선구 서수원로577번길 171", kakao: "https://place.map.kakao.com/1676273465", url: "https://maps.google.com/?cid=12792704238643095174" }
   ],
   parking: [ { name: "아레나 지상 주차장", desc: "주말 경기 1시간 전 도착 권장", meta: "보통", ok: true }, { name: "인근 공영주차장", desc: "도보 5분 · 출차 대기 짧음", meta: "추천", ok: true }
   ],
@@ -380,7 +380,7 @@ export const GROUNDS:Record<string,Ground>={
   city: "서울 중구",
   zones: [ { id: "v1", label: "1층 코트사이드", kind: "home", rating: "4.7", photos: 68, x: 126, y: 202, w: 148, h: 38, fill: "#FDEEE9", stroke: "#E84A27", view: "스파이크 속도감 체감 최고", mood: "현장감 압도적", tip: "시야 막힘 거의 없음", facility: "화장실 바로 연결", pov: "center", sampleRev: [ { who: "배구러버", star: "5.0", text: "공 때리는 소리가 진짜 다름." } ] }, { id: "v2", label: "2층 중앙", kind: "table", rating: "4.5", photos: 45, x: 126, y: 24, w: 148, h: 38, fill: "#E6F4F1", stroke: "#0F766E", view: "네트 위 랠리 전체 동선 한눈에", mood: "쾌적하고 조망 우수", tip: "동대입구역에서 들어오기 쉬움", facility: "로비 가까움", pov: "far", sampleRev: [ { who: "주말직관", star: "4.5", text: "장충은 어디 앉아도 가깝긴 하네요." } ] }, { id: "v3", label: "엔드라인", kind: "away", rating: "4.3", photos: 29, x: 34, y: 100, w: 84, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "서브 코스가 정면으로 보임", mood: "가성비 좋음", tip: "공 날아올 수 있어 집중", facility: "출구 인접", pov: "left", sampleRev: [ { who: "가성비러", star: "4.2", text: "가격 대비 서브 궤적 보는 재미가 커요." } ] }
   ],
-  food: [ { name: "평안도족발집", desc: "직관 끝나고 뒷풀이 정석 코스", meta: "도보 5분", lat: 37.560223, lng: 127.006034, addr: "서울특별시 중구 장충단로 174-6", hours: "화–일 11:00 – 21:00 (월 휴무)", phone: "02-2279-9759", rating: "4.2", kakao: "https://place.map.kakao.com/11221819", url: "https://maps.google.com/?cid=5654246037001569386" }, { name: "장모네순대국밥", desc: "혼밥·빠른 식사 추천", meta: "도보 4분", lat: 37.560248, lng: 127.004961, addr: "서울특별시 중구 장충동2가 187-26", hours: "매일 11:00 – 21:00", phone: "02-2277-5919", rating: "4.0", kakao: "https://place.map.kakao.com/16040014", url: "https://maps.google.com/?cid=3325197059238190835" }
+  food: [ { name: "평안도족발집", desc: "직관 끝나고 뒷풀이 정석 코스", meta: "도보 5분", lat: 37.560223, lng: 127.006034, addr: "서울특별시 중구 장충단로 174-6", kakao: "https://place.map.kakao.com/11221819", url: "https://maps.google.com/?cid=5654246037001569386" }, { name: "장모네순대국밥", desc: "혼밥·빠른 식사 추천", meta: "도보 4분", lat: 37.560248, lng: 127.004961, addr: "서울특별시 중구 장충동2가 187-26", kakao: "https://place.map.kakao.com/16040014", url: "https://maps.google.com/?cid=3325197059238190835" }
   ],
   parking: [ { name: "체육관 지하 주차장", desc: "협소해서 경기일엔 금방 만차", meta: "혼잡", ok: false }, { name: "3호선 동대입구역 5번 출구", desc: "출구 나오자마자 바로 체육관 연결", meta: "최고", ok: true }
   ],
@@ -393,9 +393,9 @@ export const GROUNDS:Record<string,Ground>={
   name: "치지직 롤파크",
   sport: "e스포츠",
   city: "서울 종로",
-  zones: [ { id: "es", label: "정면 앞쪽", kind: "home", rating: "4.8", photos: 64, x: 138, y: 214, w: 124, h: 34, fill: "#FDEEE9", stroke: "#E84A27", view: "선수 표정과 손놀림까지 가까이", mood: "함성이 가장 큰 구역", tip: "응원 도구는 뒷사람 시야 안 가리게", facility: "입구 쪽 화장실 이용", pov: "center", sampleRev: [ { who: "페이커보러옴", star: "5.0", text: "선수들 입장할 때 진짜 코앞이에요." } ] }, { id: "en", label: "맞은편 중앙", kind: "table", rating: "4.6", photos: 38, x: 138, y: 18, w: 124, h: 34, fill: "#E6F4F1", stroke: "#0F766E", view: "무대와 큰 화면이 한눈에", mood: "경기에 집중하기 좋음", tip: "첫 직관이면 여기 추천", facility: "카페 가까움", pov: "far", sampleRev: [ { who: "한타직관", star: "4.5", text: "한타 볼 때 화면이 시원하게 다 보여요." } ] }, { id: "ew", label: "왼쪽 블록", kind: "away", rating: "4.4", photos: 27, x: 32, y: 102, w: 88, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "왼쪽 팀 선수석이 가까움", mood: "팀 응원 위주", tip: "응원팀이 앉는 쪽을 미리 확인", facility: "통로 가까움", pov: "left", sampleRev: [ { who: "서폿유저", star: "4.5", text: "응원팀 바로 옆이라 콜 하는 모습이 보여요." } ] }, { id: "ee", label: "오른쪽 블록", kind: "away", rating: "4.4", photos: 25, x: 280, y: 102, w: 88, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "오른쪽 팀 선수석이 가까움", mood: "팀 응원 위주", tip: "화면은 고개를 살짝 돌려서 봐요", facility: "통로 가까움", pov: "right", sampleRev: [ { who: "정글차이", star: "4.3", text: "선수석은 가깝고 화면은 비스듬히 보여요." } ] }
+  zones: [ { id: "es", label: "정면 앞쪽", kind: "home", rating: "4.8", photos: 64, x: 138, y: 214, w: 124, h: 34, fill: "#FDEEE9", stroke: "#E84A27", view: "선수 표정과 손놀림까지 가까이", mood: "함성이 가장 큰 구역", tip: "응원 도구는 뒷사람 시야 안 가리게", facility: "입구 쪽 화장실 이용", pov: "center", sampleRev: [ { who: "종각직관러", star: "5.0", text: "선수들 입장할 때 진짜 코앞이에요." } ] }, { id: "en", label: "맞은편 중앙", kind: "table", rating: "4.6", photos: 38, x: 138, y: 18, w: 124, h: 34, fill: "#E6F4F1", stroke: "#0F766E", view: "무대와 큰 화면이 한눈에", mood: "경기에 집중하기 좋음", tip: "첫 직관이면 여기 추천", facility: "카페 가까움", pov: "far", sampleRev: [ { who: "한타직관", star: "4.5", text: "한타 볼 때 화면이 시원하게 다 보여요." } ] }, { id: "ew", label: "왼쪽 블록", kind: "away", rating: "4.4", photos: 27, x: 32, y: 102, w: 88, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "왼쪽 팀 선수석이 가까움", mood: "팀 응원 위주", tip: "응원팀이 앉는 쪽을 미리 확인", facility: "통로 가까움", pov: "left", sampleRev: [ { who: "서폿유저", star: "4.5", text: "응원팀 바로 옆이라 콜 하는 모습이 보여요." } ] }, { id: "ee", label: "오른쪽 블록", kind: "away", rating: "4.4", photos: 25, x: 280, y: 102, w: 88, h: 66, fill: "#EEF2F8", stroke: "#64748B", view: "오른쪽 팀 선수석이 가까움", mood: "팀 응원 위주", tip: "화면은 고개를 살짝 돌려서 봐요", facility: "통로 가까움", pov: "right", sampleRev: [ { who: "정글차이", star: "4.3", text: "선수석은 가깝고 화면은 비스듬히 보여요." } ] }
   ],
-  food: [ { name: "롤파크 안 카페", desc: "경기 전 팝콘·음료 사기 좋은 곳", meta: "경기장 안", addr: "서울특별시 종로구 종로 33 그랑서울 3층", hours: "경기 날 운영 시간 확인 필요" }, { name: "종각 젊음의거리", desc: "경기 끝나고 뒷풀이할 식당이 모인 골목", meta: "걸어서 이동", lat: 37.5696, lng: 126.9847, addr: "서울특별시 종로구 관철동 일대", url: "https://www.google.com/maps/search/?api=1&query=%EC%A2%85%EA%B0%81%20%EC%A0%8A%EC%9D%8C%EC%9D%98%EA%B1%B0%EB%A6%AC" }
+  food: [ { name: "롤파크 안 카페", desc: "경기 전 팝콘·음료 사기 좋은 곳", meta: "경기장 안", addr: "서울특별시 종로구 종로 33 그랑서울 3층" }, { name: "종각 젊음의거리", desc: "경기 끝나고 뒷풀이할 식당이 모인 골목", meta: "걸어서 이동", lat: 37.5696, lng: 126.9847, addr: "서울특별시 종로구 관철동 일대", url: "https://www.google.com/maps/search/?api=1&query=%EC%A2%85%EA%B0%81%20%EC%A0%8A%EC%9D%8C%EC%9D%98%EA%B1%B0%EB%A6%AC" }
   ],
   parking: [ { name: "그랑서울 주차장", desc: "15분에 2,000원 · 하루 최대 40,000원 (2026년 10월 기준)", meta: "비쌈", ok: false }, { name: "지하철 1호선 종각역", desc: "역에서 가까움 · 5호선 광화문역에서도 걸어올 수 있음", meta: "추천", ok: true }
   ],

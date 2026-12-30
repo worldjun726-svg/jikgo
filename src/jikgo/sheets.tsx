@@ -90,9 +90,9 @@ export function MatchSheet({match:m}:{match:Match}){
 export function PlaceSheet({ground:g,place:p}:{ground:Ground;place:Place}){
  const lat=p.lat??g.lat,lng=p.lng??g.lng,q=encodeURIComponent(p.name);
  const link={target:'_blank',rel:'noreferrer'};
- return <Sheet label={p.name} title={<div><h3>{p.name}{p.rating&&<span style={{fontSize:13,color:'var(--point)'}}> ★ {p.rating}</span>}</h3><p style={{fontSize:12.5,color:'var(--muted)',marginTop:3}}>{p.meta} · {p.desc}</p></div>}>
+ return <Sheet label={p.name} title={<div><h3>{p.name}</h3><p style={{fontSize:12.5,color:'var(--muted)',marginTop:3}}>{p.meta} · {p.desc}</p></div>}>
   <div className={c('map-card')} style={{marginBottom:12}}><iframe src={`https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=ko&output=embed`} title={p.name+' 지도'} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></div>
-  <div className={c('place-info-list')}>{([['주소',p.addr??g.addr],['운영시간',p.hours],['전화',p.phone]] as const).map(([k,v])=>v&&<div key={k} className={c('pi-row')}><b>{k}</b><span>{v}</span></div>)}</div>
+  <div className={c('place-info-list')}><div className={c('pi-row')}><b>주소</b><span>{p.addr??g.addr}</span></div></div>
   <div className={c('map-btns')}><a className={c('map-app-btn kakao')} href={p.kakao??'https://map.kakao.com/link/search/'+q} {...link}>카카오맵</a><a className={c('map-app-btn naver')} href={'https://map.naver.com/p/search/'+q} {...link}>네이버지도</a></div>
   <a className={c('map-sub-link')} href={p.url??g.url} {...link}>Google 지도에서 열기 ›</a>
  </Sheet>;

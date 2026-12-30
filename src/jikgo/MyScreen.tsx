@@ -66,7 +66,7 @@ export const TalkSheet=({team}:{team:MyTeam})=><Sheet label={team.name+' 팬 톡
 
 const dateLabel=(d:string)=>new Date(d+'T00:00:00+09:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Seoul'});
 
-// ── 뉴스 ── 축구는 K리그 공식 기사, 나머지 종목은 구단 공식 유튜브의 새 영상. 썸네일은 원본 주소를 그대로 불러온다.
+// ── 뉴스 ── 축구는 K리그 공식 기사(제목과 링크만, 사진은 쓰지 않는다)와 하이라이트, 나머지 종목은 구단 공식 유튜브의 새 영상. 썸네일은 유튜브 것만 불러온다.
 interface Story {key:string;title:string;date:string|null;from:string;url:string;thumb:string|null;video:boolean}
 function Thumb({story,team}:{story:Story;team:MyTeam}){
  const [failed,setFailed]=useState(false);
@@ -76,7 +76,7 @@ function News({team}:{team:MyTeam}){
  const soccer=team.sport==='축구',{data,error}=useNews(soccer),highlights=useHighlights(soccer?team.id:undefined),videos=useTeamVideos(soccer?undefined:team.id);
  const loading=soccer?!data&&!error:!videos;
  const stories:Story[]=soccer
-  ?[...(data?newsFor(team,data.items,5):[]).map(n=>({key:'n'+n.seq,title:n.title,date:n.date,from:'K리그 공식',url:n.url,thumb:n.thumb,video:false})),...(highlights??[]).map(v=>({key:'v'+v.seq,title:shortTitle(v.title),date:v.date,from:'하이라이트 영상',url:v.url,thumb:v.thumb,video:true}))].slice(0,6)
+  ?[...(data?newsFor(team,data.items,3):[]).map(n=>({key:'n'+n.seq,title:n.title,date:n.date,from:'K리그 공식',url:n.url,thumb:null,video:false})),...(highlights??[]).map(v=>({key:'v'+v.seq,title:shortTitle(v.title),date:v.date,from:'하이라이트 영상',url:v.url,thumb:v.thumb,video:true}))].slice(0,6)
   :(videos??[]).map(v=>({key:v.id,title:v.title,date:v.date,from:'구단 공식 유튜브',url:'https://www.youtube.com/watch?v='+v.id,thumb:`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,video:true}));
  // 맨 위 큰 자리에는 사진이 있는 소식을 둔다.
  const lead=stories.findIndex(n=>n.thumb);if(lead>0)stories.unshift(...stories.splice(lead,1));

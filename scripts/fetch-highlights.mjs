@@ -20,7 +20,7 @@ async function list(code) {
     const thumb = /<img src="([^"]+)"/.exec(body)?.[1] ?? null;
     const yt = thumb && /i\.ytimg\.com\/vi\/([\w-]{6,})\//.exec(thumb)?.[1];
     const date = /<span>(\d{4}\.\d{2}\.\d{2})<\/span>/.exec(body)?.[1] ?? null;
-    items.push({seq: Number(m[1]), title: clean(title), date: date && date.replaceAll('.', '-'), thumb: yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : thumb,
+    items.push({seq: Number(m[1]), title: clean(title), date: date && date.replaceAll('.', '-'), thumb: yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : null, // 유튜브가 아닌 사진은 쓰지 않는다
       url: yt ? `https://www.youtube.com/watch?v=${yt}` : `${BASE}/video_view.do?seq=${m[1]}&category=highlight`});
     if (items.length >= PER_CLUB) break;
   }
