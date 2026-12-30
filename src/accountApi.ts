@@ -167,19 +167,6 @@ export async function setFavorite(userId: string, kind: FavoriteKind, itemId: st
   if (error && error.code !== '23505') throw error; // 23505: 이미 저장됨
 }
 
-// ── 팬 톡 ── target 예: 'team:seoul', 'team:kbo-lg'
-export interface Comment { id: number; user_id: string; nickname: string; body: string; created_at: string }
-export async function listComments(target: string) {
-  if (!supabase) return [];
-  const {data, error} = await supabase.from('comments').select('id,user_id,nickname,body,created_at').eq('target', target).order('created_at', {ascending: false}).limit(50);
-  if (error) throw error;
-  return data as Comment[];
-}
-export async function addComment(user: User, target: string, body: string) {
-  if (!supabase) return;
-  const {error} = await supabase.from('comments').insert({user_id: user.id, nickname: nicknameOf(user), target, body});
-  if (error) throw new Error(error.message.includes('가입 마무리') ? '가입 마무리(닉네임·약관 동의)를 먼저 해 주세요.' : error.message.includes('잠시 후') ? '잠시 후 다시 써 주세요.' : '글을 올리지 못했습니다. 300자 이내로 써 주세요.');
-}
 // 글쓴이들의 프로필 사진(회원 id → 사진). 서버에 기능이 없으면(SQL 실행 전) null 이고, 이때는 신고도 숨긴다.
 export async function listPhotos(ids: string[]): Promise<Record<string, string> | null> {
   if (!supabase) return null;
@@ -192,9 +179,4 @@ export async function reportContent(commentId: number, kind: ReportKind, reason:
   const {error} = await need().rpc('report_content', {p_comment: commentId, p_kind: kind, p_reason: reason, p_detail: detail});
   // P0001: 서버가 한국어로 적어 보낸 안내
   if (error) throw new Error(error.code === 'P0001' ? error.message : '신고하지 못했어요. 잠시 후 다시 시도해 주세요.');
-}
-export async function deleteComment(id: number) {
-  if (!supabase) return;
-  const {error} = await supabase.from('comments').delete().eq('id', id);
-  if (error) throw new Error('글을 지우지 못했습니다.');
 }
