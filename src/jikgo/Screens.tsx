@@ -161,4 +161,4 @@ export function WriteFab(){
  const {open}=useSheet(),{guard}=useMember();
  return <button type="button" className={c('fab')} aria-label="글쓰기" onClick={()=>guard(()=>open(<WriteSheet/>))}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>;
 }
-export const Foot=()=><div className={c('foot')}><p>경기·좌석 정보와 '예시'라고 적힌 글은 화면을 보여 주기 위한 예시예요. 나머지 글은 회원이 직접 쓴 글이에요.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;
+export const Foot=()=><div className={c('foot')}><p>JIKGO!는 팬이 만든 비공식 사이트예요. KBO, K리그, KBL, KOVO, LCK와 각 구단의 공식 서비스가 아니고, 제휴하거나 후원받지 않아요. 리그와 구단의 이름과 상표는 각 권리자의 것이에요.</p><p>경기·좌석 정보와 '예시'라고 적힌 글은 화면을 보여 주기 위한 예시예요. 나머지 글은 회원이 직접 쓴 글이에요.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;
