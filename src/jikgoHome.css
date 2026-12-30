@@ -597,7 +597,6 @@
 .jg-legal table { width: 100%; border-collapse: collapse; }
 .jg-legal :is(td, th) { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); word-break: keep-all; }
 .jg-legal-draft { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--surface); font-size: 12.5px; color: var(--sub); }
-.jg-src.jg-example { color: var(--point); font-weight: 700; }
 
 /* 손가락 좋아요·싫어요와 신고 */
 .jg-post-open { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }

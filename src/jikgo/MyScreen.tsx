@@ -29,12 +29,16 @@ function kleagueTable(data:CurrentSeason,league:1|2):LeagueTable{
 }
 const ext={target:'_blank',rel:'noreferrer'};
 const Kovo=()=><a href={KOVO_URL} {...ext}>KOVO 공식 홈페이지</a>;
-const Source=({t}:{t:LeagueTable})=>t.example?<p className={c('src example')}>{t.label}. 실제 순위는 <Kovo/>에서 볼 수 있어요</p>:<p className={c('src')}>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a></p>;
+const Source=({t}:{t:LeagueTable})=><p className={c('src')}>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a></p>;
+
+// ── 배구 순위 ── 순위 자료를 싣지 않고 연맹 공식 홈페이지로 연결한다.
+const KovoTable=({team}:{team:MyTeam})=><section aria-labelledby="my-table"><div className={c('sec-head')}><h2 id="my-table">순위</h2><span>{LEAGUES[team.league].name}</span></div>
+ <p className={c('src')}>순위는 <Kovo/>에서 볼 수 있어요</p></section>;
 
 // ── 기록 ──
 function Record({team,table}:{team:MyTeam;table?:LeagueTable}){
  const row=table?.rows.find(r=>r.id===team.id);
- return <section aria-labelledby="my-record"><div className={c('sec-head')}><h2 id="my-record">기록</h2><span>{LEAGUES[team.league].name}{table?.example?' · 예시':''}</span></div>
+ return <section aria-labelledby="my-record"><div className={c('sec-head')}><h2 id="my-record">기록</h2><span>{LEAGUES[team.league].name}</span></div>
   {row&&table?<><div className={c('stat-row')}>{([['순위',row.rank+'위'],['경기',row.played],['승',row.w],...(table.rows.some(r=>r.d)?[['무',row.d]]:[]),['패',row.l],row.points!=null?['승점',row.points]:['승률',winRate(row)]] as [string,string|number][]).map(([k,v])=><div key={k} className={c('stat')}><b>{v}</b><span>{k}</span></div>)}</div><Source t={table}/></>
    :<div className={c('empty')}>아직 이번 시즌 기록을 준비하지 못했어요.</div>}
   {team.sport==='축구'&&<SoccerDetail team={team}/>}
@@ -54,7 +58,7 @@ function SoccerDetail({team}:{team:MyTeam}){
 function Table({team,table}:{team:MyTeam;table?:LeagueTable}){
  if(!table)return null;
  const draws=table.rows.some(r=>r.d),points=table.rows.some(r=>r.points!=null);
- return <section aria-labelledby="my-table"><div className={c('sec-head')}><h2 id="my-table">순위</h2><span>{LEAGUES[team.league].name}{table.example?' · 예시':''}</span></div>
+ return <section aria-labelledby="my-table"><div className={c('sec-head')}><h2 id="my-table">순위</h2><span>{LEAGUES[team.league].name}</span></div>
   <table className={c('rank')}><thead><tr><th>순위</th><th>팀</th><th>경기</th><th>승</th>{draws&&<th>무</th>}<th>패</th><th>{points?'승점':'승률'}</th></tr></thead>
    <tbody>{table.rows.map(r=>{const t=teamById(r.id)!;return <tr key={r.id} className={r.id===team.id?c('me'):''} aria-current={r.id===team.id||undefined}><td>{r.rank}</td><td><span><TeamBadge team={t}/>{t.short}</span></td><td>{r.played}</td><td>{r.w}</td>{draws&&<td>{r.d}</td>}<td>{r.l}</td><td><b>{points?r.points:winRate(r)}</b></td></tr>})}</tbody></table>
   <Source t={table}/></section>;
@@ -102,7 +106,7 @@ function TeamView({team}:{team:MyTeam}){
  const soccer=team.league==='k1'||team.league==='k2',{data,error}=useSeason(soccer);
  const table=soccer?data?kleagueTable(data,team.league==='k1'?1:2):undefined:TABLES[team.league];
  return <div className={c('grid two')}>
-  <div className={c('stack')}>{soccer&&!data?<div className={c('empty')}>{error?'기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.':'기록을 불러오는 중이에요.'}</div>:<><Record team={team} table={table}/><Table team={team} table={table}/></>}</div>
+  <div className={c('stack')}>{soccer&&!data?<div className={c('empty')}>{error?'기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.':'기록을 불러오는 중이에요.'}</div>:team.sport==='배구'?<KovoTable team={team}/>:<><Record team={team} table={table}/><Table team={team} table={table}/></>}</div>
   <div className={c('stack')}><News team={team}/><NextGames team={team}/></div>
  </div>;
 }
