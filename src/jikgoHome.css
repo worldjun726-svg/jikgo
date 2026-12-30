@@ -200,7 +200,7 @@
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
 }
 .jg-team-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.jg-team-side.jg-away { justify-content: flex-end; flex-direction: row-reverse; text-align: right; }
+.jg-team-side.jg-away { justify-content: flex-start; flex-direction: row-reverse; text-align: right; }
 .jg-tbadge {
   width: 30px; height: 30px; border-radius: 9px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
@@ -208,6 +208,12 @@
 }
 .jg-tname { font-size: 14.5px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jg-m2-vs { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; }
+.jg-m2-score { font-size: 17px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jg-m2-score .jg-top { color: var(--ink); font-weight: 900; }
+.jg-days { display: grid; gap: 20px; }
+.jg-day { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.jg-day b { margin-left: 7px; color: var(--point); font-size: 12px; }
+@media (min-width: 900px) { .jg-days { grid-template-columns: 1fr 1fr; align-items: start; } }
 .jg-m2-venue { font-size: 12px; color: var(--muted); margin-top: 8px; }
 /* Compact match rows (IMG_9839 style + tiny team badges) */
 .jg-matches-plain { border-top: 1.5px solid var(--ink); }
@@ -382,10 +388,6 @@
   background: var(--ink); color: var(--bg); border-radius: 999px;
   padding: 0 16px; height: 42px; font-size: 13px; font-weight: 700; flex: none;
 }
-.jg-lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.jg-lineup-col h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); }
-.jg-lineup-col li { list-style: none; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
-.jg-lineup-col li span { color: var(--muted); font-size: 11.5px; }
 
 .jg-hidden { display: none !important; }
 .jg-empty { padding: 36px 0; text-align: center; color: var(--muted); font-size: 13.5px; }

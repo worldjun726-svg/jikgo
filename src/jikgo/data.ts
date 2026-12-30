@@ -1,5 +1,5 @@
 // JIKGO! 화면 예시 자료. 준이 준 Pickle 시안(2026-12-30)의 내용을 그대로 옮겼다.
-// 글·라인업·좌석 평점·후기·주차 혼잡도는 실제 정보가 아니다. 진짜 자료가 생기면 이 파일의 해당 묶음을 바꾼다.
+// 글·좌석 평점·후기·주차 혼잡도는 실제 정보가 아니다. 진짜 자료가 생기면 이 파일의 해당 묶음을 바꾼다.
 // 인기 토픽은 조회수(views)가 많은 순서로 뽑는다. 지금 조회수는 예시 숫자다.
 // 처음 만나는 사람끼리도 일정과 마음이 맞으면 같이 가자고 제안하는 말머리. 이름을 바꾸려면 여기만 고치면 된다.
 export const MEET='같이 ㄱ?';
@@ -10,7 +10,6 @@ export const HOME_FILTERS:Filter[]=['전체',...SPORTS];
 export const FILTERS:Filter[]=[...HOME_FILTERS,MEET];
 export interface Reply {who:string;text:string}
 export interface Post {id:string;sport:Sport;stadium:string;tag:string;hot:boolean;title:string;body:string;author:string;minutesAgo:number;likes:number;views?:number;topic?:string;delta?:string;comments:Reply[]}
-export interface Match {id:string;sport:Sport;league:string;venue:string;time:string;today:boolean;home:string;homeCode:string;homeColor:string;away:string;awayCode:string;awayColor:string;homeLine:string[][];awayLine:string[][]}
 export interface Review {who:string;star:string;text:string}
 export interface Zone {id:string;label:string;kind:string;rating:string;photos:number;x:number;y:number;w:number;h:number;fill:string;stroke:string;view:string;mood:string;tip:string;facility:string;pov:string;sampleRev:Review[]}
 export interface Place {name:string;desc:string;meta:string;ok?:boolean;lat?:number;lng?:number;addr?:string;kakao?:string;url?:string}
@@ -214,117 +213,6 @@ export const POSTS:Post[]=[
   topic: "평일 저녁 장충, 같이 가 볼래요?",
   delta: "NEW",
   comments: []
- }
-];
-
-export const MATCHES:Match[]=[
- {
-  id: "m1",
-  sport: "배구",
-  league: "프로배구 · V-리그 남자",
-  venue: "장충체육관",
-  time: "19:00",
-  today: true,
-  home: "우리카드",
-  homeCode: "WC",
-  homeColor: "#1E40AF",
-  away: "대한항공",
-  awayCode: "KA",
-  awayColor: "#0284C7",
-  homeLine: [ [ "아웃사이드", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
-  ],
-  awayLine: [ [ "아웃사이드", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
-  ]
- },
- {
-  id: "m2",
-  sport: "농구",
-  league: "프로농구 · KBL",
-  venue: "수원 KT아레나",
-  time: "19:00",
-  today: false,
-  home: "수원 KT",
-  homeCode: "KT",
-  homeColor: "#111827",
-  away: "서울 SK",
-  awayCode: "SK",
-  awayColor: "#DC2626",
-  homeLine: [ [ "가드", "선수 1" ], [ "포워드", "선수 2" ], [ "포워드", "선수 3" ], [ "센터", "선수 4" ]
-  ],
-  awayLine: [ [ "가드", "선수 1" ], [ "포워드", "선수 2" ], [ "포워드", "선수 3" ], [ "센터", "선수 4" ]
-  ]
- },
- {
-  id: "m3",
-  sport: "배구",
-  league: "프로배구 · V-리그 여자",
-  venue: "수원체육관",
-  time: "19:00",
-  today: false,
-  home: "현대건설",
-  homeCode: "HW",
-  homeColor: "#1D4ED8",
-  away: "흥국생명",
-  awayCode: "HP",
-  awayColor: "#DB2777",
-  homeLine: [ [ "미들블로커", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
-  ],
-  awayLine: [ [ "아웃사이드", "선수 1" ], [ "아포짓", "선수 2" ], [ "세터", "선수 3" ], [ "리베로", "선수 4" ]
-  ]
- },
- {
-  id: "m4",
-  sport: "축구",
-  league: "K리그1",
-  venue: "서울월드컵경기장",
-  time: "19:30",
-  today: false,
-  home: "FC서울",
-  homeCode: "FS",
-  homeColor: "#B91C1C",
-  away: "울산 HD",
-  awayCode: "UH",
-  awayColor: "#1E3A8A",
-  homeLine: [ [ "FW", "선수 1" ], [ "MF", "선수 2" ], [ "MF", "선수 3" ], [ "DF", "선수 4" ]
-  ],
-  awayLine: [ [ "FW", "선수 1" ], [ "MF", "선수 2" ], [ "MF", "선수 3" ], [ "DF", "선수 4" ]
-  ]
- },
- {
-  id: "m5",
-  sport: "야구",
-  league: "프로야구 · KBO",
-  venue: "잠실야구장",
-  time: "18:30",
-  today: false,
-  home: "LG",
-  homeCode: "LG",
-  homeColor: "#9F1239",
-  away: "두산",
-  awayCode: "DS",
-  awayColor: "#172554",
-  homeLine: [ [ "선발", "선수 1" ], [ "1번", "선수 2" ], [ "3번", "선수 3" ], [ "4번", "선수 4" ]
-  ],
-  awayLine: [ [ "선발", "선수 1" ], [ "1번", "선수 2" ], [ "3번", "선수 3" ], [ "4번", "선수 4" ]
-  ]
- },
- {
-  id: "m6",
-  sport: "e스포츠",
-  league: "e스포츠 · LCK",
-  venue: "치지직 롤파크",
-  time: "19:00",
-  today: false,
-  home: "T1",
-  homeCode: "T1",
-  homeColor: "#C8102E",
-  away: "젠지",
-  awayCode: "GE",
-  awayColor: "#7A6000",
-  homeLine: [ [ "탑", "선수 1" ], [ "정글", "선수 2" ], [ "미드", "선수 3" ], [ "원딜", "선수 4" ], [ "서포터", "선수 5" ]
-  ],
-  awayLine: [ [ "탑", "선수 1" ], [ "정글", "선수 2" ], [ "미드", "선수 3" ], [ "원딜", "선수 4" ], [ "서포터", "선수 5" ]
-  ]
  }
 ];
 

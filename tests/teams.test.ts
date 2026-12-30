@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FIXTURES, upcoming} from '../src/jikgo/fixtures.ts';
+import {RESULTS} from '../src/jikgo/results.ts';
 import {LEADERS} from '../src/jikgo/leaders.ts';
 import {LEAGUES, TABLES, TEAMS, winRate} from '../src/jikgo/teams.ts';
 const season = JSON.parse(readFileSync('public/data/current-season.json', 'utf8'));
@@ -43,4 +44,14 @@ test('fixtures use known teams, valid dates and disappear after they are played'
 test('every non-soccer team has recent official videos', () => {
   const {teams} = JSON.parse(readFileSync('public/data/team-videos.json', 'utf8'));
   for (const t of TEAMS.filter(t => t.sport !== '축구')) { assert.ok(teams[t.id]?.length, t.id); for (const v of teams[t.id]) assert.match(v.id, /^[\w-]{11}$/); }
+});
+test('results are finished games of known teams with one winner and a source', () => {
+  for (const [league, list] of Object.entries(RESULTS)) {
+    assert.ok(list.source && list.url.startsWith('https://') && list.games.length <= 20, league);
+    for (const g of list.games) {
+      for (const id of [g.a, g.b]) assert.equal(TEAMS.find(t => t.id === id)?.league, league, id);
+      assert.ok(g.a !== g.b && g.date <= list.asOf && g.score.length === 2 && g.score.every(Number.isInteger) && g.score[0] !== g.score[1], league + g.date);
+      if (league.startsWith('v')) assert.ok(Math.max(...g.score) === 3 && Math.min(...g.score) <= 2, league + g.date);
+    }
+  }
 });
