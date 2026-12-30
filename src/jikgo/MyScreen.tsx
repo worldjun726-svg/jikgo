@@ -1,13 +1,14 @@
-// "나" 화면: 종목별 MY팀을 고르고, 그 팀의 기록·순위·팬 톡·뉴스만 본다. 계정 관리는 맨 위 작은 줄에서 연다.
+// "MY홈" 화면: 종목별 MY팀을 고르고, 그 팀의 기록·순위·팬 톡·뉴스만 본다. 계정 관리는 맨 위 작은 줄에서 연다.
 import {useEffect,useState,type FormEvent} from 'react';
 import {AccountManage,useAccount} from '../Account';
-import {addComment,deleteComment,listComments,nicknameOf,signOut,type Comment} from '../accountApi';
+import {addComment,deleteComment,listComments,listPhotos,nicknameOf,reportContent,REPORT_REASONS,signOut,type Comment,type ReportKind} from '../accountApi';
 import {loadCurrentSeason,type CurrentSeason} from '../currentData';
 import {dayLabel,isPostseason,resultFor,sideOf,useMatches} from '../matchData';
 import {newsFor,shortTitle,useHighlights,useNews} from '../news';
 import {teamLogo} from '../logos';
 import {SPORTS,type Sport} from './data';
 import {LEAGUES,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
+import {Avatar,Face,PhotoField,useAvatar} from './avatar';
 import {toggleTeam,useMyTeams} from './myTeams';
 import {c,LoginRow,Sheet,useSheet} from './ui';
 
@@ -62,18 +63,35 @@ function Table({team,table}:{team:MyTeam;table?:LeagueTable}){
 }
 
 // ── 팬 톡 ── 서버(comments 표)에 저장되어 모든 팬이 함께 본다. 'tip:'은 예전 꿀팁 게시판에 쓴 글이다.
+function ReportForm({comment,photo,onDone,onCancel}:{comment:Comment;photo:boolean;onDone:()=>void;onCancel:()=>void}){
+ const [kind,setKind]=useState<ReportKind>('글'),[reason,setReason]=useState(''),[detail,setDetail]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const send=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');try{await reportContent(comment.id,kind,reason,detail.trim());onDone()}catch(x){setError((x as Error).message);setBusy(false)}};
+ return <form className={c('report')} aria-label={comment.nickname+' 님의 글 신고'} onSubmit={send}>
+  {photo&&<div className={c('chips')} role="group" aria-label="신고할 것">{(['글','사진'] as const).map(k=><button key={k} type="button" aria-pressed={kind===k} className={c('chip'+(kind===k?' on':''))} onClick={()=>setKind(k)}>{k==='글'?'글 내용':'프로필 사진'}</button>)}</div>}
+  <select aria-label="신고 사유" required value={reason} onChange={e=>setReason(e.target.value)}><option value="">신고 사유 고르기</option>{REPORT_REASONS.map(r=><option key={r}>{r}</option>)}</select>
+  <input type="text" aria-label="설명" placeholder="설명 (안 써도 돼요)" maxLength={200} value={detail} onChange={e=>setDetail(e.target.value)}/>
+  {error&&<p className={c('err')} role="alert">{error}</p>}
+  <div><button type="submit" disabled={busy}>{busy?'보내는 중':'신고하기'}</button><button type="button" onClick={onCancel}>취소</button></div>
+ </form>;
+}
 export function TeamTalk({team}:{team:MyTeam}){
- const {user}=useAccount();
+ const {user,openLogin}=useAccount(),{close}=useSheet(),mine=useAvatar();
+ const [photos,setPhotos]=useState<Record<string,string>|null>(null),[reporting,setReporting]=useState<number|null>(null),[done,setDone]=useState(false);
  const [list,setList]=useState<Comment[]|null>(null),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const load=()=>Promise.all([listComments('team:'+team.id),team.sport==='축구'?listComments('tip:'+team.id):[]]).then(([a,b])=>[...a,...b].sort((x,y)=>y.created_at.localeCompare(x.created_at)));
- useEffect(()=>{let alive=true;setList(null);setError('');load().then(l=>alive&&setList(l)).catch(()=>alive&&setError('글을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'));return()=>{alive=false}},[team.id]);
+ useEffect(()=>{if(!list?.length)return;let alive=true;listPhotos(list.map(x=>x.user_id)).then(p=>alive&&setPhotos(p));return()=>{alive=false}},[list]);
+ const photoOf=(x:Comment)=>x.user_id===user?.id&&mine.ready?mine.src:photos?.[x.user_id];
+ const report=(x:Comment)=>{setDone(false);if(user)setReporting(x.id);else{close();openLogin('회원만 신고할 수 있어요. 로그인하거나 가입해 주세요.')}};
+ useEffect(()=>{let alive=true;setList(null);setError('');setReporting(null);setDone(false);load().then(l=>alive&&setList(l)).catch(()=>alive&&setError('글을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'));return()=>{alive=false}},[team.id]);
  const run=async(job:()=>Promise<void>)=>{setBusy(true);setError('');try{await job();setList(await load())}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
  const submit=(e:FormEvent)=>{e.preventDefault();const t=text.trim();if(t&&user)run(async()=>{await addComment(user,'team:'+team.id,t);setText('')})};
  return <section aria-label={team.name+' 팬 톡'}><div className={c('sec-head')}><h2>팬 톡</h2><span>{team.short} 팬끼리</span></div>
   {user?<form className={c('cmt-form')} style={{margin:'0 0 12px'}} onSubmit={submit}><input type="text" aria-label="팬 톡 쓰기" placeholder={`${team.short} 팬에게 한마디`} maxLength={300} required value={text} onChange={e=>setText(e.target.value)}/><button type="submit" disabled={busy}>{busy?'올리는 중':'등록'}</button></form>
    :<div style={{margin:'0 0 12px'}}><LoginRow label="로그인하고 글쓰기"/></div>}
   {error&&<p className={c('err')} role="alert">{error}</p>}
-  {list?.map(x=><div key={x.id} className={c('cmt')}><div className={c('who')}>{x.nickname}<time dateTime={x.created_at}> · {new Date(x.created_at).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}</time>{user?.id===x.user_id&&<button type="button" className={c('del')} disabled={busy} onClick={()=>run(()=>deleteComment(x.id))}>지우기</button>}</div><div style={{overflowWrap:'anywhere'}}>{x.body}</div></div>)}
+  {done&&<p className={c('ok')} role="status">신고했어요. 운영자가 확인할게요.</p>}
+  {list?.map(x=><div key={x.id} className={c('cmt talk')}><Face src={photoOf(x)} name={x.nickname} size="small"/><div><div className={c('who')}>{x.nickname}<time dateTime={x.created_at}> · {new Date(x.created_at).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}</time>{user?.id===x.user_id&&<button type="button" className={c('del')} disabled={busy} onClick={()=>run(()=>deleteComment(x.id))}>지우기</button>}{photos&&user?.id!==x.user_id&&<button type="button" className={c('del')} aria-label={x.nickname+' 님의 글 신고'} aria-expanded={reporting===x.id} onClick={()=>report(x)}>신고</button>}</div><div style={{overflowWrap:'anywhere'}}>{x.body}</div>
+   {reporting===x.id&&<ReportForm comment={x} photo={!!photoOf(x)} onCancel={()=>setReporting(null)} onDone={()=>{setReporting(null);setDone(true);load().then(setList).catch(()=>{})}}/>}</div></div>)}
   {list?.length===0&&<div className={c('empty')}>아직 글이 없어요. 첫 글을 남겨 보세요.</div>}
  </section>;
 }
@@ -104,12 +122,12 @@ function PickSheet({sport:first}:{sport:Sport}){
  const leagues=[...new Set(TEAMS.filter(t=>t.sport===sport).map(t=>t.league))];
  return <Sheet label="MY팀 고르기" title={<h3>MY팀 고르기</h3>}>
   <div className={c('chips')} role="group" aria-label="종목">{SPORTS.map(s=><button key={s} type="button" aria-pressed={sport===s} className={c('chip'+(sport===s?' on':''))} onClick={()=>setSport(s)}>{s}</button>)}</div>
-  {leagues.map(l=><div key={l}><h4 className={c('sub-h')}>{LEAGUES[l].name}</h4><div className={c('pick-grid')}>{TEAMS.filter(t=>t.league===l).map(t=>{const on=ids.includes(t.id);return <button key={t.id} type="button" aria-pressed={on} disabled={!loaded} className={c('pick'+(on?' on':''))} onClick={()=>toggleTeam(user,t.id)}><TeamBadge team={t}/><span>{t.name}</span></button>})}</div></div>)}
+  {leagues.map(l=><div key={l}><h4 className={c('sub-h')}>{LEAGUES[l].name}</h4><div className={c('pick-grid')}>{TEAMS.filter(t=>t.league===l).map(t=>{const on=ids.includes(t.id);return <button key={t.id} type="button" aria-pressed={on} disabled={!loaded} className={c('pick'+(on?' on':''))} onClick={()=>user&&toggleTeam(user,t.id)}><TeamBadge team={t}/><span>{t.name}</span></button>})}</div></div>)}
   {error&&<p className={c('err')} role="alert">{error}</p>}
   <button type="button" className={c('primary-btn')} style={{marginTop:16}} onClick={close}>{ids.length?`완료 (${ids.length}팀)`:'닫기'}</button>
  </Sheet>;
 }
-const AccountSheet=()=><Sheet label="계정 관리" title={<h3>계정 관리</h3>}><AccountManage/></Sheet>;
+function AccountSheet(){const {user}=useAccount();return <Sheet label="계정 관리" title={<h3>계정 관리</h3>}>{user&&<PhotoField user={user}/>}<AccountManage/></Sheet>}
 
 export function MyScreen(){
  const {user,ready,openLogin}=useAccount(),{ids,ready:loaded,error}=useMyTeams(user,ready),{open}=useSheet();
@@ -118,14 +136,14 @@ export function MyScreen(){
  const team=teams.find(t=>t.id===picked)??teams[0];
  const pick=()=>open(<PickSheet sport={team?.sport??'야구'}/>);
  return <>
-  <div className={c('jv-head')}><h2>나<em>.</em></h2><p>내가 응원하는 팀 소식만 모아 봐요</p></div>
-  {ready&&(user?<div className={c('acct')}><b>{nicknameOf(user)}</b><button type="button" onClick={()=>open(<AccountSheet/>)}>계정 관리</button><button type="button" onClick={()=>signOut()}>로그아웃</button></div>
-   :<div className={c('acct')}><span>로그인하면 다른 기기에서도 MY팀을 볼 수 있어요.</span><button type="button" className={c('dark')} onClick={()=>openLogin()}>로그인</button></div>)}
-  <div className={c('sec-head')}><h2>MY팀</h2>{teams.length>0&&<button type="button" onClick={pick}>팀 추가·빼기 ›</button>}</div>
+  <div className={c('jv-head')}><h2>MY홈</h2><p>내가 응원하는 팀 소식만 모아 봐요</p></div>
+  {user&&<div className={c('acct')}><Avatar user={user}/><b>{nicknameOf(user)}</b><button type="button" onClick={()=>open(<AccountSheet/>)}>계정 관리</button><button type="button" onClick={()=>signOut()}>로그아웃</button></div>}
+  <div className={c('sec-head')}><h2>MY팀</h2>{user&&teams.length>0&&<button type="button" onClick={pick}>팀 추가·빼기 ›</button>}</div>
   {error&&<p className={c('err')} role="alert">{error}</p>}
   {!ready||!loaded?<div className={c('empty')}>MY팀을 불러오는 중이에요.</div>
+   :!user?<div className={c('my-empty')}><b>MY팀은 회원만 고를 수 있어요</b><p>가입하고 로그인하면 응원하는 팀을 고르고, 언제든 빼거나 바꿀 수 있어요.</p><button type="button" onClick={()=>openLogin('로그인하거나 가입하면 MY팀을 고를 수 있어요.')}>로그인·회원가입</button></div>
    :!team?<div className={c('my-empty')}><b>응원하는 팀을 골라 주세요</b><p>야구, 축구, 농구, 배구, e스포츠에서 좋아하는 팀을 모두 고를 수 있어요.</p><button type="button" onClick={pick}>MY팀 고르기</button></div>
-   :<><div className={c('my-teams')} role="group" aria-label="MY팀">{teams.map(t=><button key={t.id} type="button" aria-pressed={t===team} className={c('my-team'+(t===team?' on':''))} onClick={()=>setPicked(t.id)}><TeamBadge team={t} big/><span><small>{t.sport}</small><b>{t.short}</b></span></button>)}</div>
+   :<><div className={c('my-teams')} role="group" aria-label="MY팀">{teams.map(t=><div key={t.id} className={c('my-team'+(t===team?' on':''))}><button type="button" aria-pressed={t===team} onClick={()=>setPicked(t.id)}><TeamBadge team={t} big/><span><small>{t.sport}</small><b>{t.short}</b></span></button><button type="button" className={c('team-x')} aria-label={t.name+' MY팀에서 빼기'} onClick={()=>toggleTeam(user,t.id)}>×</button></div>)}</div>
     <TeamView key={team.id} team={team}/></>}
  </>;
 }
