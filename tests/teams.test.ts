@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FIXTURES, upcoming} from '../src/jikgo/fixtures.ts';
+import {LEADERS} from '../src/jikgo/leaders.ts';
 import {LEAGUES, TABLES, TEAMS, winRate} from '../src/jikgo/teams.ts';
 const season = JSON.parse(readFileSync('public/data/current-season.json', 'utf8'));
 
@@ -18,7 +19,14 @@ test('every copied table lists each team of its league once and wins equal losse
   for (const [league, table] of Object.entries(TABLES)) {
     assert.deepEqual(table.rows.map(r => r.id).sort(), TEAMS.filter(t => t.league === league).map(t => t.id).sort(), league);
     assert.equal(table.rows.reduce((n, r) => n + r.w, 0), table.rows.reduce((n, r) => n + r.l, 0), league);
-    assert.ok(table.example || (table.source && table.url.startsWith('https://')), league);
+    assert.ok(table.source && table.url.startsWith('https://'), league);
+  }
+});
+test('leaders name a team of their league, stay short and give a source', () => {
+  for (const [league, l] of Object.entries(LEADERS)) {
+    for (const p of [...(l.ranks ?? []).flatMap(r => r.rows), ...(l.feats ?? [])]) assert.equal(TEAMS.find(t => t.id === p.team)?.league, league, p.name);
+    for (const r of l.ranks ?? []) { const v = r.rows.map(p => parseFloat(p.value)); assert.ok(v.length >= 5 && v.length <= 6 && v.every((x, i) => !i || x <= v[i - 1]), league + r.name); }
+    for (const [has, from] of [[l.ranks, l.ranksFrom], [l.feats, l.featsFrom]] as const) if (has) assert.ok(from!.source && from!.url.startsWith('https://'), league);
   }
 });
 test('win rate ignores draws', () => assert.equal(winRate(TABLES.kbo!.rows[0]), '.647'));
