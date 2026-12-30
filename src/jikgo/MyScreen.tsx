@@ -110,8 +110,10 @@ function News({team}:{team:MyTeam}){
  const soccer=team.sport==='축구',{data,error}=useNews(soccer),highlights=useHighlights(soccer?team.id:undefined),videos=useTeamVideos(soccer?undefined:team.id);
  const loading=soccer?!data&&!error:!videos;
  const stories:Story[]=soccer
-  ?[...(data?newsFor(team,data.items,5):[]).map(n=>({key:'n'+n.seq,title:n.title,date:n.date,from:'K리그 공식',url:n.url,thumb:n.thumb,video:false})),...(highlights??[]).slice(0,2).map(v=>({key:'v'+v.seq,title:shortTitle(v.title),date:v.date,from:'하이라이트 영상',url:v.url,thumb:v.thumb,video:true}))]
+  ?[...(data?newsFor(team,data.items,5):[]).map(n=>({key:'n'+n.seq,title:n.title,date:n.date,from:'K리그 공식',url:n.url,thumb:n.thumb,video:false})),...(highlights??[]).map(v=>({key:'v'+v.seq,title:shortTitle(v.title),date:v.date,from:'하이라이트 영상',url:v.url,thumb:v.thumb,video:true}))].slice(0,6)
   :(videos??[]).map(v=>({key:v.id,title:v.title,date:v.date,from:'구단 공식 유튜브',url:'https://www.youtube.com/watch?v='+v.id,thumb:`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,video:true}));
+ // 맨 위 큰 자리에는 사진이 있는 소식을 둔다.
+ const lead=stories.findIndex(n=>n.thumb);if(lead>0)stories.unshift(...stories.splice(lead,1));
  const q=encodeURIComponent(team.name+(team.sport==='e스포츠'?' LCK':' '+team.sport));
  return <section aria-labelledby="my-news"><div className={c('sec-head')}><h2 id="my-news">뉴스</h2><span>누르면 새 창</span></div>
   {loading?<div className={c('empty')}>소식을 불러오는 중이에요.</div>:!stories.length&&<div className={c('empty')}>아직 새 소식이 없어요.</div>}
