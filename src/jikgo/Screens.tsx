@@ -161,4 +161,4 @@ export function WriteFab(){
  const {open}=useSheet(),{guard}=useMember();
  return <button type="button" className={c('fab')} aria-label="글쓰기" onClick={()=>guard(()=>open(<WriteSheet/>))}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>;
 }
-export const Foot=()=><div className={c('foot')}><p>KBO, K리그, KBL, KOVO, LCK와 각 구단의 공식 서비스가 아니에요. 리그와 구단의 이름과 상표는 각 권리자의 것이에요.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;
+export const Foot=()=><div className={c('foot')}><p>본 서비스는 KBO, K리그, KBL, KOVO, LCK 및 각 구단이 운영하거나 후원하는 공식 서비스가 아닙니다. 리그 및 구단의 명칭과 상표에 대한 권리는 각 권리자에게 있습니다.</p><a href="#/terms">이용약관</a><a href="#/privacy">개인정보 처리방침</a></div>;
