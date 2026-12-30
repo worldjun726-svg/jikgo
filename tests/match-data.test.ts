@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {validateMatches, isPostseason, resultFor} from '../src/matchData.ts';
 const raw = JSON.parse(readFileSync('public/data/matches-2026.json', 'utf8'));
 const current = JSON.parse(readFileSync('public/data/current-season.json', 'utf8'));
@@ -18,13 +18,15 @@ test('results add up to the official standings for teams whose standings were ta
     assert.deepEqual([games.length, results.filter(x => x === '승').length, results.filter(x => x === '무').length, results.filter(x => x === '패').length], [r.played, r.wins, r.draws, r.losses], r.teamId);
   }
 });
-test('goal events agree with scores and own goals count for the other side', () => {
-  for (const m of data.matches.filter(m => m.goals)) {
-    assert.equal(m.goals!.filter(g => g[0] === 0).length, m.score![0], m.id);
-    assert.equal(m.goals!.filter(g => g[0] === 1).length, m.score![1], m.id);
-  }
-  const bad = structuredClone(raw); const m = bad.matches.find((x: {goals: unknown}) => x.goals); m.score[0]++;
+test('finished games need a score', () => {
+  const bad = structuredClone(raw); bad.matches.find((x: {status: string}) => x.status === 'FT').score = null;
   assert.throws(() => validateMatches(bad));
+});
+test('match details, player ratings and news photos are not published', () => {
+  assert.ok(!existsSync('public/data/match'));
+  assert.ok(!('players' in raw));
+  for (const m of raw.matches) for (const key of ['stats', 'goals']) assert.ok(!(key in m), m.id);
+  for (const n of JSON.parse(readFileSync('public/data/news.json', 'utf8')).items) assert.ok(!('thumb' in n), n.title);
 });
 test('promotion playoff games are kept with unique ids but left out of league tables', () => {
   const ids = data.matches.map(m => m.id);

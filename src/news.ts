@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {withBase} from './base';
 
 // K리그 공식 홈페이지 구단·리그 소식 (scripts/fetch-news.mjs 가 매일 받아 public/data/news.json 에 저장).
-export interface NewsItem {seq:number;category:'club'|'league';title:string;date:string|null;thumb:string|null;url:string}
+export interface NewsItem {seq:number;category:'club'|'league';title:string;date:string|null;url:string}
 export interface NewsData {retrievedAt:string;source:string;items:NewsItem[]}
 
 let cache:Promise<NewsData>|null=null;

@@ -1,5 +1,5 @@
 // K리그 공식 홈페이지의 '구단'·'리그' 소식 목록(최신 순)을 받아 public/data/news.json 으로 저장한다.
-// 화면에서는 MY 팀 이름이 들어간 기사만 골라 보여 주고, 누르면 공식 기사로 이동한다.
+// 화면에서는 MY 팀 이름이 들어간 기사만 골라 보여 주고, 누르면 공식 기사로 이동한다. 기사 사진은 권리 문제로 받지 않는다.
 // 실패하면 기존 파일을 그대로 두고 종료 코드 1로 끝난다(배포 작업은 continue-on-error 로 계속된다).
 import {writeFileSync} from 'node:fs';
 
@@ -7,8 +7,6 @@ const BASE = 'https://www.kleague.com';
 const OUT = 'public/data/news.json';
 const PAGES = {club: 8, league: 4}; // 한 페이지 12개 → 구단 약 96개, 리그 약 48개
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// 이미지 주소에 한글·공백이 섞여 있어 안전하게 인코딩한다.
-const safeUrl = u => { try { return encodeURI(decodeURI(u)); } catch { return encodeURI(u); } };
 const decode = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
 async function page(category, n) {
@@ -20,10 +18,7 @@ async function page(category, n) {
     const title = /<strong class="name">([\s\S]*?)<\/strong>/.exec(body)?.[1];
     if (!title) continue;
     const date = /<span>(\d{4}\.\d{2}\.\d{2})<\/span>/.exec(body)?.[1] ?? null;
-    let thumb = /<img src="([^"]+)"/.exec(body)?.[1] ?? null;
-    if (thumb && thumb.includes('no_thumbnail')) thumb = null;
-    if (thumb && thumb.startsWith('/')) thumb = BASE + thumb;
-    items.push({seq: Number(m[1]), category, title: decode(title), date: date && date.replaceAll('.', '-'), thumb: thumb && safeUrl(thumb), url: `${BASE}/news_view.do?seq=${m[1]}&category=${category}`});
+    items.push({seq: Number(m[1]), category, title: decode(title), date: date && date.replaceAll('.', '-'), url: `${BASE}/news_view.do?seq=${m[1]}&category=${category}`});
   }
   return items;
 }

@@ -18,7 +18,7 @@ test('every copied table lists each team of its league once and wins equal losse
   for (const [league, table] of Object.entries(TABLES)) {
     assert.deepEqual(table.rows.map(r => r.id).sort(), TEAMS.filter(t => t.league === league).map(t => t.id).sort(), league);
     assert.equal(table.rows.reduce((n, r) => n + r.w, 0), table.rows.reduce((n, r) => n + r.l, 0), league);
-    assert.ok(table.example || (table.source && table.url.startsWith('https://')), league);
+    assert.ok(table.source && table.url.startsWith('https://'), league);
   }
 });
 test('win rate ignores draws', () => assert.equal(winRate(TABLES.kbo!.rows[0]), '.647'));

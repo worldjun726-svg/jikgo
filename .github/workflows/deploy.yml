@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      # 공식 홈페이지에서 새로 끝난 경기만 추가로 받는다. 실패하면 저장소에 커밋된 자료로 그대로 배포한다.
+      # 공식 홈페이지에서 일정과 결과만 받는다(경기별 상세 기록은 받지 않는다). 실패하면 저장소에 커밋된 자료로 그대로 배포한다.
       - run: node scripts/fetch-matches.mjs
         continue-on-error: true
       # 공식 홈페이지의 구단·리그 소식 목록을 새로 받는다("MY홈" 화면 MY팀 뉴스). 실패하면 커밋된 자료로 배포한다.

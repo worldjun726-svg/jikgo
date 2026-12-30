@@ -7,7 +7,7 @@ import {MatchSheet,PlaceSheet,PostSheet,ReviewSheet,sampleRow,since,Tag,WriteShe
 import {HiddenButton,ReactRow,ReportButton,Votes,type Ref} from './Reactions';
 import {useSampleVotes} from './store';
 import {TalkSheet} from './MyScreen';
-import {teamById} from './teams';
+import {KOVO_URL,teamById} from './teams';
 import {c,useMember,useSheet} from './ui';
 
 const inFilter=(f:Filter,p:{sport:string;tag:string})=>f==='전체'||(f===MEET?p.tag===MEET:p.sport===f);
@@ -138,7 +138,7 @@ export function GamesScreen(){
   <div className={c('toolbar')}><div className={c('chips')} role="group" aria-label="종목">{(['전체',...SPORTS] as Filter[]).map(f=><button key={f} type="button" aria-pressed={filter===f} className={c('chip'+(filter===f?' on':''))} onClick={()=>setFilter(f)}>{f}</button>)}</div></div>
   <div className={c('matches-card')}>{list.map(m=><button key={m.id} type="button" className={c('match-v2')} onClick={()=>open(<MatchSheet match={m}/>)}>
    <div className={c('m2-top')}><span>{m.league}</span><span className={c('t')}>{m.time}</span></div><div className={c('m2-mid')}>{team(m)}<span className={c('m2-vs')}>VS</span>{team(m,true)}</div><div className={c('m2-venue')}>{m.venue}</div></button>)}</div>
-  <span className={c('demo-note')} style={{marginTop:12}}>일정·라인업은 화면 예시용 샘플 데이터예요.</span>
+  <span className={c('demo-note')} style={{marginTop:12}}>일정·라인업은 화면 예시용 샘플 데이터예요. 실제 배구 일정은 <a href={KOVO_URL} target="_blank" rel="noreferrer">KOVO 공식 홈페이지</a>에서 볼 수 있어요.</span>
  </>;
 }
 
@@ -153,7 +153,7 @@ export function GuideScreen({focus}:{focus?:string}){
   <p style={{fontSize:12.5,color:'var(--muted)',margin:'-4px 0 12px'}}>식당·주차장을 누르면 해당 위치 지도가 카드로 열려요.</p>
   <section id="jg-map" style={{marginBottom:24}}><div className={c('sec-head')}><h2>경기장 위치</h2><span>지도 · 길찾기</span></div><div className={c('item-list')}><button type="button" className={c('item item-btn')} onClick={()=>open(<PlaceSheet ground={g} place={{name:g.name,desc:g.city,meta:'경기장'}}/>)}><div><b>{g.name}</b><p>{g.addr}</p></div><span className={c('meta')}>지도 보기 ›</span></button></div></section>
   <div className={c('grid two')}>{list('food','주변 맛집','도보·근처')}{list('parking','주차장 · 교통','당일 팁')}</div>
-  <span className={c('demo-note')} style={{marginTop:12}}>식당 위치·주소는 Google 지도 기준이에요. 혼잡도와 팁은 예시예요.</span>
+  <span className={c('demo-note')} style={{marginTop:12}}>식당 위치·주소는 Google 지도 기준이에요. 혼잡도와 팁은 예시예요. 영업시간과 전화번호는 지도 앱에서 확인해 주세요.</span>
  </>;
 }
 

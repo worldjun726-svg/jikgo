@@ -7,7 +7,7 @@ import {dayLabel,isPostseason,resultFor,sideOf,useMatches} from '../matchData';
 import {newsFor,shortTitle,useHighlights,useNews,useTeamVideos} from '../news';
 import {SPORTS,type Sport} from './data';
 import {FIXTURES,upcoming,type Fixture} from './fixtures';
-import {LEAGUES,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
+import {KOVO_URL,LEAGUES,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
 import {Avatar,PhotoField} from './avatar';
 import {toggleTeam,useMyTeams} from './myTeams';
 import {Thread} from './Reactions';
@@ -28,12 +28,17 @@ function kleagueTable(data:CurrentSeason,league:1|2):LeagueTable{
   rows:data.standings.filter(r=>r.league===league).sort((a,b)=>a.rank-b.rank).map(r=>({id:r.teamId,rank:r.rank,played:r.played,w:r.wins,d:r.draws,l:r.losses,points:r.points}))};
 }
 const ext={target:'_blank',rel:'noreferrer'};
-const Source=({t}:{t:LeagueTable})=>t.example?<p className={c('src example')}>{t.label}</p>:<p className={c('src')}>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a></p>;
+const Kovo=()=><a href={KOVO_URL} {...ext}>KOVO 공식 홈페이지</a>;
+const Source=({t}:{t:LeagueTable})=><p className={c('src')}>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a></p>;
+
+// ── 배구 순위 ── 순위 자료를 싣지 않고 연맹 공식 홈페이지로 연결한다.
+const KovoTable=({team}:{team:MyTeam})=><section aria-labelledby="my-table"><div className={c('sec-head')}><h2 id="my-table">순위</h2><span>{LEAGUES[team.league].name}</span></div>
+ <p className={c('src')}>순위는 <Kovo/>에서 볼 수 있어요</p></section>;
 
 // ── 기록 ──
 function Record({team,table}:{team:MyTeam;table?:LeagueTable}){
  const row=table?.rows.find(r=>r.id===team.id);
- return <section aria-labelledby="my-record"><div className={c('sec-head')}><h2 id="my-record">기록</h2><span>{LEAGUES[team.league].name}{table?.example?' · 예시':''}</span></div>
+ return <section aria-labelledby="my-record"><div className={c('sec-head')}><h2 id="my-record">기록</h2><span>{LEAGUES[team.league].name}</span></div>
   {row&&table?<><div className={c('stat-row')}>{([['순위',row.rank+'위'],['경기',row.played],['승',row.w],...(table.rows.some(r=>r.d)?[['무',row.d]]:[]),['패',row.l],row.points!=null?['승점',row.points]:['승률',winRate(row)]] as [string,string|number][]).map(([k,v])=><div key={k} className={c('stat')}><b>{v}</b><span>{k}</span></div>)}</div><Source t={table}/></>
    :<div className={c('empty')}>아직 이번 시즌 기록을 준비하지 못했어요.</div>}
   {team.sport==='축구'&&<SoccerDetail team={team}/>}
@@ -53,7 +58,7 @@ function SoccerDetail({team}:{team:MyTeam}){
 function Table({team,table}:{team:MyTeam;table?:LeagueTable}){
  if(!table)return null;
  const draws=table.rows.some(r=>r.d),points=table.rows.some(r=>r.points!=null);
- return <section aria-labelledby="my-table"><div className={c('sec-head')}><h2 id="my-table">순위</h2><span>{LEAGUES[team.league].name}{table.example?' · 예시':''}</span></div>
+ return <section aria-labelledby="my-table"><div className={c('sec-head')}><h2 id="my-table">순위</h2><span>{LEAGUES[team.league].name}</span></div>
   <table className={c('rank')}><thead><tr><th>순위</th><th>팀</th><th>경기</th><th>승</th>{draws&&<th>무</th>}<th>패</th><th>{points?'승점':'승률'}</th></tr></thead>
    <tbody>{table.rows.map(r=>{const t=teamById(r.id)!;return <tr key={r.id} className={r.id===team.id?c('me'):''} aria-current={r.id===team.id||undefined}><td>{r.rank}</td><td><span><TeamBadge team={t}/>{t.short}</span></td><td>{r.played}</td><td>{r.w}</td>{draws&&<td>{r.d}</td>}<td>{r.l}</td><td><b>{points?r.points:winRate(r)}</b></td></tr>})}</tbody></table>
   <Source t={table}/></section>;
@@ -65,7 +70,7 @@ export const TalkSheet=({team}:{team:MyTeam})=><Sheet label={team.name+' 팬 톡
 
 const dateLabel=(d:string)=>new Date(d+'T00:00:00+09:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Seoul'});
 
-// ── 뉴스 ── 축구는 K리그 공식 기사, 나머지 종목은 구단 공식 유튜브의 새 영상. 썸네일은 원본 주소를 그대로 불러온다.
+// ── 뉴스 ── 축구는 K리그 공식 기사(제목과 링크만, 사진은 쓰지 않는다)와 하이라이트, 나머지 종목은 구단 공식 유튜브의 새 영상. 썸네일은 유튜브 것만 불러온다.
 interface Story {key:string;title:string;date:string|null;from:string;url:string;thumb:string|null;video:boolean}
 function Thumb({story,team}:{story:Story;team:MyTeam}){
  const [failed,setFailed]=useState(false);
@@ -75,7 +80,7 @@ function News({team}:{team:MyTeam}){
  const soccer=team.sport==='축구',{data,error}=useNews(soccer),highlights=useHighlights(soccer?team.id:undefined),videos=useTeamVideos(soccer?undefined:team.id);
  const loading=soccer?!data&&!error:!videos;
  const stories:Story[]=soccer
-  ?[...(data?newsFor(team,data.items,5):[]).map(n=>({key:'n'+n.seq,title:n.title,date:n.date,from:'K리그 공식',url:n.url,thumb:n.thumb,video:false})),...(highlights??[]).map(v=>({key:'v'+v.seq,title:shortTitle(v.title),date:v.date,from:'하이라이트 영상',url:v.url,thumb:v.thumb,video:true}))].slice(0,6)
+  ?[...(data?newsFor(team,data.items,3):[]).map(n=>({key:'n'+n.seq,title:n.title,date:n.date,from:'K리그 공식',url:n.url,thumb:null,video:false})),...(highlights??[]).map(v=>({key:'v'+v.seq,title:shortTitle(v.title),date:v.date,from:'하이라이트 영상',url:v.url,thumb:v.thumb,video:true}))].slice(0,6)
   :(videos??[]).map(v=>({key:v.id,title:v.title,date:v.date,from:'구단 공식 유튜브',url:'https://www.youtube.com/watch?v='+v.id,thumb:`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,video:true}));
  // 맨 위 큰 자리에는 사진이 있는 소식을 둔다.
  const lead=stories.findIndex(n=>n.thumb);if(lead>0)stories.unshift(...stories.splice(lead,1));
@@ -94,14 +99,14 @@ function NextGames({team}:{team:MyTeam}){
  return <section aria-labelledby="my-next"><div className={c('sec-head')}><h2 id="my-next">다음 경기</h2><span>{LEAGUES[team.league].name}</span></div>
   {games.length?<div className={c('next')}>{games.map(g=>{const home=g.a===team.id,rival=teamById(home?g.b:g.a);return rival&&<div key={g.date+g.time}><TeamBadge team={rival} big/><div><b>vs {rival.short}</b><p>{[homeKnown&&(home?'홈':'원정'),g.venue].filter(Boolean).join(' · ')||LEAGUES[team.league].name}</p></div><span><b>{dateLabel(g.date)}</b>{g.time||'시간 미정'}</span></div>})}</div>
    :<div className={c('empty')}>확인된 다음 경기가 없어요. 새 일정이 나오면 여기에 보여요.</div>}
-  {!soccer&&list&&games.length>0&&<p className={c('src')}>{list.asOf} 기준 · 출처 <a href={list.url} {...ext}>{list.source}</a></p>}</section>;
+  {!soccer&&list&&games.length>0&&<p className={c('src')}>{list.asOf} 기준 · 출처 <a href={list.url} {...ext}>{list.source}</a>{team.sport==='배구'&&<><br/>자세한 일정은 <Kovo/>에서 볼 수 있어요</>}</p>}</section>;
 }
 
 function TeamView({team}:{team:MyTeam}){
  const soccer=team.league==='k1'||team.league==='k2',{data,error}=useSeason(soccer);
  const table=soccer?data?kleagueTable(data,team.league==='k1'?1:2):undefined:TABLES[team.league];
  return <div className={c('grid two')}>
-  <div className={c('stack')}>{soccer&&!data?<div className={c('empty')}>{error?'기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.':'기록을 불러오는 중이에요.'}</div>:<><Record team={team} table={table}/><Table team={team} table={table}/></>}</div>
+  <div className={c('stack')}>{soccer&&!data?<div className={c('empty')}>{error?'기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.':'기록을 불러오는 중이에요.'}</div>:team.sport==='배구'?<KovoTable team={team}/>:<><Record team={team} table={table}/><Table team={team} table={table}/></>}</div>
   <div className={c('stack')}><News team={team}/><NextGames team={team}/></div>
  </div>;
 }
