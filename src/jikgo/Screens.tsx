@@ -138,7 +138,7 @@ export function GamesScreen(){
   <div className={c('toolbar')}><div className={c('chips')} role="group" aria-label="종목">{(['전체',...SPORTS] as Filter[]).map(f=><button key={f} type="button" aria-pressed={filter===f} className={c('chip'+(filter===f?' on':''))} onClick={()=>setFilter(f)}>{f}</button>)}</div></div>
   <div className={c('matches-card')}>{list.map(m=><button key={m.id} type="button" className={c('match-v2')} onClick={()=>open(<MatchSheet match={m}/>)}>
    <div className={c('m2-top')}><span>{m.league}</span><span className={c('t')}>{m.time}</span></div><div className={c('m2-mid')}>{team(m)}<span className={c('m2-vs')}>VS</span>{team(m,true)}</div><div className={c('m2-venue')}>{m.venue}</div></button>)}</div>
-  <span className={c('demo-note')} style={{marginTop:12}}>일정·라인업은 화면 예시용 샘플 데이터예요. 실제 배구 일정은 <a href={KOVO_URL} target="_blank" rel="noreferrer">KOVO 공식 홈페이지</a>에서 볼 수 있어요.</span>
+  <span className={c('demo-note')} style={{marginTop:12}}>전체 배구 일정은 <a href={KOVO_URL} target="_blank" rel="noreferrer">KOVO 공식 홈페이지</a>에서 볼 수 있어요.</span>
  </>;
 }
 
