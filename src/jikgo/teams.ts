@@ -96,6 +96,9 @@ lck-dn|DN 수퍼스|DN|DN|#1E293B`),
 const byId=new Map(TEAMS.map(t=>[t.id,t]));
 export const teamById=(id:string)=>byId.get(id);
 
+// 배구 일정과 순위 옆에 거는 연맹 공식 홈페이지. 자료의 출처는 따로 적는다.
+export const KOVO_URL='https://www.kovo.co.kr/';
+
 // 순위표 한 줄: 팀, 경기, 승, 무, 패, 승점(승점으로 순위를 정하는 종목만)
 export interface Standing {id:string;rank:number;played:number;w:number;d:number;l:number;points:number|null}
 // example: 실제 기록이 아닌 예시 순위

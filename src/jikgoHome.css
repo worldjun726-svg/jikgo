@@ -52,6 +52,7 @@
   display: inline-block; font-size: 11px; color: var(--muted);
   margin-top: 2px;
 }
+.jg-demo-note a { text-decoration: underline; }
 
 /* Filter strip */
 .jg-toolbar {

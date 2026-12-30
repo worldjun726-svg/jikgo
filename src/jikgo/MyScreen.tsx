@@ -7,7 +7,7 @@ import {dayLabel,isPostseason,resultFor,sideOf,useMatches} from '../matchData';
 import {newsFor,shortTitle,useHighlights,useNews,useTeamVideos} from '../news';
 import {SPORTS,type Sport} from './data';
 import {FIXTURES,upcoming,type Fixture} from './fixtures';
-import {LEAGUES,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
+import {KOVO_URL,LEAGUES,TABLES,TEAMS,teamById,winRate,type LeagueTable,type MyTeam} from './teams';
 import {Avatar,PhotoField} from './avatar';
 import {toggleTeam,useMyTeams} from './myTeams';
 import {Thread} from './Reactions';
@@ -28,7 +28,8 @@ function kleagueTable(data:CurrentSeason,league:1|2):LeagueTable{
   rows:data.standings.filter(r=>r.league===league).sort((a,b)=>a.rank-b.rank).map(r=>({id:r.teamId,rank:r.rank,played:r.played,w:r.wins,d:r.draws,l:r.losses,points:r.points}))};
 }
 const ext={target:'_blank',rel:'noreferrer'};
-const Source=({t}:{t:LeagueTable})=>t.example?<p className={c('src example')}>{t.label}</p>:<p className={c('src')}>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a></p>;
+const Kovo=()=><a href={KOVO_URL} {...ext}>KOVO 공식 홈페이지</a>;
+const Source=({t}:{t:LeagueTable})=>t.example?<p className={c('src example')}>{t.label}. 실제 순위는 <Kovo/>에서 볼 수 있어요</p>:<p className={c('src')}>{t.label} · 출처 <a href={t.url} {...ext}>{t.source}</a></p>;
 
 // ── 기록 ──
 function Record({team,table}:{team:MyTeam;table?:LeagueTable}){
@@ -94,7 +95,7 @@ function NextGames({team}:{team:MyTeam}){
  return <section aria-labelledby="my-next"><div className={c('sec-head')}><h2 id="my-next">다음 경기</h2><span>{LEAGUES[team.league].name}</span></div>
   {games.length?<div className={c('next')}>{games.map(g=>{const home=g.a===team.id,rival=teamById(home?g.b:g.a);return rival&&<div key={g.date+g.time}><TeamBadge team={rival} big/><div><b>vs {rival.short}</b><p>{[homeKnown&&(home?'홈':'원정'),g.venue].filter(Boolean).join(' · ')||LEAGUES[team.league].name}</p></div><span><b>{dateLabel(g.date)}</b>{g.time||'시간 미정'}</span></div>})}</div>
    :<div className={c('empty')}>확인된 다음 경기가 없어요. 새 일정이 나오면 여기에 보여요.</div>}
-  {!soccer&&list&&games.length>0&&<p className={c('src')}>{list.asOf} 기준 · 출처 <a href={list.url} {...ext}>{list.source}</a></p>}</section>;
+  {!soccer&&list&&games.length>0&&<p className={c('src')}>{list.asOf} 기준 · 출처 <a href={list.url} {...ext}>{list.source}</a>{team.sport==='배구'&&<><br/>자세한 일정은 <Kovo/>에서 볼 수 있어요</>}</p>}</section>;
 }
 
 function TeamView({team}:{team:MyTeam}){
