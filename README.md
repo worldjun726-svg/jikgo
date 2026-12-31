@@ -26,3 +26,5 @@ npm run build
 - 야구·농구·배구·e스포츠 순위: `src/jikgo/teams.ts`에 직접 옮겨 적음(기준일과 출처 포함, 자동 갱신 없음)
 - 라운지 글, 좌석 평점·후기, 주차 혼잡도: 예시(화면에도 "예시"로 표시)
 - 로그인, MY팀, 팬 톡: Supabase
+
+데이터베이스를 새로 만들 때는 `supabase/`의 SQL을 `schema` → `auth-upgrade` → `security-hardening` → `photo-and-report` → `lounge` 순서로 실행합니다.
