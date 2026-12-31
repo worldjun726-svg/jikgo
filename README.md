@@ -5,7 +5,7 @@
 
 - 종목: 야구(KBO), 축구(K리그1·2), 농구(KBL), 배구(V-리그), e스포츠(LCK)
 - 화면: 홈, 라운지, 직고뷰, 일정, 맛집·주차, MY홈(회원이 고른 MY팀의 기록·순위·뉴스)
-- 제품 방향은 `docs/PRD.md`, 지금 상태와 남은 일은 `docs/작업-요약.md`
+- 제품 방향은 `docs/PRD.md`, 데이터 출처와 갱신 방법은 `docs/데이터.md`
 
 ## 실행
 
@@ -23,10 +23,8 @@ npm run build
 ## 데이터
 
 - 축구: K리그 공식 자료(`public/data/`, 경기·뉴스·영상은 배포할 때 새로 받음)
-- 야구·농구·e스포츠 순위: `src/jikgo/teams.ts`에 직접 옮겨 적음(기준일과 출처 포함, 자동 갱신 없음)
-- 배구 순위, 종목별 글·경기·좌석·맛집: 예시
+- 야구·농구·배구·e스포츠 순위: `src/jikgo/teams.ts`에 직접 옮겨 적음(기준일과 출처 포함, 자동 갱신 없음)
+- 라운지 글, 좌석 평점·후기, 주차 혼잡도: 예시(화면에도 "예시"로 표시)
 - 로그인, MY팀, 팬 톡: Supabase
 
-## 옛 문서
-
-맨 위 폴더의 `PRD.md`, `PRODUCT.md`, `DATA.md`, `DATA_CONTRACT.md`, `ACCEPTANCE.md`, `VERIFICATION.md`는 지금은 없앤 K리그 가이드의 기록입니다.
+데이터베이스를 새로 만들 때는 `supabase/`의 SQL을 `schema` → `auth-upgrade` → `security-hardening` → `photo-and-report` → `lounge` 순서로 실행합니다.
